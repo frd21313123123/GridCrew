@@ -1,0 +1,274 @@
+"""Cross-VM transport test. Does not connect to a real BeamMP server.
+Real server entry point (Lua 5.3) and GE entry points (LuaJIT) in independent
+states. Only the game world, clock, vehicles and transport APIs are emulated.
+"""
+import json
+from pathlib import Path
+import sys
+import os
+from collections import deque
+ROOT=Path(__file__).resolve().parents[1]
+os.chdir(ROOT)
+sys.path.insert(0,str(ROOT/'.tools'))
+from lupa import lua53,luajit21
+
+def plain(value):
+    if not hasattr(value,'items'):
+        return value
+    d={k:plain(v) for k,v in value.items()}
+    if all(isinstance(k,int) for k in d) and set(d)==set(range(1,len(d)+1)):
+        return list(d.values()) if not d else [d[i+1] for i in range(len(d))]
+    return d
+
+def encode(table):
+    return json.dumps(plain(table),ensure_ascii=False,allow_nan=False,separators=(',',':'),sort_keys=True)
+
+def init(vm):
+    g=vm.globals()
+    g.encode=encode
+    g.decode=lambda x:vm.table_from(json.loads(x),recursive=True)
+    vm.execute("package.path='./shared/?.lua;./client/lua/?.lua;./?.lua;'..package.path")
+    return g
+
+server=lua53.LuaRuntime(unpack_returned_tuples=True)
+sv=init(server)
+clients={}
+incoming,outgoing=deque(),deque()
+stats={'count':0,'biggest':0}
+def packet(pid,event,payload):
+    assert event=='GridCrewState'
+    m=encode(payload)
+    stats['count']+=1
+    stats['biggest']=max(stats['biggest'],len(m.encode()))
+    outgoing.append((pid,m))
+    return True,''
+
+sv.packet=packet
+server.execute('''
+time=0
+Util={JsonDecode=decode, JsonEncode=encode}
+events={}
+MP={
+ Settings={Map=1},Get=function() return "/levels/hirochi_raceway/info.json" end,
+ GetPlayerIdentifiers=function(i) return {beammp=tostring(31000+i)} end,
+ IsPlayerGuest=function() return false end,GetPlayers=function() return {} end,
+ GetPlayerName=function(i) return 'Пилот '..i end,
+ GetPlayerVehicles=function(i) return {[0]=i..'-0:{"jbm":"etkc"}'} end,
+ GetPositionRaw=function(i,vid)
+   assert(vid==0)
+   return {tim=time,pos=demo.boxes[i+1].pos,vel={0,0,0}},""
+ end,
+ CreateTimer=function() return {GetCurrent=function() return time end} end,
+ CreateEventTimer=function(n,t) assert(t==50 and events[n]) end,
+ RegisterEvent=function(n,f) events[n]=assert(_G[f]) end,
+ TriggerClientEventJson=packet
+}
+dofile("server/GridCrewServer/main.lua")
+onInit()
+''')
+demo=json.loads(Path('client/gridcrew/hirochi.json').read_text(encoding='utf8'))
+sv.demo=server.table_from(demo,recursive=True)
+client_code='''
+local base='/lua/ge/extensions/gridcrew/'
+package.loaded[base..'service']=require('service')
+package.loaded[base..'race']=require('race')
+local function noop() end
+local function object(id)
+  return {getID=function() return id end,getJBeamFilename=function() return 'etkc' end,
+      getPosition=function()
+        local box=demo.boxes[math.min(pid+1,12)].pos
+        return observedPos or {x=box[1],y=box[2],z=box[3]}
+      end,
+      getVelocity=function() return {length=function() return 0 end} end}
+end
+function getObjectByID(id) return object(id) end
+function getMissionFilename() return '/levels/hirochi_raceway/main.level.json' end
+function getCurrentLevelIdentifier() return 'hirochi_raceway' end
+local function localId(i) return 100+i*2+pid end
+be={getPlayerVehicle=function() return object(localId(pid)) end}
+MPCoreNetwork={isMPSession=function() return true end,getCurrentServer=function() return {} end}
+MPVehicleGE={
+ isOwn=function(id) return id==localId(pid) end,
+ getServerVehicleID=function(id) assert(id==localId(pid));return pid..'-0' end,
+ getVehicleByServerID=function(key)
+   local i=tonumber(key:match('^(%d+)%-0$'))
+   return i and {gameVehicleID=localId(i)}
+ end}
+jsonEncode=encode
+jsonDecode=decode
+function TriggerServerEvent(k,p) sendToServer(k,p) end
+function AddEventHandler(k,fn) assert(k=='GridCrewState');receive=fn end
+function log(level,tag,msg) if level=='E' then error(msg) end end
+guihooks={trigger=function(k,p) if k=='GridCrewView' then view=p end end}
+local actual={ready=true,canTires=true,canFuel=true,capacity=60,fuel=22}
+package.loaded[base..'physics']={update=function(v,d,now,cfg,limit)
+    limiter=limit
+    assert(v:getID()==localId(pid))
+    if d then
+      assert(d.id==pid..'-0')
+      if d.pit and not d.pit.preview then
+        local mask=0
+        for _,w in ipairs(d.pit.wheels) do
+          if now>=w.fitAt then mask=mask+2^(w.index-1) end
+        end
+        if mask>0 then actual.work={pitId=d.pit.id,fitted=mask} end
+        if now>=d.pit.finish-.2 then
+          actual.report={ok=true,pitId=d.pit.id,fitted=mask,message="Подтверждено"}
+        end
+      end
+    end
+  end,status=function() return actual end,clear=function() limiter=nil; detached=(detached or 0)+1 end,remove=noop}
+package.loaded[base..'crew']={beginFrame=function() rendered={};waiting={};rims={} end,
+  endFrame=noop,clear=noop,mounted=function(v,d)
+    if d.fit then rims[d.id]=d.fit end
+  end,wait=function(v,d,now,cfg,box)
+    assert(box.team==d.team and not waiting[d.team])
+    waiting[d.team]=d.id
+  end,
+  draw=function(v,d,now)
+    assert(v:getID()==localId(tonumber(d.id:match('^%d+'))))
+    if d.pit.preview then return end
+    assert(d.pit.box.team==d.team and #d.pit.wheels==4)
+    local idx=0
+    for i,w in ipairs(d.pit.wheels) do
+      if now>=w.start and now<w.finish then idx=i end
+    end
+    rendered[d.id]={d.pit.id,idx,d.pit.start,d.pit.finish,d.pit.fuelEnd,d.pit.wheels}
+  end}
+package.loaded[base..'director']={grid=noop,camera=noop,safety=noop,clear=noop}
+package.loaded[base..'bots']={clear=noop}
+package.loaded[base..'editor']={reset=noop,draw=noop,info=noop,profile=noop,close=noop,
+  load=function() return demo end}
+client=dofile('client/lua/ge/extensions/gridcrew/main.lua')
+client.onUpdate(.05,.05)
+client.ui({op='show'})
+'''
+def connect(pid):
+    def send(k,m):
+        assert k=='GridCrewCmd' and isinstance(m,str)
+        incoming.append((pid,m))
+    vm=luajit21.LuaRuntime(unpack_returned_tuples=True)
+    g=init(vm)
+    g.sendToServer=send
+    g.pid=pid
+    g.demo=vm.table_from(demo,recursive=True)
+    vm.execute(client_code)
+    clients[pid]=(vm,g)
+    sv.events.onPlayerJoin(pid)
+
+def deliver():
+    while incoming:
+        p,m=incoming.popleft()
+        sv.events.GridCrewCmd(p,m)
+    while outgoing:
+        p,m=outgoing.popleft()
+        if p in clients:
+            clients[p][1].receive(m)
+def ui(pid,op,**kw):
+    vm,g=clients[pid]
+    g.client.ui(vm.table_from(dict(op=op,data=kw),recursive=True))
+    deliver()
+def tick(n=1):
+    for i in range(n):
+        sv.time=round(sv.time+.05,3)
+        sv.events.GridCrewTimer()
+        deliver()
+        for vm,g in clients.values():g.client.onUpdate(.05,.05);g.client.onPreRender()
+        deliver()
+def standings():
+    return [plain(g.view.state.drivers) for vm,g in clients.values()]
+
+for i in range(12):connect(i)
+deliver()
+sv.events.onConsoleInput('gridcrew admin 0')
+deliver()
+tick(4)
+ui(0,'load',file='@demo',apply=True)
+ui(0,'config',tireTime=11,lift=True)
+for i,b in enumerate(demo['boxes']):ui(i,'join',team=b['team'])
+ui(0,'session',phase='practice')
+for i in range(12):ui(i,'order',tires=True,compound='Hard',fuel=i+1)
+tick(67)
+connect(12)
+deliver()
+tick(6)
+frames=[plain(g.rendered) for vm,g in clients.values()]
+assert len(frames[0])==12 and all(f==frames[0] for f in frames),[len(f) for f in frames]
+assert all(d[1]==1 for d in frames[0].values())
+assert clients[12][1].view.track==demo['name']
+assert clients[0][1].view.state.admin and not clients[1][1].view.state.admin
+tick(108)
+frames=[plain(g.rendered) for vm,g in clients.values()]
+assert all(f==frames[0] for f in frames) and all(d[1]==3 for d in frames[0].values())
+partial=[plain(g.rims) for vm,g in clients.values()]
+assert len(partial[0])==12 and all(m==partial[0] for m in partial)
+assert all(f==['','Hard','','Hard'] for f in partial[0].values()),partial[0]
+assert all(clients[i][1].limiter==demo['limit'] for i in range(12))
+tick(161)
+views=standings()
+assert len(views[0])==12 and all(v==views[0] for v in views)
+assert all(d['stops']==1 and d['pitResult']['ok'] for d in views[0]),views[0][0]
+assert all(d['fit']==['Hard']*4 for d in views[0])
+for vm,g in clients.values():
+    assert len(plain(g.waiting))==12
+    assert len(plain(g.rims))==12
+    assert all(f==['Hard']*4 for f in plain(g.rims).values())
+# A confirmed set follows a car that withdraws and returns. Vehicle and
+# connection IDs can be reused, so dropping either must drop the stored set.
+def by_id(pid):
+    return [next(d for d in v if d['id']==f'{pid}-0') for v in standings()]
+ui(8,'leave')
+tick(4)
+assert all(len(v)==11 for v in standings())
+ui(8,'join',team=9)
+tick(4)
+assert all(d['fit']==['Hard']*4 and d['stops']==0 for d in by_id(8))
+ui(8,'leave')
+sv.events.onVehicleDeleted(8,0)
+ui(8,'join',team=9)
+tick(4)
+assert all(not d.get('fit') for d in by_id(8))
+ui(9,'leave')
+sv.events.onPlayerDisconnect(9)
+sv.events.onPlayerJoin(9)
+ui(9,'join',team=10)
+tick(4)
+assert all(not d.get('fit') for d in by_id(9))
+# Cross the pit-out line on the owner's screen before the position has
+# reached BeamMP. A delayed packet should not produce a one-frame flash
+# of the limiter, nor should a prediction override the server indefinitely.
+vm,own=clients[4]
+def move_at_gate(distance):
+    gate=demo['pitOut']
+    pos=[p+distance*a for p,a in zip(gate['pos'],gate['dir'])]
+    own.observedPos=vm.table_from(dict(zip('xyz',pos)))
+    tick()
+move_at_gate(-.5)
+assert own.limiter==demo['limit']
+move_at_gate(.5)
+assert own.limiter is None
+tick(7)
+assert own.limiter is None and clients[5][1].limiter==demo['limit']
+tick(15)
+assert own.limiter==demo['limit']
+ui(0,'flag',flag='SC')
+tick(4)
+assert clients[0][1].view.state.host
+del clients[0]
+sv.events.onPlayerDisconnect(0)
+deliver()
+tick(4)
+assert all(g.view.state.flag=='VSC' for vm,g in clients.values())
+# Stop delivering state to one driver while the vehicle remains in lane.
+# The watchdog must detach and free the pedal override on the owner alone.
+vm,own=clients[5]
+before=own.detached or 0
+assert own.limiter==demo['limit']
+for _ in range(90):
+    own.client.onUpdate(.05,.05)
+    own.client.onPreRender()
+assert own.limiter is None and own.detached==before+1 and not own.view.online
+assert clients[6][1].limiter==demo['limit']
+print('OK: exit prediction, stale-packet recovery and owner-only disconnect cleanup')
+print('OK: 1 Lua 5.3 server, 12 LuaJIT GE clients + late observer, identical pit timings, owner-only changes, 12 limiters, partial wheels, 12 results + resting crews, host loss -> VSC')
+print('JSON packets',stats['count'],'peak encoded bytes',stats['biggest'])

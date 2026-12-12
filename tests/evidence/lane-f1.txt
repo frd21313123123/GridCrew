@@ -1,0 +1,79 @@
+ 28.24204|I|GELua.gridcrew_main.gcLane| MODEL scintilla F1
+ 28.24214|I|GELua.gridcrew_main.gcLane| STEP 1 3.0107907094061
+ 28.35349|I|GELua.gridcrew_main.gcLane| T 3.0443 s0.000 x-0.000 v0.000 limitnil actors22 idle
+ 29.15878|I|GELua.gridcrew_main.gcLane| T 3.3363 s-0.000 x0.000 v0.000 limitnil actors22 idle
+ 29.42482|I|GELua.gridcrew_main.gcLane| T 3.6328 s-0.000 x-0.000 v0.000 limitnil actors22 idle
+ 29.72534|I|GELua.gridcrew_main.gcLane| T 3.9508 s-0.000 x-0.000 v0.000 limitnil actors22 idle
+ 30.02385|I|GELua.gridcrew_main.gcLane| T 4.2593 s-0.000 x-0.000 v0.000 limitnil actors22 idle
+ 30.09085|I|GELua.gridcrew_main.gcLane| STEP 2 4.3272907696664
+ 30.32317|I|GELua.gridcrew_main.gcLane| T 4.5638 s0.016 x-0.000 v0.353 limitnil actors22 idle
+ 30.62433|I|GELua.gridcrew_main.gcLane| T 4.8658 s0.464 x0.001 v2.199 limitnil actors22 idle
+ 30.92488|I|GELua.gridcrew_main.gcLane| T 5.1668 s1.448 x-0.001 v4.092 limitnil actors22 idle
+ 31.22359|I|GELua.gridcrew_main.gcLane| T 5.4668 s2.994 x-0.007 v6.016 limitnil actors22 idle
+ 31.39507|I|GELua.gridcrew_main.gcLane| CUE 5.6003 3.873
+ 31.56999|I|GELua.gridcrew_main.gcLane| T 5.7683 s5.156 x-0.019 v8.110 limitnil actors22 ready
+ 31.86987|I|GELua.gridcrew_main.gcLane| T 6.0718 s7.990 x-0.036 v10.249 limitnil actors22 ready
+ 32.17269|I|GELua.gridcrew_main.gcLane| T 6.3728 s11.056 x-0.054 v10.129 limitnil actors22 ready
+ 32.46838|I|GELua.gridcrew_main.gcLane| T 6.6738 s14.123 x-0.072 v10.172 limitnil actors22 ready
+ 32.76850|I|GELua.gridcrew_main.gcLane| T 6.9738 s17.175 x-0.090 v10.170 limitnil actors22 ready
+ 33.06798|I|GELua.gridcrew_main.gcLane| T 7.2733 s20.221 x-0.109 v10.172 limitnil actors22 ready
+ 33.37004|I|GELua.gridcrew_main.gcLane| T 7.5728 s23.267 x-0.127 v10.172 limitnil actors22 ready
+ 33.67007|I|GELua.gridcrew_main.gcLane| T 7.8723 s26.313 x-0.146 v10.170 limitnil actors22 ready
+ 33.97445|I|GELua.gridcrew_main.gcLane| T 8.1718 s29.359 x-0.166 v10.172 limitnil actors22 ready
+ 34.17011|I|GELua.gridcrew_main.gcLane| ENTER 8.3713 31.389
+ 34.27098|I|GELua.gridcrew_main.gcLane| T 8.4708 s32.401 x-0.187 v10.172 limit60 actors22 ready
+ 34.57287|I|GELua.gridcrew_main.gcLane| T 8.7698 s35.442 x-0.209 v10.173 limit60 actors22 ready
+ 34.87025|I|GELua.gridcrew_main.gcLane| T 9.0688 s38.483 x-0.231 v10.171 limit60 actors22 ready
+ 35.16926|I|GELua.gridcrew_main.gcLane| T 9.3673 s41.519 x-0.253 v10.172 limit60 actors22 ready
+ 35.47180|I|GELua.gridcrew_main.gcLane| T 9.6658 s44.499 x-0.276 v9.502 limit60 actors22 ready
+ 35.77155|I|GELua.gridcrew_main.gcLane| T 9.9643 s47.166 x-0.295 v8.490 limit60 actors22 ready
+ 36.07268|I|GELua.gridcrew_main.gcLane| T 10.2628 s49.541 x-0.309 v7.571 limit60 actors22 ready
+ 36.36962|I|GELua.gridcrew_main.gcLane| T 10.5608 s51.652 x-0.322 v6.658 limit60 actors22 ready
+ 36.67168|I|GELua.gridcrew_main.gcLane| T 10.8593 s53.464 x-0.334 v5.598 limit60 actors22 ready
+ 36.96920|I|GELua.gridcrew_main.gcLane| T 11.1578 s54.953 x-0.343 v4.497 limit60 actors22 ready
+ 37.26880|I|GELua.gridcrew_main.gcLane| T 11.4563 s56.100 x-0.351 v3.314 limit60 actors22 ready
+ 37.46890|I|GELua.gridcrew_main.gcLane| STEP 3 11.655790869147
+ 37.57017|I|GELua.gridcrew_main.gcLane| T 11.7553 s56.864 x-0.355 v1.698 limit60 actors22 ready
+ 37.86936|I|GELua.gridcrew_main.gcLane| T 12.0543 s56.930 x-0.356 v0.157 limit60 actors22 ready
+ 38.16873|I|GELua.gridcrew_main.gcLane| T 12.3528 s56.939 x-0.356 v0.046 limit60 actors22 ready
+ 38.27217|I|GELua.gridcrew_main.gcLane| SERVICE 12.452290873975 lead 0 position 56.936895933833 offset -0.35689736947449
+ 38.46906|I|GELua.gridcrew_main.gcLane| T 12.6518 s56.938 x-0.356 v0.012 limit60 actors22 work
+ 38.77268|I|GELua.gridcrew_main.gcLane| T 12.9503 s56.938 x-0.356 v0.019 limit60 actors22 work
+ 39.08021|I|GELua.gridcrew_main.gcLane| T 13.2503 s56.938 x-0.356 v0.165 limit60 actors22 work
+ 39.37996|I|GELua.gridcrew_main.gcLane| T 13.5508 s56.939 x-0.355 v0.176 limit60 actors22 work
+ 39.68022|I|GELua.gridcrew_main.gcLane| T 13.8508 s56.938 x-0.356 v0.003 limit60 actors22 work
+ 39.98082|I|GELua.gridcrew_main.gcLane| T 14.1508 s56.938 x-0.356 v0.002 limit60 actors22 work
+ 40.28496|I|GELua.gridcrew_main.gcLane| T 14.4503 s56.938 x-0.356 v0.001 limit60 actors22 work
+ 40.58442|I|GELua.gridcrew_main.gcLane| T 14.7503 s56.938 x-0.356 v0.002 limit60 actors22 work
+ 40.88681|I|GELua.gridcrew_main.gcLane| T 15.0493 s56.938 x-0.356 v0.004 limit60 actors22 work
+ 41.18562|I|GELua.gridcrew_main.gcLane| T 15.3483 s56.938 x-0.356 v0.091 limit60 actors22 work
+ 41.48386|I|GELua.gridcrew_main.gcLane| T 15.6468 s56.938 x-0.356 v0.245 limit60 actors22 work
+ 41.78616|I|GELua.gridcrew_main.gcLane| T 15.9453 s56.936 x-0.356 v0.023 limit60 actors22 work
+ 42.10128|I|GELua.gridcrew_main.gcLane| T 16.2458 s56.936 x-0.356 v0.014 limit60 actors22 work
+ 42.41080|I|GELua.gridcrew_main.gcLane| T 16.5473 s56.936 x-0.356 v0.012 limit60 actors22 work
+ 42.70982|I|GELua.gridcrew_main.gcLane| T 16.8488 s56.936 x-0.356 v0.011 limit60 actors22 work
+ 42.90838|I|GELua.gridcrew_main.gcLane| COMPLETED {"fit":["Soft","Soft","Soft","Soft"],"flag":"green","sectors":{},"status":"active","sector":1,"name":"Lane","stops":1,"pitResult":{"ok":true,"message":"Обслуживание завершено","id":"2-2"},"id":"solo","gapLaps":0,"grid":1,"inPit":true,"position":1,"nextGate":1,"gap":0,"penalty":0,"lap":0,"points":0,"notice":"Обслуживание завершено","team":3}
+ 42.90858|I|GELua.gridcrew_main.gcLane| STEP 4 17.04929093644
+ 43.01091|I|GELua.gridcrew_main.gcLane| T 17.1493 s56.908 x-0.356 v0.357 limit60 actors22 idle
+ 43.30816|I|GELua.gridcrew_main.gcLane| T 17.4493 s56.909 x-0.355 v0.075 limit60 actors22 idle
+ 43.60915|I|GELua.gridcrew_main.gcLane| T 17.7493 s56.914 x-0.356 v0.037 limit60 actors22 idle
+ 43.90862|I|GELua.gridcrew_main.gcLane| T 18.0488 s56.914 x-0.356 v0.005 limit60 actors22 idle
+ 44.21117|I|GELua.gridcrew_main.gcLane| T 18.3483 s56.914 x-0.356 v0.004 limit60 actors22 idle
+ 44.50751|I|GELua.gridcrew_main.gcLane| T 18.6473 s56.914 x-0.356 v0.002 limit60 actors22 idle
+ 44.80969|I|GELua.gridcrew_main.gcLane| T 18.9468 s56.914 x-0.356 v0.002 limit60 actors22 idle
+ 45.10886|I|GELua.gridcrew_main.gcLane| T 19.2458 s56.914 x-0.356 v0.001 limit60 actors22 idle
+ 45.40880|I|GELua.gridcrew_main.gcLane| T 19.5453 s56.914 x-0.356 v0.000 limit60 actors22 idle
+ 45.61037|I|GELua.gridcrew_main.gcLane| STEP 5 19.744790967554
+ 45.71214|I|GELua.gridcrew_main.gcLane| T 19.8448 s56.914 x-0.356 v0.001 limit60 actors22 idle
+ 46.01671|I|GELua.gridcrew_main.gcLane| T 20.1448 s56.895 x-0.356 v0.120 limit60 actors22 idle
+ 46.31550|I|GELua.gridcrew_main.gcLane| T 20.4443 s56.891 x-0.356 v0.354 limit60 actors22 idle
+ 46.61325|I|GELua.gridcrew_main.gcLane| T 20.7438 s57.387 x-0.360 v2.469 limit60 actors22 idle
+ 46.91228|I|GELua.gridcrew_main.gcLane| T 21.0428 s58.414 x-0.369 v4.384 limit60 actors22 idle
+ 47.21258|I|GELua.gridcrew_main.gcLane| T 21.3418 s60.126 x-0.384 v6.808 limit60 actors22 idle
+ 47.51493|I|GELua.gridcrew_main.gcLane| T 21.6408 s62.561 x-0.405 v9.220 limit60 actors22 idle
+ 47.81242|I|GELua.gridcrew_main.gcLane| T 21.9398 s65.718 x-0.433 v11.628 limit60 actors22 idle
+ 48.11392|I|GELua.gridcrew_main.gcLane| T 22.2393 s69.594 x-0.469 v13.982 limit60 actors22 idle
+ 48.41477|I|GELua.gridcrew_main.gcLane| T 22.5383 s73.999 x-0.514 v15.215 limit60 actors22 idle
+ 48.71739|I|GELua.gridcrew_main.gcLane| T 22.8373 s78.666 x-0.560 v15.768 limitnil actors22 idle
+ 49.01206|I|GELua.gridcrew_main.gcLane| T 23.1358 s83.780 x-0.613 v18.123 limitnil actors22 idle
+ 49.14566|I|GELua.gridcrew_main.gcLane| SUMMARY {"ahead":2.7710000500083,"wheels":1012,"turn":8.539368692658,"cueToWork":6.8520000725985,"steps":12892,"entry":960,"s":"F1","gap":0,"time":23.26879100129,"model":"scintilla","delta":0.2351142460713,"enterMin":1.0974148303549,"peak":7.1246741619786,"leaveMin":1.6126267952705,"returning":161}

@@ -1,0 +1,32 @@
+# Game profiles, copied installs, test executables and raw captures stay local.
+/.lab/
+/.tools/
+/backups/
+/GridCrewDrive/
+/GridTest/
+/MPTest/notes/
+/GridCrew.local.json
+/dist/
+/Resources/
+/mods/
+# The uncut demo is available as a release asset.
+/previews/GridCrew.mp4
+*.toml
+*.cfg
+*.log
+*.exe
+*.dll
+*.zip
+*.npz
+*.pem
+*.key
+.env
+.env.*
+__pycache__/
+*.py[cod]
+*.blend[0-9]*
+.venv/
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

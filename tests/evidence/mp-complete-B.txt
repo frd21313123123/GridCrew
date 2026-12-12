@@ -1,0 +1,229 @@
+HANDSHAKE v0.5.0 pid=1
+STATE 538.362 lobby green driver NASCAR 1 0
+CLOCK 0.18447632583039
+TRACK daytonaspeedway 12 24
+CMD 96 localcar
+SCORE 574.174 practice 0-0/1/1/1/1/0/0/active/nil/nil/0 {}
+STATE 574.174 practice green driver NASCAR 1 1 0-0/3/active/0/0/0/out/-/
+STATE 574.236 practice green driver NASCAR 1 1 0-0/3/active/0/0/0/in/-/
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(-164.1967316,414.3508606,520.7084351); 0-0 cupgen7 vec3(-173.865036,414.3550415,520.6838379) {"ready":true,"compound":"Medium","wear":0,"reason":{},"fuel":49.99893149,"ext":false,"held":false}
+CMD 97 syncCars
+CMD 97 join
+SCORE 592.213 practice 1-0/2/2/1/1/0/0/active/nil/nil/0 {}
+STATE 592.213 practice green driver NASCAR 1 2 0-0/3/active/0/0/0/in/-/ 1-0/4/active/0/0/0/out/-/
+STATE 592.262 practice green driver NASCAR 1 2 0-0/3/active/0/0/0/in/-/ 1-0/4/active/0/0/0/in/-/
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(-164.1964417,414.3508606,520.7089233); 0-0 cupgen7 vec3(-173.7246857,414.363739,520.6792603) {"ready":true,"compound":"Medium","wear":3.505405769e-08,"reason":{},"fuel":9.998905253,"ext":false,"limit":88,"held":false}
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(-164.1964417,414.3508606,520.7089233); 0-0 cupgen7 vec3(-173.7293549,414.3637695,520.6792603) {"ready":true,"compound":"Medium","wear":7.817269042e-08,"reason":{},"fuel":9.996797482,"ext":false,"limit":88,"held":false}
+CMD 99 order
+STATE 606.169 practice green driver NASCAR 1 2 0-0/3/active/0/0/0/in/-/ 1-0/4/active/0/0/0/in/2-1p/
+STATE 606.756 practice green driver NASCAR 1 2 0-0/3/active/0/0/0/in/-/ 1-0/4/active/0/0/0/in/2-2w/
+STATE 606.886 practice green driver NASCAR 1 2 0-0/3/active/0/0/0/in/2-3p/ 1-0/4/active/0/0/0/in/2-2w/
+STATE 607.502 practice green driver NASCAR 1 2 0-0/3/active/0/0/0/in/2-4w/ 1-0/4/active/0/0/0/in/2-2w/
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(-164.1966858,414.3508606,520.7088013); 0-0 cupgen7 vec3(-173.7289124,414.3637695,520.6792603) {"ready":true,"compound":"Medium","wear":1.598285758e-07,"reason":{},"fuel":9.993589505,"ext":false,"limit":88,"held":true}
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(-164.1936951,414.3480225,520.7703247); 0-0 cupgen7 vec3(-173.7281342,414.3653259,520.6851196) {"ready":true,"compound":"Medium","wear":1.238689357e-06,"reason":{},"fuel":13.96309245,"ext":false,"limit":88,"held":true}
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(-164.1940002,414.3500671,520.7418213); 0-0 cupgen7 vec3(-173.7287292,414.3640137,520.6834717) {"ready":true,"compound":"Medium","wear":1.238689357e-06,"reason":{},"fuel":16.99126948,"ext":false,"limit":88,"held":true}
+STATE 614.758 practice green driver NASCAR 1 2 0-0/3/active/0/0/0/in/2-4w/ 1-0/4/active/0/0/0/in/2-2w/_Hard__Hard
+STATE 615.487 practice green driver NASCAR 1 2 0-0/3/active/0/0/0/in/2-4w/_Soft__Soft 1-0/4/active/0/0/0/in/2-2w/_Hard__Hard
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(-164.1951904,414.3501282,520.7125854); 0-0 cupgen7 vec3(-173.7288208,414.3637085,520.6797485) {"ready":true,"compound":"Разные","wear":5.183829219e-07,"reason":{},"fuel":16.99050805,"ext":false,"limit":88,"held":true,"mounted":true}
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(-164.1951904,414.3500977,520.7127686); 0-0 cupgen7 vec3(-173.7288055,414.363739,520.6798706) {"ready":true,"compound":"Разные","wear":5.279316088e-07,"reason":{},"fuel":16.98999082,"ext":false,"limit":88,"held":true,"mounted":true}
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(-164.194046,414.3601074,520.7738647); 0-0 cupgen7 vec3(-173.7290497,414.3630066,520.6794434) {"ready":true,"compound":"Разные","wear":1.418796915e-06,"reason":{},"fuel":16.98855843,"ext":false,"limit":88,"held":true,"mounted":true}
+STATE 621.762 practice green driver NASCAR 1 2 0-0/3/active/0/0/0/in/2-4w/_Soft__Soft 1-0/4/active/0/0/0/in/2-2w/Hard_Hard_Hard_Hard
+STATE 622.487 practice green driver NASCAR 1 2 0-0/3/active/0/0/0/in/2-4w/Soft_Soft_Soft_Soft 1-0/4/active/0/0/0/in/2-2w/Hard_Hard_Hard_Hard
+STATE 624.097 practice green driver NASCAR 1 2 0-0/3/active/0/0/0/in/2-4w/Soft_Soft_Soft_Soft 1-0/4/active/0/1/0/in/-/Hard_Hard_Hard_Hard
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(-164.195694,414.3526001,520.71521); 0-0 cupgen7 vec3(-173.7288513,414.3636475,520.6797485) {"ready":true,"compound":"Hard","wear":2.118510362e-07,"reason":{},"fuel":16.9869822,"ext":false,"report":{"pitId":"2-2","message":"Готово, залито 7.0 л","ok":true,"fitted":15},"limit":88,"held":false,"mounted":true}
+STATE 624.833 practice green driver NASCAR 1 2 0-0/3/active/0/1/0/in/-/Soft_Soft_Soft_Soft 1-0/4/active/0/1/0/in/-/Hard_Hard_Hard_Hard
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(-164.195694,414.3526001,520.71521); 0-0 cupgen7 vec3(-173.7285919,414.3635864,520.6797485) {"ready":true,"compound":"Hard","wear":2.35998136e-07,"reason":{},"fuel":16.98570954,"ext":false,"report":{"pitId":"2-2","message":"Готово, залито 7.0 л","ok":true,"fitted":15},"limit":88,"held":false,"mounted":true}
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(-164.195694,414.3526001,520.71521); 0-0 cupgen7 vec3(-173.7285614,414.3635864,520.6797485) {"ready":true,"compound":"Hard","wear":2.588360559e-07,"reason":{},"fuel":16.98422067,"ext":false,"report":{"pitId":"2-2","message":"Готово, залито 7.0 л","ok":true,"fitted":15},"limit":88,"held":false,"mounted":true}
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(-164.195694,414.3525696,520.71521); 0-0 cupgen7 vec3(-173.7285767,414.3635864,520.6797485) {"ready":true,"compound":"Hard","wear":2.906676857e-07,"reason":{},"fuel":16.98230502,"ext":false,"report":{"pitId":"2-2","message":"Готово, залито 7.0 л","ok":true,"fitted":15},"limit":88,"held":false,"mounted":true}
+CMD 108 leave
+CMD 108 join
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(-164.195694,414.3525696,520.71521); 0-0 cupgen7 vec3(-173.7285309,414.3635864,520.6797485) {"ready":true,"compound":"Hard","wear":3.029327602e-07,"reason":{},"fuel":16.98145896,"ext":false,"report":{"pitId":"2-2","message":"Готово, залито 7.0 л","ok":true,"fitted":15},"limit":88,"held":false,"mounted":true}
+STATE 638.071 practice green driver NASCAR 1 1 0-0/3/active/0/1/0/in/-/Soft_Soft_Soft_Soft
+STATE 638.072 practice green driver NASCAR 1 2 0-0/3/active/0/1/0/in/-/Soft_Soft_Soft_Soft 1-0/4/active/0/0/0/out/-/Hard_Hard_Hard_Hard
+STATE 638.075 practice green driver NASCAR 1 2 0-0/3/active/0/1/0/in/-/Soft_Soft_Soft_Soft 1-0/4/active/0/0/0/in/-/Hard_Hard_Hard_Hard
+CMD 109 join
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(-164.1956787,414.3526001,520.71521); 0-0 cupgen7 vec3(-173.7285614,414.3635864,520.6798096) {"ready":true,"compound":"Hard","wear":3.525258269e-07,"reason":{},"fuel":16.97848966,"ext":false,"report":{"pitId":"2-2","message":"Готово, залито 7.0 л","ok":true,"fitted":15},"limit":88,"held":false,"mounted":true}
+STATE 645.227 practice green driver NASCAR 1 2 0-0/3/active/0/1/0/in/-/Soft_Soft_Soft_Soft 1-0/3/active/0/0/0/in/-/Hard_Hard_Hard_Hard
+CMD 110 order
+STATE 649.584 practice green driver NASCAR 1 2 0-0/3/active/0/1/0/in/-/Soft_Soft_Soft_Soft 1-0/3/active/0/0/0/in/2-7p/Hard_Hard_Hard_Hard
+STATE 649.617 practice green driver NASCAR 1 2 0-0/3/active/0/1/0/in/2-8p/Soft_Soft_Soft_Soft 1-0/3/active/0/0/0/in/2-7p/Hard_Hard_Hard_Hard
+STATE 650.197 practice green driver NASCAR 1 2 0-0/3/active/0/1/0/in/2-9w/Soft_Soft_Soft_Soft 1-0/3/active/0/0/0/queue/2-7p/Hard_Hard_Hard_Hard
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(-164.195694,414.3526001,520.71521); 0-0 cupgen7 vec3(-173.7279968,414.3653564,520.6829834) {"ready":true,"compound":"Hard","wear":4.121521435e-07,"reason":{},"fuel":16.97489201,"ext":false,"report":{"pitId":"2-2","message":"Готово, залито 7.0 л","ok":true,"fitted":15},"limit":88,"held":false,"mounted":true}
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(-164.195694,414.3526001,520.71521); 0-0 cupgen7 vec3(-173.7287292,414.3644104,520.6832275) {"ready":true,"compound":"Hard","wear":4.257653307e-07,"reason":{},"fuel":16.97405208,"ext":false,"report":{"pitId":"2-2","message":"Готово, залито 7.0 л","ok":true,"fitted":15},"limit":88,"held":false,"mounted":true}
+STATE 658.180 practice green driver NASCAR 1 2 0-0/3/active/0/1/0/in/2-9w/Soft_Medium_Soft_Medium 1-0/3/active/0/0/0/queue/2-7p/Hard_Hard_Hard_Hard
+STATE 660.544 practice green driver NASCAR 1 2 0-0/3/active/0/2/0/in/-/Soft_Medium_Soft_Medium 1-0/3/active/0/0/0/in/2-7p/Hard_Hard_Hard_Hard
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(-164.195694,414.3525696,520.71521); 0-0 cupgen7 vec3(57.1529808,492.4902039,522.1144409) {"ready":true,"compound":"Hard","wear":5.110013812e-07,"reason":{},"fuel":16.9689658,"ext":false,"report":{"pitId":"2-2","message":"Готово, залито 7.0 л","ok":true,"fitted":15},"limit":88,"held":false,"mounted":true}
+STATE 668.727 practice green driver NASCAR 1 2 0-0/3/active/0/2/0/out/-/Soft_Medium_Soft_Medium 1-0/3/active/0/0/0/in/2-7p/Hard_Hard_Hard_Hard
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(-164.2649078,414.3536682,520.7049561); 0-0 cupgen7 vec3(57.16666412,492.2598877,522.2563477) {"ready":true,"compound":"Hard","wear":5.625375517e-07,"reason":{},"fuel":16.96579018,"ext":false,"report":{"pitId":"2-2","message":"Готово, залито 7.0 л","ok":true,"fitted":15},"limit":88,"held":false,"mounted":true}
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(-182.5844269,414.2876282,520.7029419); 0-0 cupgen7 vec3(57.16665268,492.2599792,522.2565308) {"ready":true,"compound":"Hard","wear":0.0003797536378,"reason":{},"fuel":16.94810347,"ext":false,"report":{"pitId":"2-2","message":"Готово, залито 7.0 л","ok":true,"fitted":15},"limit":88,"held":false,"mounted":true}
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(-191.0229187,414.2626038,520.7081299); 0-0 cupgen7 vec3(57.16665268,492.2599182,522.2564087) {"ready":true,"compound":"Hard","wear":0.0005176838086,"reason":{},"fuel":16.94482904,"ext":false,"report":{"pitId":"2-2","message":"Готово, залито 7.0 л","ok":true,"fitted":15},"limit":88,"held":false,"mounted":true}
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(-191.0260162,414.2623596,520.7051392); 0-0 cupgen7 vec3(57.16660309,492.2598877,522.2562866) {"ready":true,"compound":"Hard","wear":0.0005319152728,"reason":{},"fuel":16.94200452,"ext":false,"report":{"pitId":"2-2","message":"Готово, залито 7.0 л","ok":true,"fitted":15},"limit":88,"held":false,"mounted":true}
+CMD 116 order
+STATE 686.925 practice green driver NASCAR 1 2 0-0/3/active/0/2/0/out/-/Soft_Medium_Soft_Medium 1-0/3/active/0/0/0/in/-/Hard_Hard_Hard_Hard
+CMD 117 box
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(-191.0260315,414.2623596,520.7051392); 0-0 cupgen7 vec3(57.16670609,492.2599487,522.2564087) {"ready":true,"compound":"Hard","wear":0.0005319223866,"reason":{},"fuel":16.94137595,"ext":false,"report":{"pitId":"2-2","message":"Готово, залито 7.0 л","ok":true,"fitted":15},"limit":88,"held":false,"mounted":true}
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(-173.7311249,414.3718262,520.708313); 0-0 cupgen7 vec3(57.1666832,492.2598877,522.2562866) {"ready":true,"compound":"Hard","wear":0.0005319969178,"reason":{},"fuel":16.93928826,"ext":false,"report":{"pitId":"2-2","message":"Готово, залито 7.0 л","ok":true,"fitted":15},"limit":88,"held":false,"mounted":true}
+CMD 118 order
+STATE 693.136 practice green driver NASCAR 1 2 0-0/3/active/0/2/0/out/-/Soft_Medium_Soft_Medium 1-0/3/active/0/0/0/in/2-12p/Hard_Hard_Hard_Hard
+STATE 693.729 practice green driver NASCAR 1 2 0-0/3/active/0/2/0/out/-/Soft_Medium_Soft_Medium 1-0/3/active/0/0/0/in/2-13w/Hard_Hard_Hard_Hard
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(-173.7310638,414.3718262,520.708374); 0-0 cupgen7 vec3(57.16670227,492.2599182,522.2564087) {"ready":true,"compound":"Hard","wear":0.0005320115805,"reason":{},"fuel":16.93805008,"ext":false,"limit":88,"held":true,"mounted":true}
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(-173.7288818,414.3806763,520.7697144); 0-0 cupgen7 vec3(57.1667366,492.2599182,522.2563477) {"ready":true,"compound":"Hard","wear":0.0005327285112,"reason":{},"fuel":16.93636889,"ext":false,"limit":88,"held":true,"mounted":true}
+STATE 701.720 practice green driver NASCAR 1 2 0-0/3/active/0/2/0/out/-/Soft_Medium_Soft_Medium 1-0/3/active/0/0/0/in/2-13w/Soft_Hard_Soft_Hard
+STATE 704.053 practice green driver NASCAR 1 2 0-0/3/active/0/2/0/out/-/Soft_Medium_Soft_Medium 1-0/3/active/0/1/0/in/-/Soft_Hard_Soft_Hard
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(-173.730957,414.3762207,520.7194824); 0-0 cupgen7 vec3(57.16667938,492.2598877,522.2563477) {"ready":true,"compound":"Разные","wear":0.0005329416586,"reason":{},"fuel":16.92986364,"ext":false,"report":{"pitId":"2-13","message":"Обслуживание завершено","ok":true,"fitted":5},"limit":88,"held":false,"mounted":true}
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(-173.730957,414.3762207,520.7194824); 0-0 cupgen7 vec3(57.16667938,492.2599182,522.2562866) {"ready":true,"compound":"Разные","wear":0.0005330450234,"reason":{},"fuel":16.92156622,"ext":false,"report":{"pitId":"2-13","message":"Обслуживание завершено","ok":true,"fitted":5},"limit":88,"held":false,"mounted":true}
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(-173.730957,414.3762207,520.7194824); 0-0 cupgen7 vec3(57.16672134,492.2599487,522.2564697) {"ready":true,"compound":"Разные","wear":0.0005331516948,"reason":{},"fuel":16.91307618,"ext":false,"report":{"pitId":"2-13","message":"Обслуживание завершено","ok":true,"fitted":5},"limit":88,"held":false,"mounted":true}
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(-173.730957,414.3762207,520.7194824); 0-0 cupgen7 vec3(57.16669083,492.2598877,522.2564087) {"ready":true,"compound":"Разные","wear":0.0005332558276,"reason":{},"fuel":16.90480847,"ext":false,"report":{"pitId":"2-13","message":"Обслуживание завершено","ok":true,"fitted":5},"limit":88,"held":false,"mounted":true}
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(-173.730957,414.3762207,520.7194824); 0-0 cupgen7 vec3(57.16666794,492.2599487,522.2564087) {"ready":true,"compound":"Разные","wear":0.0005333614285,"reason":{},"fuel":16.89657562,"ext":false,"report":{"pitId":"2-13","message":"Обслуживание завершено","ok":true,"fitted":5},"limit":88,"held":false,"mounted":true}
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(-173.730957,414.3762207,520.7194824); 0-0 cupgen7 vec3(57.16668701,492.2599487,522.2564087) {"ready":true,"compound":"Разные","wear":0.0005334652576,"reason":{},"fuel":16.88833064,"ext":false,"report":{"pitId":"2-13","message":"Обслуживание завершено","ok":true,"fitted":5},"limit":88,"held":false,"mounted":true}
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(-173.730957,414.3762207,520.7194824); 0-0 cupgen7 vec3(57.16675186,492.2600098,522.2564087) {"ready":true,"compound":"Разные","wear":0.0005335677869,"reason":{},"fuel":16.88009015,"ext":false,"report":{"pitId":"2-13","message":"Обслуживание завершено","ok":true,"fitted":5},"limit":88,"held":false,"mounted":true}
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(-173.730957,414.3762207,520.7194824); 0-0 cupgen7 vec3(57.16669464,492.2599182,522.2563477) {"ready":true,"compound":"Разные","wear":0.0005336692781,"reason":{},"fuel":16.8718336,"ext":false,"report":{"pitId":"2-13","message":"Обслуживание завершено","ok":true,"fitted":5},"limit":88,"held":false,"mounted":true}
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(-173.730957,414.3762207,520.7194824); 0-0 cupgen7 vec3(57.16666412,492.2599182,522.2564087) {"ready":true,"compound":"Разные","wear":0.0005337737132,"reason":{},"fuel":16.86356335,"ext":false,"report":{"pitId":"2-13","message":"Обслуживание завершено","ok":true,"fitted":5},"limit":88,"held":false,"mounted":true}
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(-173.7309418,414.3762207,520.7194824); 0-0 cupgen7 vec3(57.16672134,492.2599487,522.2564087) {"ready":true,"compound":"Разные","wear":0.0005338745636,"reason":{},"fuel":16.85531873,"ext":false,"report":{"pitId":"2-13","message":"Обслуживание завершено","ok":true,"fitted":5},"limit":88,"held":false,"mounted":true}
+CMD 120 join
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(-173.7309418,414.3762207,520.7194824); 0-0 cupgen7 vec3(57.16667175,492.2599487,522.2565308) {"ready":true,"compound":"Разные","wear":0.000533974186,"reason":{},"fuel":16.84727788,"ext":false,"report":{"pitId":"2-13","message":"Обслуживание завершено","ok":true,"fitted":5},"limit":88,"held":false,"mounted":true}
+CMD 120 grid
+STATE 915.596 practice green driver NASCAR 1 2 0-0/3/active/0/2/0/out/-/Soft_Medium_Soft_Medium 1-0/4/active/0/1/0/in/-/Soft_Hard_Soft_Hard
+STATE 915.684 practice green driver NASCAR 1 2 0-0/3/active/0/2/0/out/-/Soft_Medium_Soft_Medium 1-0/4/active/0/1/0/out/-/Soft_Hard_Soft_Hard
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(57.50008011,496.10672,523.4572144); 0-0 cupgen7 vec3(57.16666031,492.2599182,522.2564087) {"ready":true,"compound":"Разные","wear":0.0005388800653,"reason":{},"fuel":49.99979074,"ext":false,"report":{"pitId":"2-13","message":"Обслуживание завершено","ok":true,"fitted":5},"held":false,"mounted":true}
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(57.50055313,496.0816345,523.5145874); 0-0 cupgen7 vec3(57.16671753,492.2599182,522.2563477) {"ready":true,"compound":"Разные","wear":0.0005393086151,"reason":{},"fuel":49.99873991,"ext":false,"report":{"pitId":"2-13","message":"Обслуживание завершено","ok":true,"fitted":5},"held":false,"mounted":true}
+SCORE 925.036 qualifying 0-0/1/1/1/1/0/0/active/nil/nil/0 {}
+SCORE 925.036 qualifying 1-0/2/2/1/1/0/0/active/nil/nil/0 {}
+STATE 925.036 qualifying green driver NASCAR 1 2 0-0/3/active/0/0/0/out/-/Soft_Medium_Soft_Medium 1-0/4/active/0/0/0/out/-/Soft_Hard_Soft_Hard
+PEDALS 1-0 at 926.02697753906 speed 37
+SCORE 928.763 qualifying 1-0/2/2/1/2/0/0/active/nil/nil/0 {}
+SCORE 929.013 qualifying 0-0/1/1/1/2/0/0/active/nil/nil/0 {}
+SCORE 934.706 qualifying 1-0/2/2/1/3/0/0/active/nil/nil/0 {}
+SCORE 935.202 qualifying 0-0/1/1/1/3/0/0/active/nil/nil/0 {}
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(-184.612381,451.8725891,521.5556641); 0-0 cupgen7 vec3(-164.3303528,455.4563293,521.3502808) {"ready":true,"compound":"Разные","wear":0.008601578283,"reason":{},"fuel":49.83809167,"ext":false,"report":{"pitId":"2-13","message":"Обслуживание завершено","ok":true,"fitted":5},"held":false,"mounted":true}
+SCORE 939.415 qualifying 1-0/2/2/1/4/0/0/active/nil/nil/0 {}
+SCORE 940.406 qualifying 0-0/1/1/1/4/0/0/active/nil/nil/0 {}
+SCORE 943.877 qualifying 1-0/2/2/1/5/0/0/active/nil/nil/0 {}
+SCORE 945.612 qualifying 0-0/1/1/1/5/0/0/active/nil/nil/0 {}
+SCORE 948.596 qualifying 1-0/2/2/1/6/0/0/active/nil/nil/0 {}
+SCORE 950.830 qualifying 0-0/1/1/1/6/0/0/active/nil/nil/0 {}
+SCORE 953.065 qualifying 1-0/2/2/1/7/0/0/active/nil/nil/0 {}
+SCORE 956.047 qualifying 0-0/1/1/1/7/0/0/active/nil/nil/0 {}
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(-769.7254639,63.46214294,525.3555298); 0-0 cupgen7 vec3(-724.6911011,167.0339966,523.6982422) {"ready":true,"compound":"Разные","wear":0.03198837974,"reason":{},"fuel":49.72810338,"ext":false,"report":{"pitId":"2-13","message":"Обслуживание завершено","ok":true,"fitted":5},"held":false,"mounted":true}
+SCORE 957.529 qualifying 1-0/2/2/1/8/0/0/active/nil/nil/0 {}
+SCORE 961.243 qualifying 0-0/1/1/1/8/0/0/active/nil/nil/0 {}
+SCORE 962.232 qualifying 1-0/2/2/1/9/0/0/active/nil/nil/0 {}
+SCORE 966.440 qualifying 0-0/1/1/1/9/0/0/active/nil/nil/0 {}
+SCORE 966.689 qualifying 1-0/2/2/2/10/0/0/active/nil/nil/0 [37.921178208735]
+SCORE 971.166 qualifying 1-0/2/2/2/11/0/0/active/nil/nil/0 [37.921178208735]
+SCORE 971.662 qualifying 0-0/1/1/2/10/0/0/active/nil/nil/0 [42.611865784]
+SCORE 975.863 qualifying 1-0/2/2/2/12/0/0/active/nil/nil/0 [37.921178208735]
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(-273.1683655,-307.2846375,521.2167358); 0-0 cupgen7 vec3(-477.9888,-298.758728,521.7568359) {"ready":true,"compound":"Разные","wear":0.05547326678,"reason":{},"fuel":49.63095791,"ext":false,"report":{"pitId":"2-13","message":"Обслуживание завершено","ok":true,"fitted":5},"held":false,"mounted":true}
+SCORE 976.851 qualifying 0-0/1/1/2/11/0/0/active/nil/nil/0 [42.611865784]
+SCORE 980.322 qualifying 1-0/2/2/2/13/0/0/active/nil/nil/0 [37.921178208735]
+SCORE 982.056 qualifying 0-0/1/1/2/12/0/0/active/nil/nil/0 [42.611865784]
+SCORE 984.788 qualifying 1-0/2/2/2/14/0/0/active/nil/nil/0 [37.921178208735]
+SCORE 987.261 qualifying 0-0/1/1/2/13/0/0/active/nil/nil/0 [42.611865784]
+SCORE 989.500 qualifying 1-0/2/2/2/15/0/0/active/nil/nil/0 [37.921178208735]
+SCORE 992.474 qualifying 0-0/1/1/2/14/0/0/active/nil/nil/0 [42.611865784]
+SCORE 993.965 qualifying 1-0/2/2/2/16/0/0/active/nil/nil/0 [37.921178208735]
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(462.5377197,-308.0436401,521.1821289); 0-0 cupgen7 vec3(161.3629608,-304.3443604,520.97052) {"ready":true,"compound":"Разные","wear":0.07845055083,"reason":{},"fuel":49.53150023,"ext":false,"report":{"pitId":"2-13","message":"Обслуживание завершено","ok":true,"fitted":5},"held":false,"mounted":true}
+SCORE 997.691 qualifying 0-0/1/1/2/15/0/0/active/nil/nil/0 [42.611865784]
+SCORE 998.434 qualifying 1-0/2/2/2/17/0/0/active/nil/nil/0 [37.921178208735]
+SCORE 1002.907 qualifying 0-0/1/1/2/16/0/0/active/nil/nil/0 [42.611865784]
+SCORE 1003.157 qualifying 1-0/2/2/3/18/0/0/active/nil/nil/0 [37.921178208735,36.339526644173]
+SCORE 1007.620 qualifying 1-0/2/2/3/19/0/0/active/nil/nil/0 [37.921178208735,36.339526644173]
+SCORE 1008.118 qualifying 0-0/1/1/2/17/0/0/active/nil/nil/0 [42.611865784]
+SCORE 1012.087 qualifying 1-0/2/2/3/20/0/0/active/nil/nil/0 [37.921178208735,36.339526644173]
+SCORE 1013.332 qualifying 0-0/1/1/3/18/0/0/active/nil/nil/0 [42.611865784,41.722767935219]
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(797.5206909,169.2284851,525.1975708); 0-0 cupgen7 vec3(770.703186,-195.346817,523.6185913) {"ready":true,"compound":"Разные","wear":0.102957123,"reason":{},"fuel":49.42532111,"ext":false,"report":{"pitId":"2-13","message":"Обслуживание завершено","ok":true,"fitted":5},"held":false,"mounted":true}
+SCORE 1016.812 qualifying 1-0/2/2/3/21/0/0/active/nil/nil/0 [37.921178208735,36.339526644173]
+SCORE 1018.556 qualifying 0-0/1/1/3/19/0/0/active/nil/nil/0 [42.611865784,41.722767935219]
+SCORE 1021.285 qualifying 1-0/2/2/3/22/0/0/active/nil/nil/0 [37.921178208735,36.339526644173]
+SCORE 1023.764 qualifying 0-0/1/1/3/20/0/0/active/nil/nil/0 [42.611865784,41.722767935219]
+SCORE 1025.751 qualifying 1-0/2/2/3/23/0/0/active/nil/nil/0 [37.921178208735,36.339526644173]
+SCORE 1028.985 qualifying 0-0/1/1/3/21/0/0/active/nil/nil/0 [42.611865784,41.722767935219]
+SCORE 1030.219 qualifying 1-0/2/2/3/24/0/0/active/nil/nil/0 [37.921178208735,36.339526644173]
+SCORE 1034.200 qualifying 0-0/1/1/3/22/0/0/active/nil/nil/0 [42.611865784,41.722767935219]
+SCORE 1034.952 qualifying 1-0/2/2/3/1/0/0/active/nil/nil/0 [37.921178208735,36.339526644173]
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(144.2004089,484.1848145,522.8778687); 0-0 cupgen7 vec3(597.7328491,311.5578003,521.0701294) {"ready":true,"compound":"Разные","wear":0.1260490856,"reason":{},"fuel":49.32749906,"ext":false,"report":{"pitId":"2-13","message":"Обслуживание завершено","ok":true,"fitted":5},"held":false,"mounted":true}
+SCORE 1039.418 qualifying 1-0/2/1/1/2/1/0/active/110.64993829424/nil/0 [37.921178208735,36.339526644173,36.389233441331]
+SCORE 1039.418 qualifying 0-0/1/2/3/23/0/0/active/nil/nil/0 [42.611865784,41.722767935219]
+STATE 1039.418 qualifying green driver NASCAR 1 2 1-0/4/active/1/0/0/out/-/Soft_Hard_Soft_Hard 0-0/3/active/0/0/0/out/-/Soft_Medium_Soft_Medium
+SCORE 1043.885 qualifying 1-0/2/1/1/3/1/0/active/110.64993829424/nil/0 [37.921178208735,36.339526644173,36.389233441331]
+SCORE 1044.628 qualifying 0-0/1/2/3/24/0/0/active/nil/nil/0 [42.611865784,41.722767935219]
+SCORE 1048.603 qualifying 1-0/2/1/1/4/1/0/active/110.64993829424/nil/0 [37.921178208735,36.339526644173,36.389233441331]
+SCORE 1049.837 qualifying 0-0/1/2/3/1/0/0/active/nil/nil/0 [42.611865784,41.722767935219]
+SCORE 1053.071 qualifying 1-0/2/1/1/5/1/0/active/110.64993829424/nil/0 [37.921178208735,36.339526644173,36.389233441331]
+SCORE 1055.054 qualifying 0-0/1/2/1/2/1/0/active/125.96015489462/nil/0 [42.611865784,41.722767935219,41.625521175396]
+STATE 1055.054 qualifying green driver NASCAR 1 2 1-0/4/active/1/0/0/out/-/Soft_Hard_Soft_Hard 0-0/3/active/1/0/0/out/-/Soft_Medium_Soft_Medium
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(-557.3640137,302.7733459,521.7728882); 0-0 cupgen7 vec3(-10.52755165,490.6847534,522.2584229) {"ready":true,"compound":"Разные","wear":0.1490606029,"reason":{},"fuel":49.22895451,"ext":false,"report":{"pitId":"2-13","message":"Обслуживание завершено","ok":true,"fitted":5},"held":false,"mounted":true}
+SCORE 1057.538 qualifying 1-0/2/1/1/6/1/0/active/110.64993829424/nil/0 [37.921178208735,36.339526644173,36.389233441331]
+SCORE 1060.262 qualifying 0-0/1/2/1/3/1/0/active/125.96015489462/nil/0 [42.611865784,41.722767935219,41.625521175396]
+SCORE 1060.685 finished 1-0/2/1/1/6/1/0/finished/110.64993829424/135.64892578125/0 [37.921178208735,36.339526644173,36.389233441331]
+SCORE 1060.685 finished 0-0/1/2/1/3/1/0/finished/125.96015489462/135.64892578125/0 [42.611865784,41.722767935219,41.625521175396]
+STATE 1060.685 finished checkered driver NASCAR 1 2 1-0/4/finished/1/0/0/out/-/Soft_Hard_Soft_Hard 0-0/3/finished/1/0/0/out/-/Soft_Medium_Soft_Medium
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(-722.6759644,166.4143524,522.5448608); 0-0 cupgen7 vec3(-191.5226898,446.6304016,521.194458) {"ready":true,"compound":"Разные","wear":0,"reason":{},"fuel":49.20147095,"ext":false,"held":false,"mounted":true}
+SCORE 1071.418 race 1-0/1/1/1/1/0/0/active/nil/nil/25 {}
+SCORE 1071.418 race 0-0/2/2/1/1/0/0/active/nil/nil/18 {}
+STATE 1071.418 race green driver NASCAR 1 2 1-0/4/active/0/0/0/out/-/Soft_Hard_Soft_Hard 0-0/3/active/0/0/0/out/-/Soft_Medium_Soft_Medium
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(57.3577652,492.0725708,522.1870117); 0-0 cupgen7 vec3(57.30628204,496.2892456,523.5637207) {"ready":true,"compound":"Разные","wear":5.653417186e-06,"reason":{},"fuel":49.99850875,"ext":false,"held":false,"mounted":true}
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(57.35761642,492.0709534,522.1897583); 0-0 cupgen7 vec3(57.30625916,496.2892761,523.5637207) {"ready":true,"compound":"Разные","wear":5.661979198e-06,"reason":{},"fuel":49.99807674,"ext":false,"held":false,"mounted":true}
+PEDALS 1-0 at 1076.626953125 speed 39
+SCORE 1079.368 race 1-0/1/1/1/2/0/0/active/nil/nil/25 {}
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(25.26772118,492.2416992,522.1778564); 0-0 cupgen7 vec3(41.76414108,495.7600403,523.2695923) {"ready":true,"compound":"Разные","wear":0.001482311617,"reason":{},"fuel":49.96261362,"ext":false,"held":false,"mounted":true}
+SCORE 1080.358 race 0-0/2/2/1/2/0/0/active/nil/nil/18 {}
+SCORE 1085.322 race 1-0/1/1/1/3/0/0/active/nil/nil/25 {}
+SCORE 1086.561 race 0-0/2/2/1/3/0/0/active/nil/nil/18 {}
+SCORE 1089.785 race 1-0/1/1/1/4/0/0/active/nil/nil/25 {}
+SCORE 1091.520 race 0-0/2/2/1/4/0/0/active/nil/nil/18 {}
+SCORE 1094.001 race 1-0/1/1/1/5/0/0/active/nil/nil/25 {}
+SCORE 1096.227 race 0-0/2/2/1/5/0/0/active/nil/nil/18 {}
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(-527.9113159,311.4047852,521.0023804); 0-0 cupgen7 vec3(-446.4647217,348.4988098,521.1030884) {"ready":true,"compound":"Разные","wear":0.02020611198,"reason":{},"fuel":49.77017859,"ext":false,"held":false,"mounted":true}
+SCORE 1098.219 race 1-0/1/1/1/6/0/0/active/nil/nil/25 {}
+SCORE 1101.199 race 0-0/2/2/1/6/0/0/active/nil/nil/18 {}
+SCORE 1102.688 race 1-0/1/1/1/7/0/0/active/nil/nil/25 {}
+SCORE 1106.172 race 0-0/2/2/1/7/0/0/active/nil/nil/18 {}
+SCORE 1106.920 race 1-0/1/1/1/8/0/0/active/nil/nil/25 {}
+SCORE 1111.135 race 1-0/1/1/1/9/0/0/active/nil/nil/25 {}
+SCORE 1111.135 race 0-0/2/2/1/8/0/0/active/nil/nil/18 {}
+SCORE 1115.616 race 1-0/1/1/2/10/0/0/active/nil/nil/25 [38.948199290134]
+SCORE 1116.112 race 0-0/2/2/1/9/0/0/active/nil/nil/18 {}
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(-587.8529053,-273.3928833,523.2947388); 0-0 cupgen7 vec3(-732.4393311,-152.4475555,525.4041748) {"ready":true,"compound":"Разные","wear":0.04548016147,"reason":{},"fuel":49.65958521,"ext":false,"held":false,"mounted":true}
+SCORE 1119.842 race 1-0/1/1/2/11/0/0/active/nil/nil/25 [38.948199290134]
+SCORE 1121.081 race 0-0/2/2/2/10/0/0/active/nil/nil/18 [44.491084553373]
+SCORE 1124.057 race 1-0/1/1/2/12/0/0/active/nil/nil/25 [38.948199290134]
+SCORE 1126.045 race 0-0/2/2/2/11/0/0/active/nil/nil/18 [44.491084553373]
+SCORE 1128.285 race 1-0/1/1/2/13/0/0/active/nil/nil/25 [38.948199290134]
+SCORE 1130.762 race 0-0/2/2/2/12/0/0/active/nil/nil/18 [44.491084553373]
+SCORE 1132.736 race 1-0/1/1/2/14/0/0/active/nil/nil/25 [38.948199290134]
+SCORE 1135.700 race 0-0/2/2/2/13/0/0/active/nil/nil/18 [44.491084553373]
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(183.9325714,-304.2653198,520.9880371); 0-0 cupgen7 vec3(-106.4338608,-307.5151978,521.1673584) {"ready":true,"compound":"Разные","wear":0.06973742712,"reason":{},"fuel":49.55441352,"ext":false,"held":false,"mounted":true}
+SCORE 1136.937 race 1-0/1/1/2/15/0/0/active/nil/nil/25 [38.948199290134]
+SCORE 1140.670 race 0-0/2/2/2/14/0/0/active/nil/nil/18 [44.491084553373]
+SCORE 1141.415 race 1-0/1/1/2/16/0/0/active/nil/nil/25 [38.948199290134]
+SCORE 1145.631 race 1-0/1/1/2/17/0/0/active/nil/nil/25 [38.948199290134]
+SCORE 1145.631 race 0-0/2/2/2/15/0/0/active/nil/nil/18 [44.491084553373]
+SCORE 1149.855 race 1-0/1/1/3/18/0/0/active/nil/nil/25 [38.948199290134,34.430819470719]
+SCORE 1150.597 race 0-0/2/2/2/16/0/0/active/nil/nil/18 [44.491084553373]
+SCORE 1154.079 race 1-0/1/1/3/19/0/0/active/nil/nil/25 [38.948199290134,34.430819470719]
+SCORE 1155.545 race 0-0/2/2/2/17/0/0/active/nil/nil/18 [44.491084553373]
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(839.4647217,-55.25720596,523.6489868); 0-0 cupgen7 vec3(572.0348511,-301.5144043,523.2757568) {"ready":true,"compound":"Разные","wear":0.09523969814,"reason":{},"fuel":49.44212321,"ext":false,"held":false,"mounted":true}
+SCORE 1158.517 race 1-0/1/1/3/20/0/0/active/nil/nil/25 [38.948199290134,34.430819470719]
+SCORE 1160.493 race 0-0/2/2/3/18/0/0/active/nil/nil/18 [44.491084553373,39.426572911808]
+SCORE 1162.732 race 1-0/1/1/3/21/0/0/active/nil/nil/25 [38.948199290134,34.430819470719]
+SCORE 1165.463 race 0-0/2/2/3/19/0/0/active/nil/nil/18 [44.491084553373,39.426572911808]
+SCORE 1166.955 race 1-0/1/1/3/22/0/0/active/nil/nil/25 [38.948199290134,34.430819470719]
+SCORE 1170.429 race 0-0/2/2/3/20/0/0/active/nil/nil/18 [44.491084553373,39.426572911808]
+SCORE 1171.420 race 1-0/1/1/3/23/0/0/active/nil/nil/25 [38.948199290134,34.430819470719]
+SCORE 1175.393 race 0-0/2/2/3/21/0/0/active/nil/nil/18 [44.491084553373,39.426572911808]
+SCORE 1175.641 race 1-0/1/1/3/24/0/0/active/nil/nil/25 [38.948199290134,34.430819470719]
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(325.2833252,420.9932251,520.9940186); 0-0 cupgen7 vec3(765.6876221,210.1017914,525.15802) {"ready":true,"compound":"Разные","wear":0.1199048029,"reason":{},"fuel":49.33611725,"ext":false,"held":false,"mounted":true}
+SCORE 1179.867 race 1-0/1/1/3/1/0/0/active/nil/nil/25 [38.948199290134,34.430819470719]
+SCORE 1180.117 race 0-0/2/2/3/22/0/0/active/nil/nil/18 [44.491084553373,39.426572911808]
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(35.58930588,492.2095032,522.1275024); 0-0 cupgen7 vec3(538.6395264,339.5135803,521.1602783) {"ready":true,"compound":"Разные","wear":0.1293267867,"reason":{},"fuel":49.29420793,"ext":false,"held":false,"mounted":true}
+SCORE 1184.210 race 1-0/1/1/1/2/1/0/finished/107.73528781668/107.73528781668/25 [38.948199290134,34.430819470719,34.356269055824]
+STATE 1184.210 race checkered driver NASCAR 1 2 1-0/4/finished/1/0/0/out/-/Soft_Hard_Soft_Hard 0-0/3/active/0/0/0/out/-/Soft_Medium_Soft_Medium
+SCORE 1185.203 race 0-0/2/2/3/23/0/0/active/nil/nil/18 [44.491084553373,39.426572911808]
+SCORE 1190.161 race 0-0/2/2/3/24/0/0/active/nil/nil/18 [44.491084553373,39.426572911808]
+SCORE 1194.876 race 0-0/2/2/3/1/0/0/active/nil/nil/18 [44.491084553373,39.426572911808]
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(-416.051178,356.5687561,520.9312134); 0-0 cupgen7 vec3(149.54953,483.1056213,522.8218384) {"ready":true,"compound":"Разные","wear":0,"reason":{},"fuel":49.22907918,"ext":false,"held":false,"mounted":true}
+SCORE 1199.790 finished 1-0/1/1/1/2/1/0/finished/107.73528781668/107.73528781668/25 [38.948199290134,34.430819470719,34.356269055824]
+SCORE 1199.790 finished 0-0/2/2/1/2/1/0/finished/123.36322285419/123.36322285419/18 [44.491084553373,39.426572911808,39.445565389012]
+STATE 1199.790 finished checkered driver NASCAR 1 2 1-0/4/finished/1/0/0/out/-/Soft_Hard_Soft_Hard 0-0/3/finished/1/0/0/out/-/Soft_Medium_Soft_Medium
+STATUS world daytonaspeedway GC loaded 1-0 2/2 1-0 etkc vec3(-586.9334717,283.8588562,521.6863403); 0-0 cupgen7 vec3(-19.07708549,492.0013733,522.9437866) {"ready":true,"compound":"Разные","wear":0,"reason":{},"fuel":49.20743357,"ext":false,"held":false,"mounted":true}

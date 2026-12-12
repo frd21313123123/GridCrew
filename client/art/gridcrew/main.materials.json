@@ -1,0 +1,654 @@
+{
+  "gcPit_suit": {
+    "name": "gcPit_suit",
+    "mapTo": "gcPit_suit",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.0382043715953465,
+          0.06124605423161761,
+          0.09758734714186246,
+          1.0
+        ],
+        "roughnessFactor": 0.8587999939918518,
+        "metallicFactor": 0.01,
+        "normalMap": "/art/gridcrew/twill_n.png",
+        "baseColorMap": "/art/gridcrew/aramid.color.png",
+        "roughnessMap": "/art/gridcrew/aramid.data.png"
+      },
+      {},
+      {},
+      {}
+    ],
+    "version": 1.5
+  },
+  "gcPit_pad": {
+    "name": "gcPit_pad",
+    "mapTo": "gcPit_pad",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.019382360956935723,
+          0.03433980680868217,
+          0.05612849004960009,
+          1.0
+        ],
+        "roughnessFactor": 0.8248999714851379,
+        "metallicFactor": 0,
+        "baseColorMap": "/art/gridcrew/hide.color.png",
+        "roughnessMap": "/art/gridcrew/hide.data.png",
+        "normalMap": "/art/gridcrew/hide.normal.png"
+      },
+      {},
+      {},
+      {}
+    ],
+    "version": 1.5
+  },
+  "gcPit_race": {
+    "name": "gcPit_race",
+    "mapTo": "gcPit_race",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.7006000280380249,
+        "metallicFactor": 0,
+        "instanceDiffuse": true,
+        "normalMap": "/art/gridcrew/twill_n.png",
+        "baseColorMap": "/art/gridcrew/aramid.color.png",
+        "roughnessMap": "/art/gridcrew/aramid.data.png"
+      },
+      {},
+      {},
+      {}
+    ],
+    "version": 1.5
+  },
+  "gcPit_soft": {
+    "name": "gcPit_soft",
+    "mapTo": "gcPit_soft",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.03433980680868217,
+          0.05126945837404324,
+          0.08437621154414882,
+          1.0
+        ],
+        "roughnessFactor": 0.8701000213623047,
+        "metallicFactor": 0,
+        "normalMap": "/art/gridcrew/twill_n.png",
+        "baseColorMap": "/art/gridcrew/aramid.color.png",
+        "roughnessMap": "/art/gridcrew/aramid.data.png"
+      },
+      {},
+      {},
+      {}
+    ],
+    "version": 1.5
+  },
+  "gcPit_back": {
+    "name": "gcPit_back",
+    "mapTo": "gcPit_back",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.005181516702338386,
+          0.008568125618069307,
+          0.016807375752887384,
+          1.0
+        ],
+        "roughnessFactor": 0.64410001039505,
+        "metallicFactor": 0,
+        "normalMap": "/art/gridcrew/twill_n.png",
+        "baseColorMap": "/art/gridcrew/aramid.color.png",
+        "roughnessMap": "/art/gridcrew/aramid.data.png"
+      },
+      {},
+      {},
+      {}
+    ],
+    "version": 1.5
+  },
+  "gcPit_leather": {
+    "name": "gcPit_leather",
+    "mapTo": "gcPit_leather",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.0295568344378088,
+          0.0382043715953465,
+          0.0595112381629812,
+          1.0
+        ],
+        "roughnessFactor": 0.64410001039505,
+        "metallicFactor": 0,
+        "baseColorMap": "/art/gridcrew/hide.color.png",
+        "roughnessMap": "/art/gridcrew/hide.data.png",
+        "normalMap": "/art/gridcrew/hide.normal.png"
+      },
+      {},
+      {},
+      {}
+    ],
+    "version": 1.5
+  },
+  "gcPit_seam": {
+    "name": "gcPit_seam",
+    "mapTo": "gcPit_seam",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.13843161503245183,
+          0.184474994500441,
+          0.2581828529215958,
+          1.0
+        ],
+        "roughnessFactor": 0.779699981212616,
+        "metallicFactor": 0,
+        "normalMap": "/art/gridcrew/twill_n.png",
+        "baseColorMap": "/art/gridcrew/aramid.color.png",
+        "roughnessMap": "/art/gridcrew/aramid.data.png"
+      },
+      {},
+      {},
+      {}
+    ],
+    "version": 1.5
+  },
+  "gcPit_stitch": {
+    "name": "gcPit_stitch",
+    "mapTo": "gcPit_stitch",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.39157247774972326,
+          0.4620769996544071,
+          0.5583403896342679,
+          1.0
+        ],
+        "roughnessFactor": 0.57,
+        "metallicFactor": 0.04
+      },
+      {},
+      {},
+      {}
+    ],
+    "version": 1.5
+  },
+  "gcPit_rubber": {
+    "name": "gcPit_rubber",
+    "mapTo": "gcPit_rubber",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.0295568344378088,
+          0.03433980680868217,
+          0.05448027644244237,
+          1.0
+        ],
+        "roughnessFactor": 0.8701000213623047,
+        "metallicFactor": 0,
+        "baseColorMap": "/art/gridcrew/hide.color.png",
+        "roughnessMap": "/art/gridcrew/hide.data.png",
+        "normalMap": "/art/gridcrew/hide.normal.png"
+      },
+      {},
+      {},
+      {}
+    ],
+    "version": 1.5
+  },
+  "gcPit_team": {
+    "name": "gcPit_team",
+    "mapTo": "gcPit_team",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.25,
+        "metallicFactor": 0.16,
+        "instanceDiffuse": true,
+        "clearCoatFactor": 0.33,
+        "clearCoatRoughnessFactor": 0.14
+      },
+      {},
+      {},
+      {}
+    ],
+    "version": 1.5
+  },
+  "gcPit_piping": {
+    "name": "gcPit_piping",
+    "mapTo": "gcPit_piping",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.83879901174074,
+          0.8148465722161012,
+          0.7156935005064807,
+          1.0
+        ],
+        "roughnessFactor": 0.42,
+        "metallicFactor": 0.12
+      },
+      {},
+      {},
+      {}
+    ],
+    "version": 1.5
+  },
+  "gcPit_carbon": {
+    "name": "gcPit_carbon",
+    "mapTo": "gcPit_carbon",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.009134058702220787,
+          0.010329823029626936,
+          0.01599629336550963,
+          1.0
+        ],
+        "roughnessFactor": 0.4180999994277954,
+        "metallicFactor": 0.25,
+        "baseColorMap": "/art/gridcrew/braid.color.png",
+        "roughnessMap": "/art/gridcrew/braid.data.png",
+        "normalMap": "/art/gridcrew/braid.normal.png"
+      },
+      {},
+      {},
+      {}
+    ],
+    "version": 1.5
+  },
+  "gcPit_grip": {
+    "name": "gcPit_grip",
+    "mapTo": "gcPit_grip",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.0202885630566524,
+          0.02217388479338738,
+          0.03560131487502034,
+          1.0
+        ],
+        "roughnessFactor": 0.689300000667572,
+        "metallicFactor": 0.02,
+        "baseColorMap": "/art/gridcrew/hide.color.png",
+        "roughnessMap": "/art/gridcrew/hide.data.png",
+        "normalMap": "/art/gridcrew/hide.normal.png"
+      },
+      {},
+      {},
+      {}
+    ],
+    "version": 1.5
+  },
+  "gcPit_visor": {
+    "name": "gcPit_visor",
+    "mapTo": "gcPit_visor",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.03954623527673284,
+          0.14412847085805777,
+          0.25415209433082675,
+          1.0
+        ],
+        "roughnessFactor": 0.095,
+        "metallicFactor": 0.83,
+        "clearCoatFactor": 0.62,
+        "clearCoatRoughnessFactor": 0.065
+      },
+      {},
+      {},
+      {}
+    ],
+    "version": 1.5
+  },
+  "gcPit_glass": {
+    "name": "gcPit_glass",
+    "mapTo": "gcPit_glass",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.13286832155381798,
+          0.7304607400903537,
+          0.8879231178819663,
+          1.0
+        ],
+        "roughnessFactor": 0.145,
+        "metallicFactor": 0.64
+      },
+      {},
+      {},
+      {}
+    ],
+    "version": 1.5
+  },
+  "gcPit_iridium": {
+    "name": "gcPit_iridium",
+    "mapTo": "gcPit_iridium",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.2874408377269175,
+          0.08865558628577294,
+          0.019382360956935723,
+          1.0
+        ],
+        "roughnessFactor": 0.105,
+        "metallicFactor": 0.79,
+        "clearCoatFactor": 0.62,
+        "clearCoatRoughnessFactor": 0.065
+      },
+      {},
+      {},
+      {}
+    ],
+    "version": 1.5
+  },
+  "gcPit_polar": {
+    "name": "gcPit_polar",
+    "mapTo": "gcPit_polar",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.0382043715953465,
+          0.08865558628577294,
+          0.08437621154414882,
+          1.0
+        ],
+        "roughnessFactor": 0.13,
+        "metallicFactor": 0.78,
+        "clearCoatFactor": 0.62,
+        "clearCoatRoughnessFactor": 0.065
+      },
+      {},
+      {},
+      {}
+    ],
+    "version": 1.5
+  },
+  "gcPit_ceramic": {
+    "name": "gcPit_ceramic",
+    "mapTo": "gcPit_ceramic",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.6724431569576875,
+          0.7156935005064807,
+          0.7835377915261935,
+          1.0
+        ],
+        "roughnessFactor": 0.255,
+        "metallicFactor": 0.14,
+        "clearCoatFactor": 0.62,
+        "clearCoatRoughnessFactor": 0.065
+      },
+      {},
+      {},
+      {}
+    ],
+    "version": 1.5
+  },
+  "gcPit_knit": {
+    "name": "gcPit_knit",
+    "mapTo": "gcPit_knit",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.06301001765316767,
+          0.09084171118340768,
+          0.14126329114027164,
+          1.0
+        ],
+        "roughnessFactor": 0.84,
+        "metallicFactor": 0
+      },
+      {},
+      {},
+      {}
+    ],
+    "version": 1.5
+  },
+  "gcPit_heatshield": {
+    "name": "gcPit_heatshield",
+    "mapTo": "gcPit_heatshield",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.32314320911295075,
+          0.3613067797835095,
+          0.4178850708481375,
+          1.0
+        ],
+        "roughnessFactor": 0.5536999702453613,
+        "metallicFactor": 0.48,
+        "baseColorMap": "/art/gridcrew/quilt.color.png",
+        "roughnessMap": "/art/gridcrew/quilt.data.png",
+        "normalMap": "/art/gridcrew/quilt.normal.png"
+      },
+      {},
+      {},
+      {}
+    ],
+    "version": 1.5
+  },
+  "gcPit_alloy": {
+    "name": "gcPit_alloy",
+    "mapTo": "gcPit_alloy",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.39157247774972326,
+          0.4620769996544071,
+          0.5520114015120001,
+          1.0
+        ],
+        "roughnessFactor": 0.2599000036716461,
+        "metallicFactor": 0.79,
+        "baseColorMap": "/art/gridcrew/machined.color.png",
+        "roughnessMap": "/art/gridcrew/machined.data.png",
+        "normalMap": "/art/gridcrew/machined.normal.png"
+      },
+      {},
+      {},
+      {}
+    ],
+    "version": 1.5
+  },
+  "gcPit_gunmetal": {
+    "name": "gcPit_gunmetal",
+    "mapTo": "gcPit_gunmetal",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.06480326669290577,
+          0.09084171118340768,
+          0.14412847085805777,
+          1.0
+        ],
+        "roughnessFactor": 0.3559499979019165,
+        "metallicFactor": 0.76,
+        "baseColorMap": "/art/gridcrew/machined.color.png",
+        "roughnessMap": "/art/gridcrew/machined.data.png",
+        "normalMap": "/art/gridcrew/machined.normal.png"
+      },
+      {},
+      {},
+      {}
+    ],
+    "version": 1.5
+  },
+  "gcPit_gold": {
+    "name": "gcPit_gold",
+    "mapTo": "gcPit_gold",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.7605245046752924,
+          0.3662525955988395,
+          0.07618538148130785,
+          1.0
+        ],
+        "roughnessFactor": 0.23729999363422394,
+        "metallicFactor": 0.68,
+        "baseColorMap": "/art/gridcrew/machined.color.png",
+        "roughnessMap": "/art/gridcrew/machined.data.png",
+        "normalMap": "/art/gridcrew/machined.normal.png"
+      },
+      {},
+      {},
+      {}
+    ],
+    "version": 1.5
+  },
+  "gcPit_safety": {
+    "name": "gcPit_safety",
+    "mapTo": "gcPit_safety",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          1.0,
+          0.5209955732043543,
+          0.006995410187265387,
+          1.0
+        ],
+        "roughnessFactor": 0.52,
+        "metallicFactor": 0.03
+      },
+      {},
+      {},
+      {}
+    ],
+    "version": 1.5
+  },
+  "gcPit_tire": {
+    "name": "gcPit_tire",
+    "mapTo": "gcPit_tire",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.014443843596092545,
+          0.01520851442291271,
+          0.0202885630566524,
+          1.0
+        ],
+        "roughnessFactor": 0.8079500198364258,
+        "metallicFactor": 0.02,
+        "baseColorMap": "/art/gridcrew/slick.color.png",
+        "roughnessMap": "/art/gridcrew/slick.data.png",
+        "normalMap": "/art/gridcrew/slick.normal.png"
+      },
+      {},
+      {},
+      {}
+    ],
+    "version": 1.5
+  },
+  "gcPit_sidewall": {
+    "name": "gcPit_sidewall",
+    "mapTo": "gcPit_sidewall",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.02518685962736163,
+          0.02518685962736163,
+          0.030713443732993635,
+          1.0
+        ],
+        "roughnessFactor": 0.64410001039505,
+        "metallicFactor": 0.02,
+        "baseColorMap": "/art/gridcrew/slick.color.png",
+        "roughnessMap": "/art/gridcrew/slick.data.png",
+        "normalMap": "/art/gridcrew/slick.normal.png"
+      },
+      {},
+      {},
+      {}
+    ],
+    "version": 1.5
+  },
+  "gcPit_stripe": {
+    "name": "gcPit_stripe",
+    "mapTo": "gcPit_stripe",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 0.48,
+        "metallicFactor": 0.06,
+        "instanceDiffuse": true
+      },
+      {},
+      {},
+      {}
+    ],
+    "version": 1.5
+  },
+  "gcPit_hose": {
+    "name": "gcPit_hose",
+    "mapTo": "gcPit_hose",
+    "class": "Material",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.03954623527673284,
+          0.04970656598412723,
+          0.06480326669290577,
+          1.0
+        ],
+        "roughnessFactor": 0.6215000152587891,
+        "metallicFactor": 0.08,
+        "baseColorMap": "/art/gridcrew/braid.color.png",
+        "roughnessMap": "/art/gridcrew/braid.data.png",
+        "normalMap": "/art/gridcrew/braid.normal.png"
+      },
+      {},
+      {},
+      {}
+    ],
+    "version": 1.5
+  }
+}

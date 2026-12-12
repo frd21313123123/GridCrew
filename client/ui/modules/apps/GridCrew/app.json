@@ -1,0 +1,23 @@
+{
+  "name": "GridCrew • Гонки",
+  "author": "GridCrew",
+  "version": "0.5.0",
+  "description": "Управление гонкой, редактор трасс и стратегия пит-стопа",
+  "domElement": "<grid-crew></grid-crew>",
+  "directive": "gridCrew",
+  "category": "Gameplay",
+  "types": [
+    "ui.apps.categories.racing"
+  ],
+  "isAuxiliary": false,
+  "interactive": "required",
+  "css": {
+    "left": "24px",
+    "top": "80px",
+    "width": "415px",
+    "height": "515px",
+    "min-width": "335px",
+    "min-height": "270px",
+    "position": "absolute"
+  }
+}

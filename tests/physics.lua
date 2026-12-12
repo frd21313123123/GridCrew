@@ -1,0 +1,347 @@
+-- Simulate both Lua VMs and the actual queued messages. The tank update and
+-- freeze flag deliberately lag their setters, matching vehicle/main.lua.
+local S = require('service')
+local GE = require('ge/extensions/gridcrew/physics')
+local V = require('vehicle/extensions/gridcrewService')
+local compile = loadstring or load
+function serialize(x)
+  if type(x) == 'table' then
+    local fields = {}
+    for k, v in pairs(x) do fields[#fields+1] = '[' .. serialize(k) .. ']=' .. serialize(v) end
+    return '{' .. table.concat(fields, ',') .. '}'
+  end
+  if type(x) == 'string' then return string.format('%q', x) end
+  return tostring(x)
+end
+local function vec(x,y,z)
+  local v = {x=x, y=y or 0, z=z or 0}
+  function v:distance(q) return math.sqrt((self.x-q.x)^2 + (self.y-q.y)^2 + (self.z-q.z)^2) end
+  function v:length() return self:distance({x=0,y=0,z=0}) end
+  return v
+end
+local function near(a,b) assert(math.abs(a-b)<0.00001, tostring(a)..' ~= '..tostring(b)) end
+local function tank(name, cap, amount)
+  return {name=name, type='fuelTank', capacity=cap, remainingVolume=amount,
+    setRemainingVolume=function(self,n) assert(n>=0 and n<=self.capacity+0.001) self.next=n end}
+end
+local fuel = {a=tank('a',20,10), b=tank('b',40,20), nitro={type='n2oTank'}}
+energyStorage = {getStorages=function() return fuel end}
+local currentPos = vec(10,20,30)
+local speed, resets, lock, restored = 0, 0, false, 0
+electrics = {values={freezeState=false}}
+controller = {setFreeze=function(on) lock = on==1 end}
+local grip, pressure, broken = {}, {}, {}
+local lengths = {[1]=0.98, [2]=0.97, [3]=0.98, [4]=0.92, [5]=0.99}
+local positions = {[1]=vec(0), [2]=vec(1)}
+v = {data={wheels={}, nodes={}, beams={}, pressureGroups={}}}
+for i,part in ipairs({'test_hood','test_suspension','test_spoiler','test_door','test_fender'}) do
+  v.data.beams[i] = {cid=i,partOrigin=part,id1=1,id2=2,beamPrecompression=i==5 and 0.99 or 1}
+end
+broken[4] = true
+wheels = {wheels={}}
+for i,name in ipairs({'RR','FR','FL','RL'}) do
+  local id=i-1
+  positions[i+10]=vec(name:sub(2)=='L' and 1 or -1,name:sub(1,1)=='F' and -1 or 1)
+  v.data.nodes[i+20]={frictionCoef=1.2,slidingFrictionCoef=1.1}
+  v.data.beams[i+20]={cid=i+20,beamType=1,beamSpring=400,beamDamp=20}
+  v.data.wheels[id]={treadNodes={i+20},node1=i+10,pressurePSI=30,treadBeams={i+20}}
+  v.data.pressureGroups[name]=id
+  wheels.wheels[id]={name=name,pressureGroup=name,angularVelocity=0,radius=0.32,downForceRaw=1000}
+end
+local function execute(source)
+  local fn,err=compile(source)
+  assert(fn,err)
+  fn()
+end
+obj = {
+  getId=function() return 7 end,
+  getPosition=function() return currentPos end,
+  getVelocity=function() return vec(speed) end,
+  getOriginalNodePositionRelative=function(_,id) return assert(positions[id]) end,
+  beamIsBroken=function(_,id) return broken[id] end,
+  getBeamRestLength=function(_,id) return assert(lengths[id]) end,
+  getBeamDeformation=function() return 0.05 end,
+  setBeamLength=function(_,id,n) assert(math.abs(lengths[id]-n)<=0.00101) lengths[id]=n end,
+  setGroupPressure=function(_,id,n) pressure[id]=n end,
+  setBeamSpringDamp=function(_,id,k,d) assert(k==400 and d==20) restored=restored+1 end,
+  setNodeFrictionSlidingCoefs=function(_,id,a,b) grip[id]=a near(b,a*1.1/1.2) end,
+  queueGameEngineLua=function(_,s) execute(s) end
+}
+function quatFromDir(dir,up)
+  assert(dir==3 and up==9)
+  return {x=0,y=0,z=0,w=1}
+end
+local car = {
+  getID=obj.getId, getPosition=obj.getPosition, getVelocity=obj.getVelocity,
+  getDirectionVector=function() return -3 end,
+  getDirectionVectorUp=function() return 9 end,
+  queueLuaCommand=function(_,s) execute(s) end,
+  resetBrokenFlexMesh=function() end,
+  setPosRot=function(_,x,y,z,rx,ry,rz,rw)
+    near(currentPos:distance(vec(x,y,z)),0)
+    assert(rw==1)
+    resets=resets+1
+    V.onReset()
+    fuel.a.remainingVolume,fuel.b.remainingVolume=20,40
+    lock=false
+    for _,wheel in pairs(wheels.wheels) do wheel.isTireDeflated=false wheel.isBroken=false end
+    for id in pairs(broken) do broken[id]=false end
+    for id in pairs(lengths) do lengths[id]=1 end
+    grip={}
+  end
+}
+function getObjectByID(id) assert(id==7) return car end
+extensions = {gridcrewService=V,gridcrew_main={receiveVehicle=GE.receiveVehicle}}
+local config = S.config(S.defaults('GT'),{tireTime=8,fullRepair=true,fullTime=10,repairTime=3})
+local driver,now,serial=nil,0,0
+local function tick()
+  now=now+0.05
+  GE.update(car,driver,now,config,driver and driver.limit)
+  electrics.values.freezeState=lock
+  V.updateGFX(0.05)
+  for _,t in pairs(fuel) do
+    if t.next then t.remainingVolume,t.next=t.next,nil end
+  end
+end
+local function untilTime(t) while now<t do tick() end end
+local function advance(seconds) untilTime(now+seconds) end
+local function status() return GE.status(7) end
+local function plan(request)
+  serial=serial+1
+  local order=assert(S.order(config,request))
+  driver.pit=S.plan(config,order,now,'car-7-'..serial)
+  return driver.pit
+end
+local function finish(pit,ok)
+  untilTime(pit.finish)
+  local r=status().report
+  assert(r and r.pitId==pit.id and r.ok==ok,serialize(status()))
+  assert(not lock)
+  driver.pit=nil
+  advance(0.3)
+end
+
+tick()
+assert(status().ready and status().canBody and status().canTires and status().canFuel)
+assert(status().fuel==30 and status().capacity==60 and status().body==1 and status().wingDamaged)
+driver={id='7',status='active'}
+local pit=plan({fuel=9})
+pit.preview=true
+advance(2)
+assert(not lock and status().fuel==30)
+pit=plan({fuel=9})
+advance(1.8)
+assert(status().held and status().fuel==30)
+advance(1.5)
+assert(status().fuel>30 and status().fuel<39)
+finish(pit,true)
+near(fuel.a.remainingVolume,13)
+near(fuel.b.remainingVolume,26)
+assert(resets==0)
+advance(5)
+assert(status().report.pitId==pit.id)
+
+-- A rolling leak is restorable. The first GT change is the right front.
+wheels.wheels[1].isPunctured=true
+pit=plan({tires=true,compound='Soft'})
+untilTime(pit.wheels[1].finish+0.3)
+assert(status().tires[2].compound=='Soft' and status().tires[1].compound=='Medium')
+assert(restored==1 and not wheels.wheels[1].isPunctured)
+finish(pit,true)
+for i=0,3 do near(pressure[i],30*6894.76+101325) near(grip[i+21],1.2*1.045) end
+wheels.wheels[2].angularVelocity=90
+wheels.wheels[2].lastSlip=8
+advance(10)
+wheels.wheels[2].angularVelocity,wheels.wheels[2].lastSlip=0,0
+advance(1)
+local wear=status().wear
+assert(wear>0 and status().tires[1].wear==wear and status().tires[2].wear==0)
+config.wear=false
+advance(0.6)
+near(grip[23],1.2)
+config.wear=true
+advance(0.6)
+assert(grip[23]>1.2)
+
+-- Straightening leaves preloaded, structural and broken members alone.
+pit=plan({repair='body',wing=true})
+finish(pit,true)
+assert(lengths[1]>0.98 and lengths[3]==0.98) -- legacy wing requests are ignored
+assert(lengths[2]==0.97 and lengths[4]==0.92 and lengths[5]==0.99 and resets==0)
+broken[3]=true
+assert(not S.order(config,{wing=true}))
+wheels.wheels[0].isTireDeflated=true
+finish(plan({tires=true,compound='Hard'}),false)
+assert(resets==0 and status().damagedTires==1 and status().wingBroken)
+
+-- A full repair does not refill the tanks or wipe virtual tire state.
+wheels.wheels[2].angularVelocity=100
+wheels.wheels[2].lastSlip=60
+advance(100)
+wheels.wheels[2].angularVelocity=0
+wheels.wheels[2].lastSlip=0
+advance(1)
+wear=status().wear
+assert(wear>.21 and wear<.9)
+pit=plan({repair='full'})
+untilTime(pit.repairEnd-0.1)
+assert(resets==0)
+finish(pit,true)
+assert(resets==1 and status().damagedTires==0)
+near(status().fuel,39)
+near(status().wear,wear)
+-- The collapsed tyre did not change during the previous, unsuccessful
+-- four-corner order. A bare full repair must preserve each corner.
+assert(status().compound=='Разные' and status().tires[1].compound=='Hard' and grip[23]<1.2)
+finish(plan({tires=true,compound='Medium',wheelMask=10}),true)
+advance(.6)
+near(status().tires[1].wear,wear)
+for i,t in ipairs(status().tires) do
+  if i%2==0 then assert(t.compound=='Medium' and t.wear==0)
+  else assert(t.compound~='Medium') end
+end
+
+-- Leak, cancellation, movement, and controller ownership.
+fuel.a.currentLeakRate=1
+finish(plan({fuel=1}),false)
+fuel.a.currentLeakRate=0
+pit=plan({fuel=-1,space=21})
+advance(4)
+driver.pit=nil
+advance(0.6)
+local partial=status().fuel
+assert(not lock and partial>39 and partial<60)
+advance(2)
+near(status().fuel,partial)
+pit=plan({repair='full'})
+advance(1)
+currentPos=vec(11,20,30)
+finish(pit,false)
+assert(resets==1)
+pit=plan({fuel=-1,space=21})
+finish(pit,true)
+near(status().fuel,60)
+lock=true
+advance(0.5)
+pit=plan({fuel=2})
+untilTime(pit.finish+0.2)
+assert(lock)
+lock=false
+driver.pit=nil
+advance(0.5)
+pit=plan({repair='full'})
+advance(0.25)
+assert(lock)
+V.onReset()
+advance(0.4)
+assert(not lock and not status().report.ok)
+driver.pit=nil
+advance(0.5)
+pit=plan({fuel=1})
+advance(0.2)
+assert(lock)
+V.updateGFX(2.1)
+assert(not lock)
+GE.clear()
+assert(not status().ready)
+GE.receiveVehicle(7,1,{ready=true})
+assert(not status().ready)
+
+-- The lane cap does not add accelerator input. It applies mild service
+-- braking on a descent and releases only our own override on exit or loss.
+driver.pit=nil
+driver.limit=60
+controller.mainController={isArcadeSwitched=false}
+input={throttle=1,brake=0}
+speed=19
+advance(.2)
+local e=electrics.values
+assert(status().limiter==60 and e.throttleOverride==0 and e.brakeOverride>.1)
+input.brake=.95
+tick()
+assert(e.brakeOverride==nil and e.throttleOverride==0)
+input.throttle=0
+tick()
+assert(e.throttleOverride==nil and e.brakeOverride==nil)
+input.throttle,input.brake=1,0
+speed=10
+advance(.7)
+assert(e.throttleOverride==nil and e.brakeOverride==nil)
+speed=60/3.6
+tick()
+assert(e.throttleOverride==0 and not e.brakeOverride)
+-- Respect a newer override set by another controller.
+e.throttleOverride=.37
+driver.limit=nil
+tick()
+assert(e.throttleOverride==.37 and not status().limiter)
+e.throttleOverride=nil
+controller.mainController.isArcadeSwitched=true
+input.throttle,input.brake=0,1
+driver.limit=35
+advance(.2)
+assert(e.brakeOverride==0 and e.throttleOverride>0)
+V.updateGFX(2.2)
+assert(e.brakeOverride==nil and e.throttleOverride==nil)
+controller.mainController.isArcadeSwitched=false
+driver.limit=nil
+speed=0
+GE.clear()
+-- Optional wear controller. Four wheel IDs are deliberately in a different
+-- order to the pit menu. Only the two right tyres should be replaced.
+local changed,damage,heat={},{},{}
+for id,w in pairs(wheels.wheels) do
+  w.wheelCollision,w.treadNodes={},v.data.wheels[id].treadNodes
+  damage[id]={[21+id]=37+id}
+  heat[id]={treadSurfaceTemperature=92+id}
+end
+local external={
+  getWheelDamage=function(id) return damage[id] end,
+  setWheelDamage=function(id,value) damage[id]=value end,
+  getWheelThermals=function(id) return heat[id] end,
+  setWheelThermals=function(id,value) heat[id]=value end,
+  replaceTire=function(id)
+    changed[#changed+1]=id
+    damage[id],heat[id]={},{treadSurfaceTemperature=24}
+  end}
+controller.getController=function(name) assert(name=='wheeldamage'); return external end
+local prior=car.setPosRot
+car.setPosRot=function(...)
+  prior(...)
+  for i=0,3 do damage[i],heat[i]={},{treadSurfaceTemperature=20} end
+end
+grip={}
+advance(.6)
+assert(status().externalTires and status().tires[1].celsius==94)
+near(status().tires[3].wear,.40)
+finish(plan({tires=true,compound='Soft',wheelMask=10}),true)
+assert(#changed==2 and changed[1]==1 and changed[2]==0)
+assert(status().tires[2].wear==0 and status().tires[4].wear==0)
+assert(status().tires[1].celsius==94 and status().tires[2].celsius==24)
+assert(status().tires[3].wear==.40 and not next(grip))
+finish(plan({repair='full'}),true)
+advance(.65)
+assert(status().tires[3].wear==.40 and status().tires[1].celsius==94 and not next(grip))
+assert(#changed==2 and not lock)
+GE.clear()
+driver.fit={'','Soft','','Soft'}
+advance(.8)
+assert(status().tires[2].fitted and #changed==2 and status().externalTires)
+external.replaceTire=function() error('mock custom tire') end
+finish(plan({tires=true,wheelMask=1}),false)
+assert(not lock and status().tires[1].wear>.35 and not status().tires[1].fitted)
+GE.clear()
+controller.getController=nil
+driver.fit=nil
+car.setPosRot=prior
+-- A custom storage throwing mid-stop must not leave the driver's brake locked.
+driver.pit=nil
+fuel.a.remainingVolume=10
+fuel.a.setRemainingVolume=function() error('mock custom tank') end
+tick()
+pit=plan({fuel=5})
+advance(1)
+assert(lock)
+advance(2)
+assert(not lock and not status().ready and not status().report.ok and status().report.pitId==pit.id)
+GE.clear()

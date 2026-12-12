@@ -1,0 +1,14 @@
+[12/12/26 13:25:31] [INFO] BeamMP Server v3.9.3
+[12/12/26 13:25:42] [INFO] Lua v5.3.5
+[12/12/26 13:25:43] [LUA] [GridCrew] Daytona / NASCAR / 24 gates / 12 boxes	
+[12/12/26 13:25:43] [LUA] [GridCrew] 0.5.0 | gridcrew status / gridcrew admin <playerID> / gridcrew revoke <playerID>	
+[12/12/26 13:25:54] [INFO] ALL SYSTEMS STARTED SUCCESSFULLY, EVERYTHING IS OKAY
+[12/12/26 13:26:06] [INFO] Client connected
+[12/12/26 13:27:05] [INFO] Player is now synced!
+[12/12/26 13:28:20] [INFO] Client connected
+[12/12/26 13:29:24] [INFO] Player is now synced!
+[12/12/26 13:30:42] [INFO] pilot Connection Terminated
+[12/12/26 13:30:53] [INFO] Client connected
+[12/12/26 13:31:25] [INFO] Player is now synced!
+[12/12/26 13:34:02] [INFO] pilot Connection Terminated
+[12/12/26 13:34:44] [INFO] pilot Connection Terminated

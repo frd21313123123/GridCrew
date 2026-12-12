@@ -1,0 +1,419 @@
+ 28.50349|I|GELua.gridcrew_main.gcWeekend| 3.0 bot-1 practice -410.7 251.9 25.5 v14402.8 gate1 lap0 stops0 penalty0 active green
+ 28.50357|I|GELua.gridcrew_main.gcWeekend| 3.0 bot-2 practice -409.8 260.8 25.5 v14519.6 gate1 lap0 stops0 penalty0 active green
+ 30.62796|I|GELua.gridcrew_main.gcWeekend| 5.1 bot-1 practice -404.4 245.3 25.2 v10.7 gate1 lap0 stops0 penalty0 active green
+ 30.62803|I|GELua.gridcrew_main.gcWeekend| 5.1 bot-2 practice -407.1 252.3 25.1 v9.5 gate1 lap0 stops0 penalty0 active green
+ 31.62800|I|GELua.gridcrew_main.gcWeekend| 6.1 bot-1 practice -396.4 233.8 25.1 v16.8 gate2 lap0 stops0 penalty0 active green
+ 31.62809|I|GELua.gridcrew_main.gcWeekend| 6.1 bot-2 practice -402.4 243.5 25.2 v11.2 gate2 lap0 stops0 penalty0 active green
+ 35.76127|I|GELua.gridcrew_main.gcWeekend| 10.2 bot-1 practice -343.5 152.3 25.1 v20.2 gate2 lap0 stops0 penalty0 active green
+ 35.76135|I|GELua.gridcrew_main.gcWeekend| 10.2 bot-2 practice -357.7 171.5 25.2 v24.9 gate2 lap0 stops0 penalty0 active green
+ 38.86127|I|GELua.gridcrew_main.gcWeekend| 13.3 bot-1 practice -303.0 115.5 25.1 v18.4 gate3 lap0 stops0 penalty0 active green
+ 39.89462|I|GELua.gridcrew_main.gcWeekend| 14.3 bot-2 practice -302.0 114.9 25.1 v19.0 gate3 lap0 stops0 penalty0 active green
+ 40.92801|I|GELua.gridcrew_main.gcWeekend| 15.3 bot-1 practice -270.0 102.4 25.1 v15.8 gate3 lap0 stops0 penalty0 active green
+ 40.92807|I|GELua.gridcrew_main.gcWeekend| 15.3 bot-2 practice -284.7 106.7 25.1 v17.7 gate3 lap0 stops0 penalty0 active green
+ 46.09458|I|GELua.gridcrew_main.gcWeekend| 20.5 bot-1 practice -183.6 109.7 25.2 v15.8 gate3 lap0 stops0 penalty0 active green
+ 46.09466|I|GELua.gridcrew_main.gcWeekend| 20.5 bot-2 practice -195.7 105.2 25.2 v17.4 gate3 lap0 stops0 penalty0 active green
+ 48.16161|I|GELua.gridcrew_main.gcWeekend| 22.6 bot-1 practice -151.6 129.5 25.2 v19.9 gate4 lap0 stops0 penalty0 active green
+ 49.19457|I|GELua.gridcrew_main.gcWeekend| 23.6 bot-2 practice -147.2 133.7 25.2 v19.6 gate4 lap0 stops0 penalty0 active green
+ 51.26151|I|GELua.gridcrew_main.gcWeekend| 25.6 bot-1 practice -116.6 172.2 25.1 v19.3 gate4 lap0 stops0 penalty0 active green
+ 51.26159|I|GELua.gridcrew_main.gcWeekend| 25.6 bot-2 practice -123.3 161.8 25.1 v17.9 gate4 lap0 stops0 penalty0 active green
+ 56.42799|I|GELua.gridcrew_main.gcWeekend| 30.8 bot-1 practice -52.0 235.0 25.3 v12.3 gate5 lap0 stops0 penalty0 active green
+ 56.42807|I|GELua.gridcrew_main.gcWeekend| 30.8 bot-2 practice -60.1 233.4 25.3 v12.4 gate5 lap0 stops0 penalty0 active green
+ 61.59460|I|GELua.gridcrew_main.gcWeekend| 35.9 bot-1 practice 34.6 229.0 26.7 v23.4 gate5 lap0 stops0 penalty0 active green
+ 61.59468|I|GELua.gridcrew_main.gcWeekend| 35.9 bot-2 practice 22.4 230.1 26.4 v21.7 gate5 lap0 stops0 penalty0 active green
+ 63.66151|I|GELua.gridcrew_main.gcWeekend| 38.0 bot-1 practice 80.5 219.9 27.4 v23.1 gate6 lap0 stops0 penalty0 active green
+ 64.69470|I|GELua.gridcrew_main.gcWeekend| 39.0 bot-2 practice 91.6 216.3 27.5 v21.1 gate6 lap0 stops0 penalty0 active green
+ 65.72803|I|GELua.gridcrew_main.gcWeekend| 40.1 bot-1 practice 119.9 202.7 27.7 v20.8 gate6 lap0 stops0 penalty0 active green
+ 65.72814|I|GELua.gridcrew_main.gcWeekend| 40.1 bot-2 practice 111.4 207.6 27.6 v21.3 gate6 lap0 stops0 penalty0 active green
+ 70.89510|I|GELua.gridcrew_main.gcWeekend| 45.2 bot-1 practice 157.2 133.5 25.5 v16.2 gate7 lap0 stops0 penalty0 active green
+ 70.89518|I|GELua.gridcrew_main.gcWeekend| 45.2 bot-2 practice 157.2 141.0 25.7 v15.9 gate6 lap0 stops0 penalty0 active green
+ 71.92844|I|GELua.gridcrew_main.gcWeekend| 46.2 bot-2 practice 156.2 125.1 25.3 v13.6 gate7 lap0 stops0 penalty0 active green
+ 76.06182|I|GELua.gridcrew_main.gcWeekend| 50.4 bot-1 practice 109.1 82.2 26.0 v13.4 gate7 lap0 stops0 penalty0 active green
+ 76.06190|I|GELua.gridcrew_main.gcWeekend| 50.4 bot-2 practice 115.8 83.1 25.9 v13.0 gate7 lap0 stops0 penalty0 active green
+ 78.12844|I|GELua.gridcrew_main.gcWeekend| 52.4 bot-1 practice 79.4 85.2 26.3 v17.1 gate8 lap0 stops0 penalty0 active green
+ 78.12852|I|GELua.gridcrew_main.gcWeekend| 52.4 bot-2 practice 86.6 84.2 26.1 v16.5 gate8 lap0 stops0 penalty0 active green
+ 81.22845|I|GELua.gridcrew_main.gcWeekend| 55.5 bot-1 practice 21.0 81.8 27.5 v18.1 gate8 lap0 stops0 penalty0 active green
+ 81.22854|I|GELua.gridcrew_main.gcWeekend| 55.5 bot-2 practice 28.3 83.3 27.5 v17.8 gate8 lap0 stops0 penalty0 active green
+ 85.36178|I|GELua.gridcrew_main.gcWeekend| 59.6 bot-1 practice -22.5 55.1 26.1 v12.5 gate9 lap0 stops0 penalty0 active green
+ 86.39510|I|GELua.gridcrew_main.gcWeekend| 60.7 bot-1 practice -24.3 40.6 25.7 v12.9 gate9 lap0 stops0 penalty0 active green
+ 86.39518|I|GELua.gridcrew_main.gcWeekend| 60.7 bot-2 practice -23.0 52.7 26.0 v13.9 gate9 lap0 stops0 penalty0 active green
+ 88.76187|I|GELua.gridcrew_main.gcWeekend| RESULT {"flag":"checkered","config":{"tireTime":14,"minutes":0,"fullTime":60,"fullRepair":false,"repairTime":12,"fuelRate":3,"laps":2,"qualifying":3,"wear":true,"series":"GT","mandatory":1,"rolling":false,"parallel":true,"lift":true,"practice":1,"crew":7,"refuel":true},"startAt":3.0372758321464,"admin":true,"now":63.063776429743,"drivers":[{"flag":"checkered","lapStart":5.1937511298953,"sectors":[39.832015578531],"status":"finished","sector":2,"name":"ИИ 1","stops":0,"id":"bot-1","gapLaps":0,"grid":1,"inPit":false,"position":1,"nextGate":9,"time":60.026500597596,"gap":0,"penalty":0,"lap":0,"points":0,"team":1},{"flag":"checkered","lapStart":5.9577547147155,"sectors":[39.535067878507],"status":"finished","sector":2,"name":"ИИ 2","stops":0,"id":"bot-2","gapLaps":0,"grid":2,"inPit":false,"position":2,"nextGate":9,"time":60.026500597596,"gap":0,"penalty":0,"lap":0,"points":0,"team":2}],"raceId":2,"teams":[{"bestPosition":1,"lap":0,"drivers":1,"points":0,"position":1,"team":1},{"bestPosition":2,"lap":0,"drivers":1,"points":0,"position":2,"team":2}],"endsAt":63.037275832146,"phase":"finished","endedAt":63.063776429743,"session":"practice","trackVersion":1}
+ 89.49514|I|GELua.gridcrew_main.gcWeekend| 63.8 bot-1 qualifying -410.4 251.6 25.1 v2.2 gate1 lap0 stops0 penalty0 active green
+ 89.49522|I|GELua.gridcrew_main.gcWeekend| 63.8 bot-2 qualifying -409.6 260.4 25.2 v2.0 gate1 lap0 stops0 penalty0 active green
+ 91.56197|I|GELua.gridcrew_main.gcWeekend| 65.8 bot-1 qualifying -398.8 237.7 25.1 v15.3 gate2 lap0 stops0 penalty0 active green
+ 91.56205|I|GELua.gridcrew_main.gcWeekend| 65.8 bot-2 qualifying -403.8 245.8 25.1 v11.3 gate1 lap0 stops0 penalty0 active green
+ 92.59522|I|GELua.gridcrew_main.gcWeekend| 66.8 bot-2 qualifying -396.5 233.9 25.1 v15.9 gate2 lap0 stops0 penalty0 active green
+ 96.72852|I|GELua.gridcrew_main.gcWeekend| 71.0 bot-1 qualifying -334.9 141.8 25.1 v16.7 gate2 lap0 stops0 penalty0 active green
+ 96.72861|I|GELua.gridcrew_main.gcWeekend| 71.0 bot-2 qualifying -347.3 153.5 25.2 v20.3 gate2 lap0 stops0 penalty0 active green
+ 99.82854|I|GELua.gridcrew_main.gcWeekend| 74.0 bot-1 qualifying -290.6 109.0 25.1 v19.0 gate3 lap0 stops0 penalty0 active green
+100.86183|I|GELua.gridcrew_main.gcWeekend| 75.1 bot-1 qualifying -274.2 103.5 25.1 v15.7 gate3 lap0 stops0 penalty0 active green
+100.86191|I|GELua.gridcrew_main.gcWeekend| 75.1 bot-2 qualifying -288.0 108.1 25.1 v18.1 gate3 lap0 stops0 penalty0 active green
+105.92849|I|GELua.gridcrew_main.gcWeekend| 80.1 bot-1 qualifying -188.1 107.7 25.2 v15.3 gate3 lap0 stops0 penalty0 active green
+105.92858|I|GELua.gridcrew_main.gcWeekend| 80.1 bot-2 qualifying -200.4 103.3 25.3 v17.4 gate3 lap0 stops0 penalty0 active green
+108.92857|I|GELua.gridcrew_main.gcWeekend| 83.1 bot-1 qualifying -143.2 136.9 25.2 v18.7 gate4 lap0 stops0 penalty0 active green
+109.92856|I|GELua.gridcrew_main.gcWeekend| 84.1 bot-2 qualifying -139.0 141.2 25.2 v18.4 gate4 lap0 stops0 penalty0 active green
+110.92856|I|GELua.gridcrew_main.gcWeekend| 85.1 bot-1 qualifying -121.4 164.5 25.1 v18.0 gate4 lap0 stops0 penalty0 active green
+110.92864|I|GELua.gridcrew_main.gcWeekend| 85.1 bot-2 qualifying -128.1 155.1 25.1 v17.4 gate4 lap0 stops0 penalty0 active green
+115.96195|I|GELua.gridcrew_main.gcWeekend| 90.2 bot-1 qualifying -58.8 234.3 25.3 v12.4 gate5 lap0 stops0 penalty0 active green
+115.96203|I|GELua.gridcrew_main.gcWeekend| 90.2 bot-2 qualifying -67.2 230.9 25.2 v15.0 gate4 lap0 stops0 penalty0 active green
+116.96193|I|GELua.gridcrew_main.gcWeekend| 91.2 bot-2 qualifying -54.5 234.5 25.3 v13.1 gate5 lap0 stops0 penalty0 active green
+120.96188|I|GELua.gridcrew_main.gcWeekend| 95.2 bot-1 qualifying 19.5 230.3 26.3 v21.0 gate5 lap0 stops0 penalty0 active green
+120.96196|I|GELua.gridcrew_main.gcWeekend| 95.2 bot-2 qualifying 10.9 230.6 26.1 v20.7 gate5 lap0 stops0 penalty0 active green
+123.96196|I|GELua.gridcrew_main.gcWeekend| 98.2 bot-1 qualifying 87.0 218.0 27.5 v22.8 gate6 lap0 stops0 penalty0 active green
+123.96205|I|GELua.gridcrew_main.gcWeekend| 98.2 bot-2 qualifying 79.2 220.3 27.4 v24.0 gate6 lap0 stops0 penalty0 active green
+125.96184|I|GELua.gridcrew_main.gcWeekend| 100.2 bot-1 qualifying 124.2 199.9 27.7 v20.0 gate6 lap0 stops0 penalty0 active green
+125.96195|I|GELua.gridcrew_main.gcWeekend| 100.2 bot-2 qualifying 117.9 203.9 27.7 v21.0 gate6 lap0 stops0 penalty0 active green
+130.96200|I|GELua.gridcrew_main.gcWeekend| 105.2 bot-1 qualifying 157.1 131.6 25.4 v16.7 gate7 lap0 stops0 penalty0 active green
+130.96208|I|GELua.gridcrew_main.gcWeekend| 105.2 bot-2 qualifying 157.3 138.6 25.6 v16.5 gate6 lap0 stops0 penalty0 active green
+131.96197|I|GELua.gridcrew_main.gcWeekend| 106.2 bot-2 qualifying 155.8 123.3 25.2 v13.6 gate7 lap0 stops0 penalty0 active green
+135.96204|I|GELua.gridcrew_main.gcWeekend| 110.2 bot-1 qualifying 108.6 82.2 26.0 v13.6 gate7 lap0 stops0 penalty0 active green
+135.96213|I|GELua.gridcrew_main.gcWeekend| 110.2 bot-2 qualifying 115.4 83.0 25.9 v13.3 gate7 lap0 stops0 penalty0 active green
+137.96206|I|GELua.gridcrew_main.gcWeekend| 112.2 bot-1 qualifying 79.9 85.2 26.3 v17.1 gate8 lap0 stops0 penalty0 active green
+137.96215|I|GELua.gridcrew_main.gcWeekend| 112.2 bot-2 qualifying 87.0 84.1 26.1 v16.7 gate8 lap0 stops0 penalty0 active green
+140.96196|I|GELua.gridcrew_main.gcWeekend| 115.2 bot-1 qualifying 22.7 82.1 27.5 v18.1 gate8 lap0 stops0 penalty0 active green
+140.96205|I|GELua.gridcrew_main.gcWeekend| 115.2 bot-2 qualifying 29.8 83.6 27.5 v17.8 gate8 lap0 stops0 penalty0 active green
+144.96198|I|GELua.gridcrew_main.gcWeekend| 119.2 bot-1 qualifying -22.1 57.2 26.2 v12.0 gate9 lap0 stops0 penalty0 active green
+145.96212|I|GELua.gridcrew_main.gcWeekend| 120.2 bot-1 qualifying -23.9 43.4 25.8 v14.8 gate9 lap0 stops0 penalty0 active green
+145.96222|I|GELua.gridcrew_main.gcWeekend| 120.2 bot-2 qualifying -22.7 54.7 26.1 v13.0 gate9 lap0 stops0 penalty0 active green
+150.99553|I|GELua.gridcrew_main.gcWeekend| 125.2 bot-1 qualifying -83.1 11.1 25.2 v18.1 gate9 lap0 stops0 penalty0 active green
+150.99562|I|GELua.gridcrew_main.gcWeekend| 125.2 bot-2 qualifying -70.5 13.3 25.1 v17.7 gate9 lap0 stops0 penalty0 active green
+151.99538|I|GELua.gridcrew_main.gcWeekend| 126.2 bot-1 qualifying -98.8 10.4 25.2 v14.1 gate10 lap0 stops0 penalty0 active green
+152.99543|I|GELua.gridcrew_main.gcWeekend| 127.2 bot-2 qualifying -102.5 10.8 25.2 v14.7 gate10 lap0 stops0 penalty0 active green
+156.02885|I|GELua.gridcrew_main.gcWeekend| 130.2 bot-1 qualifying -171.0 15.5 26.9 v20.0 gate10 lap0 stops0 penalty0 active green
+156.02894|I|GELua.gridcrew_main.gcWeekend| 130.2 bot-2 qualifying -158.3 16.8 26.3 v21.8 gate10 lap0 stops0 penalty0 active green
+160.06213|I|GELua.gridcrew_main.gcWeekend| 134.3 bot-1 qualifying -218.5 38.3 30.9 v11.6 gate11 lap0 stops0 penalty0 active green
+161.06225|I|GELua.gridcrew_main.gcWeekend| 135.3 bot-1 qualifying -219.6 50.0 31.3 v12.6 gate11 lap0 stops0 penalty0 active green
+161.06236|I|GELua.gridcrew_main.gcWeekend| 135.3 bot-2 qualifying -219.0 42.1 31.1 v12.5 gate11 lap0 stops0 penalty0 active green
+166.06223|I|GELua.gridcrew_main.gcWeekend| 140.3 bot-1 qualifying -187.8 158.0 32.1 v34.2 gate12 lap0 stops0 penalty0 active green
+166.06233|I|GELua.gridcrew_main.gcWeekend| 140.3 bot-2 qualifying -193.2 141.7 32.1 v28.9 gate11 lap0 stops0 penalty0 active green
+167.09559|I|GELua.gridcrew_main.gcWeekend| 141.3 bot-2 qualifying -183.4 171.9 32.2 v32.5 gate12 lap0 stops0 penalty0 active green
+171.09565|I|GELua.gridcrew_main.gcWeekend| 145.3 bot-1 qualifying -144.0 297.9 30.3 v18.4 gate12 lap0 stops0 penalty0 active green
+171.09574|I|GELua.gridcrew_main.gcWeekend| 145.3 bot-2 qualifying -145.2 283.5 30.6 v20.5 gate12 lap0 stops0 penalty0 active green
+173.09574|I|GELua.gridcrew_main.gcWeekend| 147.3 bot-1 qualifying -147.4 324.9 29.3 v12.0 gate13 lap0 stops0 penalty0 active green
+174.12933|I|GELua.gridcrew_main.gcWeekend| 148.3 bot-2 qualifying -148.4 326.4 29.2 v12.9 gate13 lap0 stops0 penalty0 active green
+176.16229|I|GELua.gridcrew_main.gcWeekend| 150.4 bot-1 qualifying -182.9 350.6 27.6 v18.4 gate13 lap0 stops0 penalty0 active green
+176.16236|I|GELua.gridcrew_main.gcWeekend| 150.4 bot-2 qualifying -170.3 344.3 27.9 v15.4 gate13 lap0 stops0 penalty0 active green
+179.16256|I|GELua.gridcrew_main.gcWeekend| 153.4 bot-1 qualifying -238.7 378.0 28.5 v16.2 gate14 lap0 stops0 penalty0 active green
+180.19596|I|GELua.gridcrew_main.gcWeekend| 154.4 bot-2 qualifying -239.3 380.7 28.6 v14.9 gate14 lap0 stops0 penalty0 active green
+181.22943|I|GELua.gridcrew_main.gcWeekend| 155.4 bot-1 qualifying -266.2 380.7 29.4 v14.3 gate14 lap0 stops0 penalty0 active green
+181.22955|I|GELua.gridcrew_main.gcWeekend| 155.4 bot-2 qualifying -253.5 380.4 29.1 v12.8 gate14 lap0 stops0 penalty0 active green
+186.29685|I|GELua.gridcrew_main.gcWeekend| 160.5 bot-1 qualifying -327.9 415.2 30.7 v16.9 gate15 lap0 stops0 penalty0 active green
+186.29698|I|GELua.gridcrew_main.gcWeekend| 160.5 bot-2 qualifying -320.3 403.5 30.3 v17.7 gate14 lap0 stops0 penalty0 active green
+187.29700|I|GELua.gridcrew_main.gcWeekend| 161.5 bot-2 qualifying -330.8 418.1 30.7 v17.1 gate15 lap0 stops0 penalty0 active green
+190.33020|I|GELua.gridcrew_main.gcWeekend| 164.5 bot-1 qualifying -378.8 437.2 31.9 v15.7 gate16 lap0 stops0 penalty0 active green
+190.33031|I|GELua.gridcrew_main.gcWeekend| 164.5 bot-2 qualifying -369.0 434.7 31.3 v16.3 gate16 lap0 stops0 penalty0 active green
+191.36385|I|GELua.gridcrew_main.gcWeekend| 165.6 bot-1 qualifying -391.0 443.8 32.8 v12.8 gate16 lap0 stops0 penalty0 active green
+191.36401|I|GELua.gridcrew_main.gcWeekend| 165.6 bot-2 qualifying -383.5 439.1 32.3 v13.4 gate16 lap0 stops0 penalty0 active green
+196.43025|I|GELua.gridcrew_main.gcWeekend| 170.6 bot-1 qualifying -453.6 480.1 33.1 v17.4 gate16 lap0 stops0 penalty0 active green
+196.43034|I|GELua.gridcrew_main.gcWeekend| 170.6 bot-2 qualifying -445.5 480.1 33.6 v15.7 gate16 lap0 stops0 penalty0 active green
+201.49677|I|GELua.gridcrew_main.gcWeekend| 175.7 bot-1 qualifying -505.5 432.9 26.5 v15.0 gate17 lap0 stops0 penalty0 active green
+201.49685|I|GELua.gridcrew_main.gcWeekend| 175.7 bot-2 qualifying -504.4 440.3 26.9 v14.9 gate17 lap0 stops0 penalty0 active green
+206.56387|I|GELua.gridcrew_main.gcWeekend| 180.8 bot-1 qualifying -464.9 342.4 25.1 v29.6 gate1 lap0 stops0 penalty0 active green
+206.56396|I|GELua.gridcrew_main.gcWeekend| 180.8 bot-2 qualifying -470.6 351.2 25.1 v25.4 gate1 lap0 stops0 penalty0 active green
+210.63036|I|GELua.gridcrew_main.gcWeekend| 184.8 bot-1 qualifying -386.4 217.9 25.2 v33.6 gate2 lap1 stops0 penalty0 active green
+210.63044|I|GELua.gridcrew_main.gcWeekend| 184.8 bot-2 qualifying -403.1 244.3 25.2 v37.5 gate2 lap1 stops0 penalty0 active green
+211.63058|I|GELua.gridcrew_main.gcWeekend| 185.8 bot-1 qualifying -369.6 191.6 25.2 v28.8 gate2 lap1 stops0 penalty0 active green
+211.63069|I|GELua.gridcrew_main.gcWeekend| 185.8 bot-2 qualifying -386.4 213.4 25.1 v32.9 gate2 lap1 stops0 penalty0 active green
+216.66418|I|GELua.gridcrew_main.gcWeekend| 190.9 bot-1 qualifying -302.4 115.2 25.1 v18.2 gate3 lap1 stops0 penalty0 active green
+216.66432|I|GELua.gridcrew_main.gcWeekend| 190.9 bot-2 qualifying -315.6 123.6 25.2 v18.7 gate2 lap1 stops0 penalty0 active green
+217.69700|I|GELua.gridcrew_main.gcWeekend| 191.9 bot-2 qualifying -299.2 113.4 25.1 v19.3 gate3 lap1 stops0 penalty0 active green
+221.73048|I|GELua.gridcrew_main.gcWeekend| 195.9 bot-1 qualifying -216.6 100.2 25.2 v18.0 gate3 lap1 stops0 penalty0 active green
+221.73056|I|GELua.gridcrew_main.gcWeekend| 195.9 bot-2 qualifying -230.0 99.7 25.2 v17.0 gate3 lap1 stops0 penalty0 active green
+225.76383|I|GELua.gridcrew_main.gcWeekend| 200.0 bot-1 qualifying -152.0 129.1 25.2 v19.8 gate4 lap1 stops0 penalty0 active green
+226.76427|I|GELua.gridcrew_main.gcWeekend| 201.0 bot-1 qualifying -138.0 142.0 25.2 v19.0 gate4 lap1 stops0 penalty0 active green
+226.76442|I|GELua.gridcrew_main.gcWeekend| 201.0 bot-2 qualifying -146.9 133.6 25.2 v19.4 gate4 lap1 stops0 penalty0 active green
+231.76377|I|GELua.gridcrew_main.gcWeekend| 206.0 bot-1 qualifying -81.6 221.1 25.1 v18.4 gate4 lap1 stops0 penalty0 active green
+231.76389|I|GELua.gridcrew_main.gcWeekend| 206.0 bot-2 qualifying -88.8 213.1 25.2 v19.7 gate4 lap1 stops0 penalty0 active green
+233.76383|I|GELua.gridcrew_main.gcWeekend| 208.0 bot-1 qualifying -55.6 234.8 25.3 v11.9 gate5 lap1 stops0 penalty0 active green
+234.76419|I|GELua.gridcrew_main.gcWeekend| 209.0 bot-2 qualifying -50.8 234.9 25.3 v13.5 gate5 lap1 stops0 penalty0 active green
+236.76391|I|GELua.gridcrew_main.gcWeekend| 211.0 bot-1 qualifying -11.9 230.3 25.6 v15.8 gate5 lap1 stops0 penalty0 active green
+236.76399|I|GELua.gridcrew_main.gcWeekend| 211.0 bot-2 qualifying -20.4 230.3 25.4 v15.2 gate5 lap1 stops0 penalty0 active green
+241.76407|I|GELua.gridcrew_main.gcWeekend| 216.0 bot-1 qualifying 92.1 216.3 27.5 v21.5 gate6 lap1 stops0 penalty0 active green
+241.76415|I|GELua.gridcrew_main.gcWeekend| 216.0 bot-2 qualifying 82.2 219.4 27.4 v23.3 gate6 lap1 stops0 penalty0 active green
+246.76396|I|GELua.gridcrew_main.gcWeekend| 221.0 bot-1 qualifying 154.1 159.5 26.2 v16.7 gate6 lap1 stops0 penalty0 active green
+246.76404|I|GELua.gridcrew_main.gcWeekend| 221.0 bot-2 qualifying 151.4 166.7 26.5 v16.3 gate6 lap1 stops0 penalty0 active green
+248.79743|I|GELua.gridcrew_main.gcWeekend| 223.0 bot-1 qualifying 156.6 126.7 25.3 v15.7 gate7 lap1 stops0 penalty0 active green
+248.79756|I|GELua.gridcrew_main.gcWeekend| 223.0 bot-2 qualifying 157.2 133.9 25.5 v17.3 gate7 lap1 stops0 penalty0 active green
+250.79722|I|GELua.gridcrew_main.gcWeekend| 225.0 bot-1 qualifying 143.8 101.0 25.3 v16.2 gate7 lap1 stops0 penalty0 active green
+250.79730|I|GELua.gridcrew_main.gcWeekend| 225.0 bot-2 qualifying 148.1 106.5 25.2 v15.9 gate7 lap1 stops0 penalty0 active green
+254.86394|I|GELua.gridcrew_main.gcWeekend| 229.1 bot-1 qualifying 90.0 83.8 26.0 v14.9 gate8 lap1 stops0 penalty0 active green
+255.86396|I|GELua.gridcrew_main.gcWeekend| 230.1 bot-1 qualifying 73.5 86.0 26.5 v18.3 gate8 lap1 stops0 penalty0 active green
+255.86404|I|GELua.gridcrew_main.gcWeekend| 230.1 bot-2 qualifying 80.8 85.0 26.3 v17.9 gate8 lap1 stops0 penalty0 active green
+260.89738|I|GELua.gridcrew_main.gcWeekend| 235.1 bot-1 qualifying -13.5 71.8 27.1 v12.3 gate8 lap1 stops0 penalty0 active green
+260.89746|I|GELua.gridcrew_main.gcWeekend| 235.1 bot-2 qualifying -7.9 75.1 27.3 v12.7 gate8 lap1 stops0 penalty0 active green
+262.93070|I|GELua.gridcrew_main.gcWeekend| 237.1 bot-1 qualifying -23.0 51.7 26.0 v13.9 gate9 lap1 stops0 penalty0 active green
+263.93069|I|GELua.gridcrew_main.gcWeekend| 238.1 bot-2 qualifying -23.3 49.0 25.9 v14.6 gate9 lap1 stops0 penalty0 active green
+265.96409|I|GELua.gridcrew_main.gcWeekend| 240.2 bot-1 qualifying -41.5 20.5 25.3 v14.9 gate9 lap1 stops0 penalty0 active green
+265.96417|I|GELua.gridcrew_main.gcWeekend| 240.2 bot-2 qualifying -32.5 26.6 25.4 v12.3 gate9 lap1 stops0 penalty0 active green
+268.83081|I|GELua.gridcrew_main.gcWeekend| RESULT {"flag":"checkered","config":{"tireTime":14,"minutes":0,"fullTime":60,"fullRepair":false,"repairTime":12,"fuelRate":3,"laps":2,"qualifying":3,"wear":true,"series":"GT","mandatory":1,"rolling":false,"parallel":true,"lift":true,"practice":1,"crew":7,"refuel":true},"startAt":63.063776429743,"admin":true,"now":243.07927900925,"drivers":[{"flag":"checkered","lastSectors":[39.65459986005,35.24527243338,43.862754524907],"lapStart":183.98670749623,"sectors":[38.432787255859],"status":"finished","sector":2,"name":"ИИ 1","last":118.76262681834,"stops":0,"id":"bot-1","gapLaps":0,"grid":1,"best":118.76262681834,"inPit":false,"position":1,"nextGate":9,"time":180.01550257951,"gap":0,"penalty":0,"lap":1,"lastValid":true,"points":0,"team":1},{"flag":"checkered","lastSectors":[39.365517282504,35.367675221659,44.187380410363],"lapStart":184.86426039138,"sectors":[37.999965831996],"status":"finished","sector":2,"name":"ИИ 2","last":118.92057291453,"stops":0,"id":"bot-2","gapLaps":0,"grid":2,"best":118.92057291453,"inPit":false,"position":2,"nextGate":9,"time":180.01550257951,"gap":0.15794609618855,"penalty":0,"lap":1,"lastValid":true,"points":0,"team":2}],"raceId":3,"teams":[{"bestPosition":1,"lap":1,"drivers":1,"points":0,"position":1,"team":1},{"bestPosition":2,"lap":1,"drivers":1,"points":0,"position":2,"team":2}],"endsAt":243.06377642974,"phase":"finished","endedAt":243.07927900925,"session":"qualifying","trackVersion":1}
+268.99766|I|GELua.gridcrew_main.gcWeekend| 243.2 bot-1 race -410.7 251.9 25.1 v0.2 gate1 lap0 stops0 penalty0 active green
+268.99781|I|GELua.gridcrew_main.gcWeekend| 243.2 bot-2 race -409.8 260.8 25.2 v0.2 gate1 lap0 stops0 penalty0 active green
+271.03073|I|GELua.gridcrew_main.gcWeekend| 245.2 bot-1 race -410.7 251.9 25.1 v0.1 gate1 lap0 stops0 penalty0 active green
+271.03081|I|GELua.gridcrew_main.gcWeekend| 245.2 bot-2 race -409.8 260.8 25.2 v0.0 gate1 lap0 stops0 penalty0 active green
+276.03074|I|GELua.gridcrew_main.gcWeekend| 250.2 bot-1 race -404.2 245.1 25.2 v10.7 gate1 lap0 stops0 penalty0 active green
+276.03084|I|GELua.gridcrew_main.gcWeekend| 250.2 bot-2 race -407.0 252.0 25.1 v10.0 gate1 lap0 stops0 penalty0 active green
+277.03072|I|GELua.gridcrew_main.gcWeekend| ORDER bot-1 {"compound":"Soft","tires":true,"fuel":0,"repair":"none"}
+277.03081|I|GELua.gridcrew_main.gcWeekend| 251.2 bot-1 race -396.5 234.2 25.1 v15.8 gate2 lap0 stops0 penalty0 box green
+277.03086|I|GELua.gridcrew_main.gcWeekend| ORDER bot-2 {"repair":"none","tires":true,"fuel":-1,"compound":"Soft","space":44.01719136}
+277.03088|I|GELua.gridcrew_main.gcWeekend| 251.2 bot-2 race -401.5 241.9 25.2 v13.3 gate2 lap0 stops0 penalty0 box green
+281.03079|I|GELua.gridcrew_main.gcWeekend| 255.2 bot-1 race -345.9 155.7 25.2 v21.7 gate2 lap0 stops0 penalty0 box green
+281.03086|I|GELua.gridcrew_main.gcWeekend| 255.2 bot-2 race -356.6 170.5 25.2 v24.3 gate2 lap0 stops0 penalty0 box green
+285.03103|I|GELua.gridcrew_main.gcWeekend| 259.2 bot-1 race -290.9 109.1 25.1 v18.8 gate3 lap0 stops0 penalty0 box green
+286.03091|I|GELua.gridcrew_main.gcWeekend| 260.2 bot-1 race -275.2 103.7 25.1 v15.4 gate3 lap0 stops0 penalty0 box green
+286.03103|I|GELua.gridcrew_main.gcWeekend| 260.2 bot-2 race -287.4 108.0 25.1 v17.1 gate3 lap0 stops0 penalty0 box green
+291.06416|I|GELua.gridcrew_main.gcWeekend| 265.3 bot-1 race -190.2 106.9 25.2 v15.3 gate3 lap0 stops0 penalty0 box green
+291.06424|I|GELua.gridcrew_main.gcWeekend| 265.3 bot-2 race -201.1 103.1 25.3 v17.2 gate3 lap0 stops0 penalty0 box green
+294.09747|I|GELua.gridcrew_main.gcWeekend| 268.3 bot-1 race -144.8 135.5 25.2 v18.6 gate4 lap0 stops0 penalty0 box green
+294.09754|I|GELua.gridcrew_main.gcWeekend| 268.3 bot-2 race -151.9 129.4 25.2 v19.1 gate4 lap0 stops0 penalty0 box green
+296.09749|I|GELua.gridcrew_main.gcWeekend| 270.3 bot-1 race -122.9 162.3 25.1 v17.4 gate4 lap0 stops0 penalty0 box green
+296.09761|I|GELua.gridcrew_main.gcWeekend| 270.3 bot-2 race -127.5 155.5 25.1 v17.5 gate4 lap0 stops0 penalty0 box green
+301.09758|I|GELua.gridcrew_main.gcWeekend| 275.3 bot-1 race -61.2 233.7 25.3 v13.4 gate5 lap0 stops0 penalty0 box green
+301.09769|I|GELua.gridcrew_main.gcWeekend| 275.3 bot-2 race -67.3 231.4 25.3 v13.6 gate4 lap0 stops0 penalty0 box green
+302.09744|I|GELua.gridcrew_main.gcWeekend| 276.3 bot-2 race -55.8 234.8 25.3 v12.2 gate5 lap0 stops0 penalty0 box green
+306.13096|I|GELua.gridcrew_main.gcWeekend| 280.3 bot-1 race 16.2 230.5 26.2 v20.6 gate5 lap0 stops0 penalty0 box green
+306.13105|I|GELua.gridcrew_main.gcWeekend| 280.3 bot-2 race 7.4 230.7 26.1 v19.4 gate5 lap0 stops0 penalty0 box green
+309.13094|I|GELua.gridcrew_main.gcWeekend| 283.3 bot-1 race 82.8 219.3 27.5 v23.2 gate6 lap0 stops0 penalty0 box green
+310.13092|I|GELua.gridcrew_main.gcWeekend| 284.3 bot-2 race 95.1 215.1 27.6 v20.4 gate6 lap0 stops0 penalty0 box green
+311.16422|I|GELua.gridcrew_main.gcWeekend| 285.4 bot-1 race 121.3 201.8 27.7 v20.9 gate6 lap0 stops0 penalty0 box green
+311.16430|I|GELua.gridcrew_main.gcWeekend| 285.4 bot-2 race 114.3 206.0 27.7 v21.2 gate6 lap0 stops0 penalty0 box green
+316.19755|I|GELua.gridcrew_main.gcWeekend| 290.4 bot-1 race 157.2 133.3 25.4 v16.7 gate7 lap0 stops0 penalty0 box green
+316.19763|I|GELua.gridcrew_main.gcWeekend| 290.4 bot-2 race 157.2 140.5 25.6 v16.3 gate6 lap0 stops0 penalty0 box green
+317.19766|I|GELua.gridcrew_main.gcWeekend| 291.4 bot-2 race 156.2 124.8 25.3 v13.7 gate7 lap0 stops0 penalty0 box green
+321.23088|I|GELua.gridcrew_main.gcWeekend| 295.4 bot-1 race 110.0 82.2 26.0 v13.2 gate7 lap0 stops0 penalty0 box green
+321.23097|I|GELua.gridcrew_main.gcWeekend| 295.4 bot-2 race 116.6 83.3 25.9 v13.0 gate7 lap0 stops0 penalty0 box green
+323.23091|I|GELua.gridcrew_main.gcWeekend| 297.4 bot-1 race 81.6 84.9 26.2 v16.7 gate8 lap0 stops0 penalty0 box green
+323.23100|I|GELua.gridcrew_main.gcWeekend| 297.4 bot-2 race 88.5 83.9 26.1 v16.3 gate8 lap0 stops0 penalty0 box green
+326.23096|I|GELua.gridcrew_main.gcWeekend| 300.4 bot-1 race 24.8 82.5 27.5 v17.9 gate8 lap0 stops0 penalty0 box green
+326.23106|I|GELua.gridcrew_main.gcWeekend| 300.4 bot-2 race 31.5 84.0 27.5 v17.8 gate8 lap0 stops0 penalty0 box green
+330.26438|I|GELua.gridcrew_main.gcWeekend| 304.5 bot-1 race -21.9 58.4 26.3 v11.6 gate9 lap0 stops0 penalty0 box green
+331.26444|I|GELua.gridcrew_main.gcWeekend| 305.5 bot-1 race -23.7 44.9 25.8 v14.9 gate9 lap0 stops0 penalty0 box green
+331.26451|I|GELua.gridcrew_main.gcWeekend| 305.5 bot-2 race -22.4 56.4 26.2 v12.5 gate9 lap0 stops0 penalty0 box green
+336.26470|I|GELua.gridcrew_main.gcWeekend| 310.5 bot-1 race -80.9 11.5 25.2 v19.0 gate9 lap0 stops0 penalty0 box green
+336.26483|I|GELua.gridcrew_main.gcWeekend| 310.5 bot-2 race -67.6 13.8 25.1 v17.3 gate9 lap0 stops0 penalty0 box green
+337.26434|I|GELua.gridcrew_main.gcWeekend| 311.5 bot-1 race -97.0 10.3 25.2 v14.2 gate10 lap0 stops0 penalty0 box green
+338.29760|I|GELua.gridcrew_main.gcWeekend| 312.5 bot-2 race -100.5 10.6 25.2 v14.4 gate10 lap0 stops0 penalty0 box green
+341.33136|I|GELua.gridcrew_main.gcWeekend| 315.5 bot-1 race -169.0 15.7 26.8 v20.4 gate10 lap0 stops0 penalty0 box green
+341.33154|I|GELua.gridcrew_main.gcWeekend| 315.5 bot-2 race -155.1 17.1 26.1 v22.1 gate10 lap0 stops0 penalty0 box green
+345.36437|I|GELua.gridcrew_main.gcWeekend| 319.6 bot-1 race -218.2 36.9 30.9 v11.6 gate11 lap0 stops0 penalty0 box green
+346.36441|I|GELua.gridcrew_main.gcWeekend| 320.6 bot-1 race -219.6 48.4 31.2 v12.3 gate11 lap0 stops0 penalty0 box green
+346.36449|I|GELua.gridcrew_main.gcWeekend| 320.6 bot-2 race -218.6 40.7 31.0 v11.8 gate11 lap0 stops0 penalty0 box green
+351.36454|I|GELua.gridcrew_main.gcWeekend| 325.6 bot-1 race -189.3 153.6 32.1 v33.5 gate12 lap0 stops0 penalty0 box green
+351.36462|I|GELua.gridcrew_main.gcWeekend| 325.6 bot-2 race -193.7 140.4 32.1 v32.4 gate11 lap0 stops0 penalty0 box green
+352.36435|I|GELua.gridcrew_main.gcWeekend| 326.6 bot-2 race -182.9 173.6 32.2 v37.2 gate12 lap0 stops0 penalty0 box green
+356.36442|I|GELua.gridcrew_main.gcWeekend| 330.6 bot-1 race -144.6 294.8 30.4 v18.9 gate12 lap0 stops0 penalty0 box green
+356.36449|I|GELua.gridcrew_main.gcWeekend| 330.6 bot-2 race -146.8 285.7 30.6 v20.5 gate12 lap0 stops0 penalty0 box green
+358.36445|I|GELua.gridcrew_main.gcWeekend| 332.6 bot-1 race -146.5 323.3 29.4 v11.9 gate13 lap0 stops0 penalty0 box green
+358.36453|I|GELua.gridcrew_main.gcWeekend| 332.6 bot-2 race -143.9 316.3 29.7 v11.9 gate13 lap0 stops0 penalty0 box green
+361.39786|I|GELua.gridcrew_main.gcWeekend| 335.6 bot-1 race -180.2 349.3 27.6 v17.9 gate13 lap0 stops0 penalty0 box green
+361.39794|I|GELua.gridcrew_main.gcWeekend| 335.6 bot-2 race -172.9 345.7 27.8 v17.1 gate13 lap0 stops0 penalty0 box green
+364.39783|I|GELua.gridcrew_main.gcWeekend| 338.6 bot-1 race -236.2 377.0 28.4 v17.4 gate14 lap0 stops0 penalty0 box green
+365.39804|I|GELua.gridcrew_main.gcWeekend| 339.6 bot-2 race -243.6 379.6 28.7 v12.9 gate14 lap0 stops0 penalty0 box green
+366.39783|I|GELua.gridcrew_main.gcWeekend| 340.6 bot-1 race -263.0 380.9 29.3 v13.4 gate14 lap0 stops0 penalty0 box green
+366.39791|I|GELua.gridcrew_main.gcWeekend| 340.6 bot-2 race -255.7 381.1 29.1 v12.7 gate14 lap0 stops0 penalty0 box green
+371.39780|I|GELua.gridcrew_main.gcWeekend| 345.6 bot-1 race -324.7 410.5 30.5 v17.1 gate14 lap0 stops0 penalty0 box green
+371.39789|I|GELua.gridcrew_main.gcWeekend| 345.6 bot-2 race -320.6 403.9 30.3 v16.6 gate14 lap0 stops0 penalty0 box green
+372.39782|I|GELua.gridcrew_main.gcWeekend| 346.6 bot-1 race -335.2 423.4 30.8 v14.7 gate15 lap0 stops0 penalty0 box green
+372.39789|I|GELua.gridcrew_main.gcWeekend| 346.6 bot-2 race -330.1 418.0 30.7 v15.6 gate15 lap0 stops0 penalty0 box green
+375.43116|I|GELua.gridcrew_main.gcWeekend| 349.6 bot-1 race -371.2 435.2 31.4 v11.6 gate16 lap0 stops0 penalty0 box green
+376.43113|I|GELua.gridcrew_main.gcWeekend| 350.6 bot-1 race -383.0 438.0 32.2 v13.0 gate16 lap0 stops0 penalty0 box green
+376.43121|I|GELua.gridcrew_main.gcWeekend| 350.6 bot-2 race -376.2 436.4 31.7 v12.6 gate16 lap0 stops0 penalty0 box green
+378.47280|I|GELua.gridcrew_main.gcWeekend| 352.7 bot-1 race -407.5 446.4 33.6 v12.9 gate16 lap0 stops0 penalty0 enter green
+378.47310|I|GELua.gridcrew_main.gcWeekend| 352.7 bot-2 race -401.5 443.0 33.4 v12.9 gate16 lap0 stops0 penalty0 enter green
+381.53886|I|GELua.gridcrew_main.gcWeekend| 355.8 bot-1 race -440.8 467.3 32.5 v13.0 gate16 lap0 stops0 penalty0 enter green
+381.53896|I|GELua.gridcrew_main.gcWeekend| 355.8 bot-2 race -434.2 465.2 32.7 v12.9 gate16 lap0 stops0 penalty0 enter green
+382.53866|I|GELua.gridcrew_main.gcWeekend| 356.8 bot-1 race -453.7 467.6 31.9 v13.0 gate16 lap0 stops0 penalty0 enter green
+382.53874|I|GELua.gridcrew_main.gcWeekend| 356.8 bot-2 race -446.7 467.9 32.2 v13.0 gate16 lap0 stops0 penalty0 enter green
+383.53988|I|GELua.gridcrew_main.gcWeekend| 357.8 bot-1 race -466.5 466.1 30.9 v13.0 gate16 lap0 stops0 penalty0 enter green
+383.54014|I|GELua.gridcrew_main.gcWeekend| 357.8 bot-2 race -459.7 467.1 31.5 v13.0 gate16 lap0 stops0 penalty0 enter green
+384.53880|I|GELua.gridcrew_main.gcWeekend| 358.8 bot-1 race -477.6 459.6 29.2 v13.0 gate16 lap0 stops0 penalty0 enter green
+384.53891|I|GELua.gridcrew_main.gcWeekend| 358.8 bot-2 race -472.0 463.7 30.1 v13.0 gate16 lap0 stops0 penalty0 enter green
+385.53878|I|GELua.gridcrew_main.gcWeekend| 359.8 bot-1 race -486.1 450.1 27.4 v13.0 gate16 lap0 stops0 penalty0 enter green
+385.53886|I|GELua.gridcrew_main.gcWeekend| 359.8 bot-2 race -481.9 455.6 28.3 v13.0 gate16 lap0 stops0 penalty0 enter green
+386.57202|I|GELua.gridcrew_main.gcWeekend| 360.8 bot-1 race -490.1 437.4 26.0 v13.0 gate16 lap0 stops0 penalty0 enter green
+386.57210|I|GELua.gridcrew_main.gcWeekend| 360.8 bot-2 race -488.6 444.2 26.6 v13.0 gate16 lap0 stops0 penalty0 enter green
+387.57250|I|GELua.gridcrew_main.gcWeekend| 361.8 bot-1 race -489.3 424.6 25.3 v13.0 gate16 lap0 stops0 penalty0 enter green
+387.57259|I|GELua.gridcrew_main.gcWeekend| 361.8 bot-2 race -490.2 431.5 25.6 v13.0 gate16 lap0 stops0 penalty0 enter green
+388.60544|I|GELua.gridcrew_main.gcWeekend| 362.8 bot-1 race -485.1 412.2 25.1 v11.9 gate16 lap0 stops0 penalty0 enter green
+388.60552|I|GELua.gridcrew_main.gcWeekend| 362.8 bot-2 race -487.6 418.5 25.1 v12.3 gate16 lap0 stops0 penalty0 enter green
+389.60549|I|GELua.gridcrew_main.gcWeekend| 363.8 bot-1 race -478.6 403.9 25.2 v9.5 gate16 lap0 stops0 penalty0 enter green
+389.60556|I|GELua.gridcrew_main.gcWeekend| 363.8 bot-2 race -483.0 408.5 25.1 v9.9 gate16 lap0 stops0 penalty0 enter green
+390.63887|I|GELua.gridcrew_main.gcWeekend| 364.9 bot-1 race -472.2 398.2 25.3 v7.1 gate16 lap0 stops0 penalty0 enter green
+390.63897|I|GELua.gridcrew_main.gcWeekend| 364.9 bot-2 race -477.3 401.7 25.2 v7.4 gate16 lap0 stops0 penalty0 enter green
+391.63875|I|GELua.gridcrew_main.gcWeekend| 365.9 bot-1 race -467.8 394.1 25.3 v4.9 gate16 lap0 stops0 penalty0 enter green
+391.63883|I|GELua.gridcrew_main.gcWeekend| 365.9 bot-2 race -473.3 397.6 25.3 v4.1 gate16 lap0 stops0 penalty0 enter green
+392.63895|I|GELua.gridcrew_main.gcWeekend| 366.9 bot-1 race -465.5 391.3 25.3 v2.4 gate16 lap0 stops0 penalty0 enter green
+392.63902|I|GELua.gridcrew_main.gcWeekend| 366.9 bot-2 race -470.6 394.8 25.3 v2.7 gate16 lap0 stops0 penalty0 enter green
+393.67230|I|GELua.gridcrew_main.gcWeekend| 367.9 bot-1 race -464.9 390.6 25.3 v0.0 gate16 lap0 stops0 penalty0 enter green
+393.67242|I|GELua.gridcrew_main.gcWeekend| 367.9 bot-2 race -470.0 394.1 25.3 v0.7 gate16 lap0 stops0 penalty0 enter green
+394.67227|I|GELua.gridcrew_main.gcWeekend| 368.9 bot-1 race -464.9 390.6 25.3 v0.0 gate16 lap0 stops0 penalty0 work green
+394.67237|I|GELua.gridcrew_main.gcWeekend| 368.9 bot-2 race -469.9 394.0 25.3 v0.0 gate16 lap0 stops0 penalty0 enter green
+395.67213|I|GELua.gridcrew_main.gcWeekend| 369.9 bot-1 race -464.9 390.6 25.4 v0.2 gate16 lap0 stops0 penalty0 work green
+395.67221|I|GELua.gridcrew_main.gcWeekend| 369.9 bot-2 race -469.9 394.0 25.3 v0.0 gate16 lap0 stops0 penalty0 enter green
+396.67253|I|GELua.gridcrew_main.gcWeekend| 370.9 bot-1 race -464.9 390.6 25.4 v0.0 gate16 lap0 stops0 penalty0 work green
+396.67262|I|GELua.gridcrew_main.gcWeekend| 370.9 bot-2 race -469.9 394.0 25.3 v0.0 gate16 lap0 stops0 penalty0 enter green
+397.70563|I|GELua.gridcrew_main.gcWeekend| 371.9 bot-1 race -464.9 390.6 25.4 v0.0 gate16 lap0 stops0 penalty0 work green
+397.70572|I|GELua.gridcrew_main.gcWeekend| 371.9 bot-2 race -469.9 394.0 25.3 v0.0 gate16 lap0 stops0 penalty0 enter green
+398.70580|I|GELua.gridcrew_main.gcWeekend| 372.9 bot-1 race -464.9 390.6 25.4 v0.0 gate16 lap0 stops0 penalty0 work green
+398.70590|I|GELua.gridcrew_main.gcWeekend| 372.9 bot-2 race -469.9 394.0 25.3 v0.0 gate16 lap0 stops0 penalty0 enter green
+399.73888|I|GELua.gridcrew_main.gcWeekend| 374.0 bot-1 race -464.9 390.6 25.4 v0.0 gate16 lap0 stops0 penalty0 work green
+399.73897|I|GELua.gridcrew_main.gcWeekend| 374.0 bot-2 race -469.9 394.0 25.3 v0.0 gate16 lap0 stops0 penalty0 enter green
+400.73885|I|GELua.gridcrew_main.gcWeekend| 375.0 bot-1 race -464.9 390.6 25.4 v0.0 gate16 lap0 stops0 penalty0 work green
+400.73893|I|GELua.gridcrew_main.gcWeekend| 375.0 bot-2 race -469.9 394.0 25.3 v0.0 gate16 lap0 stops0 penalty0 enter green
+401.77219|I|GELua.gridcrew_main.gcWeekend| 376.0 bot-1 race -464.9 390.6 25.4 v0.0 gate16 lap0 stops0 penalty0 work green
+401.77228|I|GELua.gridcrew_main.gcWeekend| 376.0 bot-2 race -469.9 394.0 25.3 v0.0 gate16 lap0 stops0 penalty0 enter green
+402.77260|I|GELua.gridcrew_main.gcWeekend| 377.0 bot-1 race -464.9 390.6 25.4 v0.0 gate16 lap0 stops0 penalty0 work green
+402.77270|I|GELua.gridcrew_main.gcWeekend| 377.0 bot-2 race -469.9 394.0 25.3 v0.0 gate16 lap0 stops0 penalty0 enter green
+403.77261|I|GELua.gridcrew_main.gcWeekend| 378.0 bot-1 race -464.9 390.6 25.4 v0.0 gate16 lap0 stops0 penalty0 work green
+403.77269|I|GELua.gridcrew_main.gcWeekend| 378.0 bot-2 race -469.9 394.0 25.3 v0.0 gate16 lap0 stops0 penalty0 enter green
+404.77260|I|GELua.gridcrew_main.gcWeekend| 379.0 bot-1 race -464.9 390.6 25.4 v0.0 gate16 lap0 stops0 penalty0 work green
+404.77269|I|GELua.gridcrew_main.gcWeekend| 379.0 bot-2 race -469.9 394.0 25.3 v0.0 gate16 lap0 stops0 penalty0 enter green
+405.77268|I|GELua.gridcrew_main.gcWeekend| 380.0 bot-1 race -464.9 390.6 25.4 v0.0 gate16 lap0 stops0 penalty0 work green
+405.77281|I|GELua.gridcrew_main.gcWeekend| 380.0 bot-2 race -469.9 394.0 25.3 v0.0 gate16 lap0 stops0 penalty0 enter green
+406.77343|I|GELua.gridcrew_main.gcWeekend| 381.0 bot-1 race -464.9 390.6 25.4 v0.0 gate16 lap0 stops0 penalty0 work green
+406.77356|I|GELua.gridcrew_main.gcWeekend| 381.0 bot-2 race -469.9 394.0 25.3 v0.0 gate16 lap0 stops0 penalty0 enter green
+407.77250|I|GELua.gridcrew_main.gcWeekend| 382.0 bot-1 race -464.9 390.6 25.4 v0.0 gate16 lap0 stops0 penalty0 work green
+407.77258|I|GELua.gridcrew_main.gcWeekend| 382.0 bot-2 race -469.9 394.0 25.3 v0.0 gate16 lap0 stops0 penalty0 enter green
+408.77277|I|GELua.gridcrew_main.gcWeekend| 383.0 bot-1 race -464.9 390.6 25.4 v0.0 gate16 lap0 stops0 penalty0 work green
+408.77287|I|GELua.gridcrew_main.gcWeekend| 383.0 bot-2 race -469.9 394.0 25.3 v0.0 gate16 lap0 stops0 penalty0 enter green
+409.80596|I|GELua.gridcrew_main.gcWeekend| 384.0 bot-1 race -464.9 390.6 25.4 v0.0 gate16 lap0 stops0 penalty0 work green
+409.80604|I|GELua.gridcrew_main.gcWeekend| 384.0 bot-2 race -469.9 394.0 25.3 v0.0 gate16 lap0 stops0 penalty0 enter green
+410.80681|I|GELua.gridcrew_main.gcWeekend| 385.0 bot-1 race -464.7 390.3 25.3 v1.6 gate16 lap0 stops1 penalty0 exit green
+410.80702|I|GELua.gridcrew_main.gcWeekend| 385.0 bot-2 race -469.9 394.0 25.3 v0.0 gate16 lap0 stops0 penalty0 enter green
+411.83923|I|GELua.gridcrew_main.gcWeekend| 386.1 bot-1 race -462.0 385.6 25.3 v8.5 gate16 lap0 stops1 penalty0 exit green
+411.83932|I|GELua.gridcrew_main.gcWeekend| 386.1 bot-2 race -468.5 392.6 25.3 v5.1 gate16 lap0 stops0 penalty0 enter green
+412.83921|I|GELua.gridcrew_main.gcWeekend| 387.1 bot-1 race -458.0 375.1 25.2 v12.9 gate16 lap0 stops1 penalty0 exit green
+412.83929|I|GELua.gridcrew_main.gcWeekend| 387.1 bot-2 race -464.0 388.0 25.3 v5.8 gate16 lap0 stops0 penalty0 enter green
+413.83918|I|GELua.gridcrew_main.gcWeekend| 388.1 bot-1 race -453.7 362.9 25.1 v13.0 gate16 lap0 stops1 penalty0 exit green
+413.83926|I|GELua.gridcrew_main.gcWeekend| 388.1 bot-2 race -461.1 384.4 25.3 v3.4 gate16 lap0 stops0 penalty0 enter green
+414.83918|I|GELua.gridcrew_main.gcWeekend| 389.1 bot-1 race -447.5 351.6 25.1 v12.9 gate16 lap0 stops1 penalty0 exit green
+414.83927|I|GELua.gridcrew_main.gcWeekend| 389.1 bot-2 race -459.7 382.6 25.3 v0.7 gate16 lap0 stops0 penalty0 enter green
+415.83928|I|GELua.gridcrew_main.gcWeekend| 390.1 bot-1 race -440.3 340.8 25.1 v12.9 gate16 lap0 stops1 penalty0 exit green
+415.83940|I|GELua.gridcrew_main.gcWeekend| 390.1 bot-2 race -459.7 382.6 25.3 v0.0 gate16 lap0 stops0 penalty0 work green
+416.83926|I|GELua.gridcrew_main.gcWeekend| 391.1 bot-1 race -433.1 330.1 25.1 v12.9 gate16 lap0 stops1 penalty0 exit green
+416.83935|I|GELua.gridcrew_main.gcWeekend| 391.1 bot-2 race -459.7 382.6 25.3 v0.0 gate16 lap0 stops0 penalty0 work green
+417.83924|I|GELua.gridcrew_main.gcWeekend| 392.1 bot-1 race -426.1 319.2 25.1 v12.9 gate16 lap0 stops1 penalty0 exit green
+417.83933|I|GELua.gridcrew_main.gcWeekend| 392.1 bot-2 race -459.7 382.6 25.4 v0.0 gate16 lap0 stops0 penalty0 work green
+418.83933|I|GELua.gridcrew_main.gcWeekend| 393.1 bot-1 race -419.1 308.3 25.1 v12.9 gate16 lap0 stops1 penalty0 exit green
+418.83941|I|GELua.gridcrew_main.gcWeekend| 393.1 bot-2 race -459.7 382.6 25.4 v0.0 gate16 lap0 stops0 penalty0 work green
+419.83943|I|GELua.gridcrew_main.gcWeekend| 394.1 bot-1 race -412.2 297.4 25.1 v12.9 gate16 lap0 stops1 penalty0 exit green
+419.83952|I|GELua.gridcrew_main.gcWeekend| 394.1 bot-2 race -459.7 382.6 25.4 v0.0 gate16 lap0 stops0 penalty0 work green
+420.83923|I|GELua.gridcrew_main.gcWeekend| 395.1 bot-1 race -405.6 286.2 25.1 v12.9 gate16 lap0 stops1 penalty0 exit green
+420.83931|I|GELua.gridcrew_main.gcWeekend| 395.1 bot-2 race -459.7 382.6 25.4 v0.0 gate16 lap0 stops0 penalty0 work green
+421.83926|I|GELua.gridcrew_main.gcWeekend| 396.1 bot-1 race -399.2 275.0 25.1 v12.9 gate16 lap0 stops1 penalty0 exit green
+421.83933|I|GELua.gridcrew_main.gcWeekend| 396.1 bot-2 race -459.7 382.6 25.4 v0.0 gate16 lap0 stops0 penalty0 work green
+422.83933|I|GELua.gridcrew_main.gcWeekend| 397.1 bot-1 race -393.0 263.6 25.1 v12.9 gate16 lap0 stops1 penalty0 exit green
+422.83941|I|GELua.gridcrew_main.gcWeekend| 397.1 bot-2 race -459.7 382.6 25.4 v0.0 gate16 lap0 stops0 penalty0 work green
+423.83942|I|GELua.gridcrew_main.gcWeekend| 398.1 bot-1 race -387.0 252.1 25.1 v12.9 gate2 lap1 stops1 penalty0 exit green
+423.83955|I|GELua.gridcrew_main.gcWeekend| 398.1 bot-2 race -459.7 382.6 25.4 v0.0 gate16 lap0 stops0 penalty0 work green
+424.83930|I|GELua.gridcrew_main.gcWeekend| 399.1 bot-1 race -381.7 240.3 25.1 v12.9 gate2 lap1 stops1 penalty0 exit green
+424.83938|I|GELua.gridcrew_main.gcWeekend| 399.1 bot-2 race -459.7 382.6 25.4 v0.0 gate16 lap0 stops0 penalty0 work green
+425.83928|I|GELua.gridcrew_main.gcWeekend| 400.1 bot-1 race -376.5 228.5 25.1 v12.9 gate2 lap1 stops1 penalty0 exit green
+425.83935|I|GELua.gridcrew_main.gcWeekend| 400.1 bot-2 race -459.7 382.6 25.4 v0.0 gate16 lap0 stops0 penalty0 work green
+426.13935|I|GELua.gridcrew_main.gcWeekend| PIT bot-1 {"fit":["Soft","Soft","Soft","Soft"],"limited":355.05465236306,"call":351.8801523,"exit":400.3551530391,"entry":354.98815236241}
+426.83927|I|GELua.gridcrew_main.gcWeekend| CAR bot-1 {"wingDamaged":false,"wingBroken":false,"held":false,"compound":"Soft","damagedTires":0,"tires":[{"damaged":false,"compound":"Soft","wear":0.00570439382,"fitted":true,"celsius":14.83352051},{"damaged":false,"compound":"Soft","wear":0.005629047491,"fitted":true,"celsius":14.83352051},{"damaged":false,"compound":"Soft","wear":0.005967653974,"fitted":true,"celsius":14.83352051},{"damaged":false,"compound":"Soft","wear":0.006032443447,"fitted":true,"celsius":14.83352051}],"report":{"pitId":"4-3","message":"Обслуживание завершено","ok":true,"fitted":15},"warnings":{},"mounted":true,"leaking":false,"ready":true,"wear":0.006032443447,"canTires":true,"canFullRepair":true,"canFuel":true,"fuel":49.18618551,"wingSupported":true,"body":0,"capacity":50,"tireCount":4,"canBody":true}
+426.83935|I|GELua.gridcrew_main.gcWeekend| 401.1 bot-1 race -371.6 216.5 25.1 v12.9 gate2 lap1 stops1 penalty0 active green
+426.83937|I|GELua.gridcrew_main.gcWeekend| 401.1 bot-2 race -459.7 382.6 25.4 v0.0 gate16 lap0 stops0 penalty0 work green
+427.83932|I|GELua.gridcrew_main.gcWeekend| 402.1 bot-2 race -459.7 382.6 25.4 v0.0 gate16 lap0 stops0 penalty0 work green
+428.83934|I|GELua.gridcrew_main.gcWeekend| 403.1 bot-2 race -459.7 382.6 25.4 v0.0 gate16 lap0 stops0 penalty0 work green
+429.83933|I|GELua.gridcrew_main.gcWeekend| 404.1 bot-2 race -459.7 382.6 25.4 v0.1 gate16 lap0 stops0 penalty0 work green
+430.83954|I|GELua.gridcrew_main.gcWeekend| 405.1 bot-1 race -353.8 167.9 25.2 v13.0 gate2 lap1 stops1 penalty0 active green
+430.83961|I|GELua.gridcrew_main.gcWeekend| 405.1 bot-2 race -459.7 382.5 25.3 v0.0 gate16 lap0 stops0 penalty0 work green
+431.83931|I|GELua.gridcrew_main.gcWeekend| 406.1 bot-2 race -459.7 382.5 25.3 v0.0 gate16 lap0 stops0 penalty0 work green
+432.83927|I|GELua.gridcrew_main.gcWeekend| 407.1 bot-2 race -459.7 382.5 25.3 v0.0 gate16 lap0 stops0 penalty0 work green
+433.83931|I|GELua.gridcrew_main.gcWeekend| 408.1 bot-2 race -459.7 382.5 25.3 v0.0 gate16 lap0 stops0 penalty0 work green
+434.87279|I|GELua.gridcrew_main.gcWeekend| 409.1 bot-2 race -459.3 381.9 25.3 v3.1 gate16 lap0 stops1 penalty0 exit green
+435.87280|I|GELua.gridcrew_main.gcWeekend| 410.1 bot-1 race -292.9 110.1 25.1 v19.3 gate3 lap1 stops1 penalty0 active green
+435.87289|I|GELua.gridcrew_main.gcWeekend| 410.1 bot-2 race -456.6 376.1 25.2 v8.9 gate16 lap0 stops1 penalty0 exit green
+436.87268|I|GELua.gridcrew_main.gcWeekend| 411.1 bot-2 race -454.4 368.3 25.2 v8.8 gate16 lap0 stops1 penalty0 exit green
+437.87261|I|GELua.gridcrew_main.gcWeekend| 412.1 bot-2 race -451.1 357.9 25.1 v13.0 gate16 lap0 stops1 penalty0 exit green
+438.87276|I|GELua.gridcrew_main.gcWeekend| 413.1 bot-2 race -444.3 347.0 25.1 v12.9 gate16 lap0 stops1 penalty0 exit green
+439.87267|I|GELua.gridcrew_main.gcWeekend| 414.1 bot-2 race -437.1 336.2 25.1 v12.9 gate16 lap0 stops1 penalty0 exit green
+440.87271|I|GELua.gridcrew_main.gcWeekend| 415.1 bot-1 race -208.1 101.7 25.3 v19.2 gate3 lap1 stops1 penalty0 active green
+440.87278|I|GELua.gridcrew_main.gcWeekend| 415.1 bot-2 race -430.0 325.4 25.1 v12.9 gate16 lap0 stops1 penalty0 exit green
+441.87268|I|GELua.gridcrew_main.gcWeekend| 416.1 bot-2 race -423.0 314.5 25.1 v12.9 gate16 lap0 stops1 penalty0 exit green
+442.87273|I|GELua.gridcrew_main.gcWeekend| 417.1 bot-2 race -416.0 303.6 25.1 v13.0 gate16 lap0 stops1 penalty0 exit green
+443.90595|I|GELua.gridcrew_main.gcWeekend| 418.1 bot-2 race -408.9 292.3 25.1 v12.9 gate16 lap0 stops1 penalty0 exit green
+444.90597|I|GELua.gridcrew_main.gcWeekend| 419.1 bot-1 race -145.3 135.0 25.2 v18.9 gate4 lap1 stops1 penalty0 active green
+444.90605|I|GELua.gridcrew_main.gcWeekend| 419.1 bot-2 race -402.5 281.1 25.1 v12.9 gate16 lap0 stops1 penalty0 exit green
+445.93942|I|GELua.gridcrew_main.gcWeekend| 420.2 bot-1 race -132.4 148.8 25.2 v16.4 gate4 lap1 stops1 penalty0 active green
+445.93952|I|GELua.gridcrew_main.gcWeekend| 420.2 bot-2 race -396.0 269.4 25.1 v12.9 gate16 lap0 stops1 penalty0 exit green
+446.93934|I|GELua.gridcrew_main.gcWeekend| 421.2 bot-2 race -389.9 258.0 25.1 v12.9 gate16 lap0 stops1 penalty0 exit green
+447.93955|I|GELua.gridcrew_main.gcWeekend| 422.2 bot-2 race -384.2 246.3 25.1 v12.9 gate2 lap1 stops1 penalty0 exit green
+448.93939|I|GELua.gridcrew_main.gcWeekend| 423.2 bot-2 race -379.0 234.5 25.1 v12.9 gate2 lap1 stops1 penalty0 exit green
+449.73949|I|GELua.gridcrew_main.gcWeekend| PIT bot-2 {"fit":["Soft","Soft","Soft","Soft"],"limited":355.58765237033,"call":352.41365230829,"exit":423.95515339077,"entry":355.52115236968}
+449.97276|I|GELua.gridcrew_main.gcWeekend| CAR bot-2 {"wingDamaged":false,"wingBroken":false,"held":false,"compound":"Soft","damagedTires":0,"tires":[{"damaged":false,"compound":"Soft","wear":0.005264934055,"fitted":true,"celsius":14.83352051},{"damaged":false,"compound":"Soft","wear":0.005175433207,"fitted":true,"celsius":14.83352051},{"damaged":false,"compound":"Soft","wear":0.005532293569,"fitted":true,"celsius":14.83352051},{"damaged":false,"compound":"Soft","wear":0.005633727165,"fitted":true,"celsius":14.83352051}],"report":{"pitId":"4-5","message":"Готово, залито 44.7 л","ok":true,"fitted":15},"warnings":{},"mounted":true,"leaking":false,"ready":true,"wear":0.005633727165,"canTires":true,"canFullRepair":true,"canFuel":true,"fuel":49.94306548,"wingSupported":true,"body":0,"capacity":50,"tireCount":4,"canBody":true}
+449.97284|I|GELua.gridcrew_main.gcWeekend| 424.2 bot-2 race -373.7 222.2 25.1 v12.9 gate2 lap1 stops1 penalty0 active green
+450.97261|I|GELua.gridcrew_main.gcWeekend| 425.2 bot-1 race -74.4 226.9 25.2 v17.2 gate4 lap1 stops1 penalty0 active green
+450.97269|I|GELua.gridcrew_main.gcWeekend| 425.2 bot-2 race -368.9 210.2 25.2 v12.9 gate2 lap1 stops1 penalty0 active green
+451.97280|I|GELua.gridcrew_main.gcWeekend| 426.2 bot-1 race -60.9 233.8 25.3 v13.0 gate5 lap1 stops1 penalty0 active green
+455.97274|I|GELua.gridcrew_main.gcWeekend| 430.2 bot-1 race -2.8 230.6 25.9 v17.2 gate5 lap1 stops1 penalty0 active green
+455.97282|I|GELua.gridcrew_main.gcWeekend| 430.2 bot-2 race -341.3 149.4 25.1 v16.9 gate2 lap1 stops1 penalty0 active green
+458.97267|I|GELua.gridcrew_main.gcWeekend| 433.2 bot-2 race -299.6 113.9 25.1 v19.6 gate3 lap1 stops1 penalty0 active green
+459.97276|I|GELua.gridcrew_main.gcWeekend| 434.2 bot-1 race 84.1 218.9 27.5 v23.9 gate6 lap1 stops1 penalty0 active green
+460.97268|I|GELua.gridcrew_main.gcWeekend| 435.2 bot-1 race 104.1 211.2 27.6 v20.2 gate6 lap1 stops1 penalty0 active green
+460.97276|I|GELua.gridcrew_main.gcWeekend| 435.2 bot-2 race -265.9 101.7 25.1 v17.3 gate3 lap1 stops1 penalty0 active green
+465.97268|I|GELua.gridcrew_main.gcWeekend| 440.2 bot-1 race 156.4 149.4 25.9 v15.6 gate6 lap1 stops1 penalty0 active green
+465.97276|I|GELua.gridcrew_main.gcWeekend| 440.2 bot-2 race -178.6 112.2 25.2 v17.0 gate3 lap1 stops1 penalty0 active green
+466.97264|I|GELua.gridcrew_main.gcWeekend| 441.2 bot-1 race 157.2 133.7 25.5 v16.5 gate7 lap1 stops1 penalty0 active green
+467.97264|I|GELua.gridcrew_main.gcWeekend| 442.2 bot-2 race -147.0 133.7 25.2 v19.7 gate4 lap1 stops1 penalty0 active green
+470.97269|I|GELua.gridcrew_main.gcWeekend| 445.2 bot-1 race 123.2 85.6 25.8 v14.6 gate7 lap1 stops1 penalty0 active green
+470.97278|I|GELua.gridcrew_main.gcWeekend| 445.2 bot-2 race -113.2 178.4 25.2 v20.8 gate4 lap1 stops1 penalty0 active green
+473.97288|I|GELua.gridcrew_main.gcWeekend| 448.2 bot-1 race 81.2 85.0 26.2 v17.5 gate8 lap1 stops1 penalty0 active green
+474.97273|I|GELua.gridcrew_main.gcWeekend| 449.2 bot-2 race -60.2 234.1 25.3 v12.9 gate5 lap1 stops1 penalty0 active green
+475.97275|I|GELua.gridcrew_main.gcWeekend| 450.2 bot-1 race 41.2 85.9 27.3 v19.1 gate8 lap1 stops1 penalty0 active green
+475.97282|I|GELua.gridcrew_main.gcWeekend| 450.2 bot-2 race -47.7 235.1 25.3 v13.3 gate5 lap1 stops1 penalty0 active green
+480.97286|I|GELua.gridcrew_main.gcWeekend| 455.2 bot-1 race -21.9 58.1 26.3 v11.8 gate9 lap1 stops1 penalty0 active green
+480.97294|I|GELua.gridcrew_main.gcWeekend| 455.2 bot-2 race 42.3 228.4 26.9 v24.5 gate5 lap1 stops1 penalty0 active green
+482.97281|I|GELua.gridcrew_main.gcWeekend| 457.2 bot-2 race 89.1 217.6 27.5 v23.0 gate6 lap1 stops1 penalty0 active green
+485.97302|I|GELua.gridcrew_main.gcWeekend| 460.2 bot-1 race -63.9 14.5 25.1 v16.5 gate9 lap1 stops1 penalty0 active green
+485.97311|I|GELua.gridcrew_main.gcWeekend| 460.2 bot-2 race 139.7 186.8 27.5 v17.0 gate6 lap1 stops1 penalty0 active green
+487.97287|I|GELua.gridcrew_main.gcWeekend| 462.2 bot-1 race -97.4 10.3 25.2 v14.2 gate10 lap1 stops1 penalty0 active green
+490.00620|I|GELua.gridcrew_main.gcWeekend| 464.2 bot-2 race 156.8 126.8 25.3 v15.9 gate7 lap1 stops1 penalty0 active green
+491.00628|I|GELua.gridcrew_main.gcWeekend| 465.2 bot-1 race -149.0 17.2 25.9 v20.0 gate10 lap1 stops1 penalty0 active green
+491.00636|I|GELua.gridcrew_main.gcWeekend| 465.2 bot-2 race 152.2 113.0 25.1 v14.2 gate7 lap1 stops1 penalty0 active green
+496.00621|I|GELua.gridcrew_main.gcWeekend| 470.2 bot-1 race -218.2 36.8 30.9 v11.7 gate11 lap1 stops1 penalty0 active green
+496.00629|I|GELua.gridcrew_main.gcWeekend| 470.2 bot-2 race 87.6 83.9 26.1 v17.1 gate8 lap1 stops1 penalty0 active green
+501.00629|I|GELua.gridcrew_main.gcWeekend| 475.2 bot-1 race -199.3 124.4 32.0 v28.6 gate11 lap1 stops1 penalty0 active green
+501.00637|I|GELua.gridcrew_main.gcWeekend| 475.2 bot-2 race -5.9 75.7 27.3 v13.5 gate8 lap1 stops1 penalty0 active green
+502.00624|I|GELua.gridcrew_main.gcWeekend| 476.2 bot-1 race -189.1 153.9 32.1 v33.6 gate12 lap1 stops1 penalty0 active green
+503.00649|I|GELua.gridcrew_main.gcWeekend| 477.2 bot-2 race -21.5 59.3 26.3 v11.7 gate9 lap1 stops1 penalty0 active green
+506.00622|I|GELua.gridcrew_main.gcWeekend| 480.2 bot-1 race -150.2 274.6 30.8 v23.8 gate12 lap1 stops1 penalty0 active green
+506.00630|I|GELua.gridcrew_main.gcWeekend| 480.2 bot-2 race -34.5 24.6 25.4 v13.0 gate9 lap1 stops1 penalty0 active green
+509.00622|I|GELua.gridcrew_main.gcWeekend| 483.2 bot-1 race -146.6 323.4 29.4 v11.8 gate13 lap1 stops1 penalty0 active green
+510.00650|I|GELua.gridcrew_main.gcWeekend| 484.2 bot-2 race -98.3 10.2 25.2 v14.8 gate10 lap1 stops1 penalty0 active green
+511.03963|I|GELua.gridcrew_main.gcWeekend| 485.3 bot-1 race -166.0 341.9 28.1 v14.2 gate13 lap1 stops1 penalty0 active green
+511.03971|I|GELua.gridcrew_main.gcWeekend| 485.3 bot-2 race -113.9 12.3 25.3 v16.2 gate10 lap1 stops1 penalty0 active green
+515.07290|I|GELua.gridcrew_main.gcWeekend| 489.3 bot-1 race -236.6 377.1 28.4 v17.1 gate14 lap1 stops1 penalty0 active green
+516.07309|I|GELua.gridcrew_main.gcWeekend| 490.3 bot-1 race -250.6 380.7 29.0 v12.2 gate14 lap1 stops1 penalty0 active green
+516.07317|I|GELua.gridcrew_main.gcWeekend| 490.3 bot-2 race -205.7 20.4 29.6 v12.4 gate10 lap1 stops1 penalty0 active green
+518.07289|I|GELua.gridcrew_main.gcWeekend| 492.3 bot-2 race -219.1 40.6 31.0 v11.7 gate11 lap1 stops1 penalty0 active green
+521.10629|I|GELua.gridcrew_main.gcWeekend| 495.3 bot-1 race -316.1 397.7 30.2 v16.1 gate14 lap1 stops1 penalty0 active green
+521.10640|I|GELua.gridcrew_main.gcWeekend| 495.3 bot-2 race -211.6 87.0 32.2 v20.8 gate11 lap1 stops1 penalty0 active green
+523.10628|I|GELua.gridcrew_main.gcWeekend| 497.3 bot-1 race -335.7 423.9 30.8 v14.3 gate15 lap1 stops1 penalty0 active green
+524.10633|I|GELua.gridcrew_main.gcWeekend| 498.3 bot-2 race -185.4 166.8 32.1 v35.3 gate12 lap1 stops1 penalty0 active green
+526.10626|I|GELua.gridcrew_main.gcWeekend| 500.3 bot-1 race -373.7 435.7 31.5 v16.5 gate16 lap1 stops1 penalty0 active green
+526.10633|I|GELua.gridcrew_main.gcWeekend| 500.3 bot-2 race -162.7 232.9 31.9 v31.1 gate12 lap1 stops1 penalty0 active green
+530.10627|I|GELua.gridcrew_main.gcWeekend| 504.3 bot-2 race -144.5 317.7 29.6 v12.5 gate13 lap1 stops1 penalty0 active green
+531.10629|I|GELua.gridcrew_main.gcWeekend| 505.3 bot-1 race -432.5 477.8 34.3 v13.4 gate16 lap1 stops1 penalty0 active green
+531.10639|I|GELua.gridcrew_main.gcWeekend| 505.3 bot-2 race -150.2 328.9 29.0 v13.6 gate13 lap1 stops1 penalty0 active green
+536.10644|I|GELua.gridcrew_main.gcWeekend| 510.3 bot-1 race -499.9 452.9 27.8 v14.3 gate16 lap1 stops1 penalty0 active green
+536.10653|I|GELua.gridcrew_main.gcWeekend| 510.3 bot-2 race -229.6 373.7 28.2 v19.4 gate13 lap1 stops1 penalty0 active green
+537.10651|I|GELua.gridcrew_main.gcWeekend| 511.3 bot-1 race -504.7 439.2 26.8 v14.3 gate17 lap1 stops1 penalty0 active green
+537.10659|I|GELua.gridcrew_main.gcWeekend| 511.3 bot-2 race -245.3 379.8 28.8 v14.8 gate14 lap1 stops1 penalty0 active green
+541.13976|I|GELua.gridcrew_main.gcWeekend| 515.4 bot-1 race -485.9 375.3 25.1 v23.2 gate17 lap1 stops1 penalty0 active green
+541.13983|I|GELua.gridcrew_main.gcWeekend| 515.4 bot-2 race -302.5 385.4 30.1 v13.8 gate14 lap1 stops1 penalty0 active green
+542.17297|I|GELua.gridcrew_main.gcWeekend| 516.4 bot-1 race -472.1 353.5 25.1 v27.3 gate1 lap1 stops1 penalty0 active green
+544.20634|I|GELua.gridcrew_main.gcWeekend| 518.4 bot-2 race -334.2 422.2 30.8 v16.0 gate15 lap1 stops1 penalty0 active green
+546.23967|I|GELua.gridcrew_main.gcWeekend| 520.5 bot-1 race -395.2 232.0 25.1 v31.6 gate2 lap2 stops1 penalty0 finished checkered
+546.23976|I|GELua.gridcrew_main.gcWeekend| 520.5 bot-2 race -358.7 432.7 31.0 v13.2 gate15 lap1 stops1 penalty0 active checkered
+547.23969|I|GELua.gridcrew_main.gcWeekend| 521.5 bot-2 race -373.3 435.5 31.5 v16.6 gate16 lap1 stops1 penalty0 active checkered
+551.23968|I|GELua.gridcrew_main.gcWeekend| 525.5 bot-1 race -376.2 201.7 25.2 v0.0 gate2 lap2 stops1 penalty0 finished checkered
+551.23976|I|GELua.gridcrew_main.gcWeekend| 525.5 bot-2 race -421.0 472.5 34.5 v15.5 gate16 lap1 stops1 penalty0 active checkered
+556.23974|I|GELua.gridcrew_main.gcWeekend| 530.5 bot-1 race -376.2 201.7 25.2 v0.0 gate2 lap2 stops1 penalty0 finished checkered
+556.23982|I|GELua.gridcrew_main.gcWeekend| 530.5 bot-2 race -494.0 461.3 28.8 v15.4 gate16 lap1 stops1 penalty0 active checkered
+558.23970|I|GELua.gridcrew_main.gcWeekend| 532.5 bot-2 race -505.2 434.6 26.6 v15.2 gate17 lap1 stops1 penalty0 active checkered
+561.23979|I|GELua.gridcrew_main.gcWeekend| 535.5 bot-1 race -376.2 201.7 25.2 v0.0 gate2 lap2 stops1 penalty0 finished checkered
+561.23987|I|GELua.gridcrew_main.gcWeekend| 535.5 bot-2 race -492.8 387.8 25.2 v20.8 gate17 lap1 stops1 penalty0 active checkered
+563.23969|I|GELua.gridcrew_main.gcWeekend| 537.5 bot-2 race -466.9 346.0 25.1 v28.9 gate1 lap1 stops1 penalty0 active checkered
+566.23980|I|GELua.gridcrew_main.gcWeekend| 540.5 bot-1 race -376.2 201.7 25.2 v0.0 gate2 lap2 stops1 penalty0 finished checkered
+566.23988|I|GELua.gridcrew_main.gcWeekend| 540.5 bot-2 race -409.4 254.9 25.1 v39.7 gate1 lap1 stops1 penalty0 active checkered
+566.57303|I|GELua.gridcrew_main.gcWeekend| RESULT {"flag":"checkered","config":{"tireTime":14,"minutes":0,"fullTime":60,"fullRepair":false,"repairTime":12,"fuelRate":3,"laps":2,"qualifying":3,"wear":true,"series":"GT","mandatory":1,"rolling":false,"parallel":true,"lift":true,"practice":1,"crew":7,"refuel":true},"startAt":248.07927900925,"admin":true,"now":540.8217834644,"drivers":[{"fit":["Soft","Soft","Soft","Soft"],"flag":"checkered","lastSectors":[43.129692474134,35.173913935629,43.859947646045],"lapStart":520.05235319376,"sectors":{},"status":"finished","sector":1,"name":"ИИ 1","last":122.16355405581,"stops":1,"pitResult":{"ok":true,"message":"Обслуживание завершено","id":"4-3"},"id":"bot-1","gapLaps":0,"grid":1,"best":122.16355405581,"inPit":false,"position":1,"nextGate":2,"time":271.97307418451,"gap":0,"penalty":0,"lap":2,"lastValid":true,"points":25,"team":1},{"fit":["Soft","Soft","Soft","Soft"],"flag":"checkered","lastSectors":[42.160547031732,34.253417708304,42.888718487012],"lapStart":540.79343036191,"sectors":{},"status":"finished","sector":1,"name":"ИИ 2","last":119.30268322705,"stops":1,"pitResult":{"ok":true,"message":"Готово, залито 44.7 л","id":"4-5"},"id":"bot-2","gapLaps":0,"grid":2,"best":119.30268322705,"inPit":false,"position":2,"nextGate":2,"time":292.71415135266,"gap":20.741077168152,"penalty":0,"lap":2,"lastValid":true,"points":18,"team":2}],"raceId":4,"teams":[{"bestPosition":1,"lap":2,"drivers":1,"points":25,"position":1,"team":1},{"bestPosition":2,"lap":2,"drivers":1,"points":18,"position":2,"team":2}],"phase":"finished","endedAt":540.8217834644,"session":"race","trackVersion":1}

@@ -1,0 +1,16 @@
+ 40.89869|I|GELua.gridcrew_main.gcField| bot-3 true [-448.60043334961,365.94122314453,25.16904258728]
+ 40.89882|I|GELua.gridcrew_main.gcField| bot-8 true [-423.08810424805,325.8561706543,25.131803512573]
+ 40.89886|I|GELua.gridcrew_main.gcField| bot-5 true [-438.39596557617,349.90777587891,25.156660079956]
+ 40.89889|I|GELua.gridcrew_main.gcField| bot-2 true [-458.80010986328,381.96859741211,25.30669593811]
+ 40.89899|I|GELua.gridcrew_main.gcField| bot-7 true [-428.19360351562,333.8723449707,25.135232925415]
+ 40.89903|I|GELua.gridcrew_main.gcField| bot-9 true [-417.98400878906,317.841796875,25.123304367065]
+ 40.89905|I|GELua.gridcrew_main.gcField| bot-4 true [-443.49905395508,357.92739868164,25.161672592163]
+ 40.89908|I|GELua.gridcrew_main.gcField| bot-10 true [-412.88485717773,309.82165527344,25.124185562134]
+ 40.89912|I|GELua.gridcrew_main.gcField| bot-1 true [-463.89694213867,390.00625610352,25.352897644043]
+ 40.89915|I|GELua.gridcrew_main.gcField| solo true [-453.31436157227,373.53527832031,25.181268692017]
+ 40.89917|I|GELua.gridcrew_main.gcField| bot-6 true [-433.29373168945,341.89010620117,25.143167495728]
+ 40.89920|I|GELua.gridcrew_main.gcField| bot-11 true [-407.78457641602,301.8037109375,25.125886917114]
+ 57.91105|I|GELua.gridcrew_main.gcField| spacing frames=1224 poses=73440 close=0 base=0.603 helmet=0.425 torso=0.548 cross=0.418
+ 57.91116|I|GELua.gridcrew_main.gcField| clients=12 peak=12 completed=12 fps=40.44 series=NASCAR
+ 57.91118|I|GELua.gridcrew_main.gcField| geometry near=5 simplified=55 elevated=12
+ 57.91121|I|GELua.gridcrew_main.gcField| waiting=60 cars=12 mounted=48 distant=36

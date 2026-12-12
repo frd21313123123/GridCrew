@@ -1,0 +1,9 @@
+# Keep the mod build and asset hashes identical on Windows and Linux.
+* -text
+*.blend binary
+*.png binary
+*.jpg binary
+*.ogg binary
+*.mp4 binary
+*.dae -diff
+*.cmd text eol=crlf

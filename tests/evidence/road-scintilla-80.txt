@@ -1,0 +1,115 @@
+ 21.10749|I|GELua.gridcrew_main.gcRoad| MODEL scintilla wheel_dreid_c70_19x11=1,wheel_dreid_c70_19x11D=1,tire_01f_19x11_26=1,tire_01f_19x11_26D=1,wheel_dreid_c70_19x12=1,wheel_dreid_c70_19x12D=1,tire_01f_17x9_24=1,tire_01f_17x9_24D=1
+ 21.10756|I|GELua.gridcrew_main.gcRoad| STEP 1 2.8010000691283
+ 22.71583|I|GELua.gridcrew_main.gcRoad| IN {"wingDamaged":false,"wingBroken":false,"held":false,"compound":"Medium","damagedTires":0,"tires":[{"compound":"Medium","damaged":false,"wear":1.709863632e-08,"celsius":14.99865112},{"compound":"Medium","damaged":false,"wear":1.864230802e-08,"celsius":14.99865112},{"compound":"Medium","damaged":false,"wear":6.108453564e-08,"celsius":14.99865112},{"compound":"Medium","damaged":false,"wear":6.603447667e-08,"celsius":14.99865112}],"tireCount":4,"leaking":false,"ready":true,"wear":6.603447667e-08,"limiter":80,"canFuel":true,"canFullRepair":true,"capacity":80,"fuel":79.9973903,"wingSupported":true,"body":0,"warnings":{},"canBody":true,"canTires":true}
+ 22.71602|I|GELua.gridcrew_main.gcRoad| STEP 2 4.104000144871
+ 31.27153|I|GELua.gridcrew_main.gcRoad| LEFT {"fit":["Soft","","Soft",""],"flag":"green","sectors":{},"status":"active","sector":1,"name":"Road","stops":1,"pitResult":{"ok":true,"message":"Обслуживание завершено","id":"2-2"},"id":"solo","gapLaps":0,"grid":1,"inPit":true,"position":1,"nextGate":1,"gap":0,"penalty":0,"lap":0,"points":0,"notice":"Обслуживание завершено","team":3} wheel_dreid_c70_19x11=1,wheel_dreid_c70_19x11D=0,tire_01f_19x11_26=1,tire_01f_19x11_26D=0,wheel_dreid_c70_19x12=1,wheel_dreid_c70_19x12D=0,tire_01f_17x9_24=1,tire_01f_17x9_24D=0
+ 31.27163|I|GELua.gridcrew_main.gcRoad| STEP 3 12.525000371272
+ 33.91485|I|GELua.gridcrew_main.gcRoad| TURN 0.5503175231539 wheel_dreid_c70_19x11=1,wheel_dreid_c70_19x11D=0,tire_01f_19x11_26=1,tire_01f_19x11_26D=0,wheel_dreid_c70_19x12=1,wheel_dreid_c70_19x12D=0,tire_01f_17x9_24=1,tire_01f_17x9_24D=0
+ 33.91493|I|GELua.gridcrew_main.gcRoad| STEP 4 15.180000446038
+ 35.47492|I|GELua.gridcrew_main.gcRoad| STEP 5 16.733500514878
+ 43.90166|I|GELua.gridcrew_main.gcRoad| SET {"fit":["Soft","Hard","Soft","Hard"],"flag":"green","sectors":{},"status":"active","sector":1,"name":"Road","stops":2,"pitResult":{"ok":true,"message":"Обслуживание завершено","id":"2-5"},"id":"solo","gapLaps":0,"grid":1,"inPit":true,"position":1,"nextGate":1,"gap":0,"penalty":0,"lap":0,"points":0,"notice":"Обслуживание завершено","team":3} wheel_dreid_c70_19x11=0,wheel_dreid_c70_19x11D=0,tire_01f_19x11_26=0,tire_01f_19x11_26D=0,wheel_dreid_c70_19x12=0,wheel_dreid_c70_19x12D=0,tire_01f_17x9_24=0,tire_01f_17x9_24D=0
+ 43.90174|I|GELua.gridcrew_main.gcRoad| STEP 6 25.15600074199
+ 46.89198|I|GELua.gridcrew_main.gcRoad| STEP 7 28.159000870539
+ 46.90688|I|GELua.gridcrew_main.gcRoad| K 0.006 -0.003 0.003 80 true 0.032 0.000
+ 46.91145|I|libbeamng.gcInput:18240| 1,1,-1,-1,0,0
+ 47.25377|I|GELua.gridcrew_main.gcRoad| K 0.356 0.218 6.171 80 true 0.677 0.000
+ 47.25743|I|libbeamng.gcInput:18240| 1,1,-1,-1,1,0
+ 47.62903|I|GELua.gridcrew_main.gcRoad| K 0.709 1.236 14.652 80 true 3.658 0.000
+ 47.63414|I|libbeamng.gcInput:18240| 1,1,-1,-1,1,0
+ 47.95444|I|GELua.gridcrew_main.gcRoad| K 1.060 3.139 24.193 80 true 9.242 0.000
+ 47.95968|I|libbeamng.gcInput:18240| 1,1,-1,-1,1,0
+ 48.31009|I|GELua.gridcrew_main.gcRoad| K 1.413 6.007 34.173 80 true 17.650 0.000
+ 48.31392|I|libbeamng.gcInput:18240| 1,1,-1,-1,1,0
+ 48.66846|I|GELua.gridcrew_main.gcRoad| K 1.768 9.901 44.766 80 true 29.071 0.000
+ 48.67217|I|libbeamng.gcInput:18240| 1,1,-1,-1,1,0
+ 49.02670|I|GELua.gridcrew_main.gcRoad| K 2.123 14.863 55.896 80 true 43.609 0.001
+ 49.02990|I|libbeamng.gcInput:18240| 1,1,-1,-1,1,0
+ 49.39119|I|GELua.gridcrew_main.gcRoad| K 2.473 20.877 67.793 80 true 61.199 0.001
+ 49.39577|I|libbeamng.gcInput:18240| 1,0.4346975664099,0.42283288373471,-1,1,0
+ 49.70846|I|GELua.gridcrew_main.gcRoad| K 2.824 27.881 74.276 80 true 81.719 0.001
+ 49.71153|I|libbeamng.gcInput:18240| 1,0.52542731853251,0.46711586404112,-1,1,0
+ 50.07880|I|GELua.gridcrew_main.gcRoad| K 3.177 35.386 78.106 80 true 103.746 0.002
+ 50.08183|I|libbeamng.gcInput:18240| 1,0.059987447974166,0.08480497575098,-1,1,0
+ 50.42530|I|GELua.gridcrew_main.gcRoad| K 3.528 43.035 78.584 80 true 126.201 0.002
+ 50.42797|I|libbeamng.gcInput:18240| 1,0.13302845119055,0.14270464013028,-1,1,0
+ 50.78376|I|GELua.gridcrew_main.gcRoad| K 3.881 50.766 78.344 80 true 148.905 0.002
+ 50.78758|I|libbeamng.gcInput:18240| 1,0.17913058341321,0.1748267668692,-1,1,0
+ 51.12823|I|GELua.gridcrew_main.gcRoad| K 4.232 58.436 78.409 80 true 171.437 0.002
+ 51.13127|I|libbeamng.gcInput:18240| 1,0.1600823203296,0.1683109109601,-1,1,0
+ 51.48346|I|GELua.gridcrew_main.gcRoad| K 4.584 66.154 79.194 80 true 194.096 0.003
+ 51.48784|I|libbeamng.gcInput:18240| 1,0,0,-1,1,0
+ 51.83652|I|GELua.gridcrew_main.gcRoad| K 4.937 73.876 79.257 80 true 216.768 0.003
+ 51.83933|I|libbeamng.gcInput:18240| 1,0,0,-1,1,0
+ 52.18201|I|GELua.gridcrew_main.gcRoad| K 5.288 81.563 79.154 80 true 239.337 0.003
+ 52.18455|I|libbeamng.gcInput:18240| 1,0.032604622546939,0.033871712675657,-1,1,0
+ 52.53414|I|GELua.gridcrew_main.gcRoad| K 5.640 89.269 78.378 80 true 261.967 0.003
+ 52.53668|I|libbeamng.gcInput:18240| 1,0.16896985868912,0.17340194856961,-1,1,0
+ 52.89861|I|GELua.gridcrew_main.gcRoad| K 5.990 96.939 78.396 80 true 284.496 0.003
+ 52.90197|I|libbeamng.gcInput:18240| 1,0.17203727374036,0.15462202308402,-1,1,0
+ 53.23946|I|GELua.gridcrew_main.gcRoad| K 6.342 104.632 78.603 80 true 307.087 0.004
+ 53.24309|I|libbeamng.gcInput:18240| 1,0.13752243007134,0.12791440691014,-1,1,0
+ 53.59615|I|GELua.gridcrew_main.gcRoad| K 6.694 112.341 79.358 80 true 329.724 0.004
+ 53.59987|I|libbeamng.gcInput:18240| 1,0,0,-1,1,0
+ 53.94300|I|GELua.gridcrew_main.gcRoad| K 7.045 120.040 79.190 80 true 352.329 0.004
+ 53.94697|I|libbeamng.gcInput:18240| 1,0.0093115375209501,0.017504631634243,-1,1,0
+ 54.30128|I|GELua.gridcrew_main.gcRoad| K 7.398 127.760 78.874 80 true 374.998 0.004
+ 54.30467|I|libbeamng.gcInput:18240| 1,0.086708251015603,0.10139922473069,-1,1,0
+ 54.55042|I|GELua.gridcrew_main.gcRoad| STEP 8 35.813501182245
+ 54.64868|I|GELua.gridcrew_main.gcRoad| K 7.750 135.474 78.313 80 true 397.657 0.005
+ 54.65201|I|libbeamng.gcInput:18240| 1,0.17113633085902,0.17299055937878,-1,1,0
+ 54.99305|I|GELua.gridcrew_main.gcRoad| K 8.100 143.133 78.411 80 true 420.147 0.005
+ 54.99598|I|libbeamng.gcInput:18240| 1,0.1599152440689,0.15544048870401,-1,1,0
+ 55.34821|I|GELua.gridcrew_main.gcRoad| K 8.451 150.805 79.055 80 true 442.678 0.005
+ 55.35082|I|libbeamng.gcInput:18240| 1,0.016352071107829,0.0038750348666535,-1,1,0
+ 55.69921|I|GELua.gridcrew_main.gcRoad| K 8.801 158.470 79.327 80 true 465.184 0.005
+ 55.70272|I|libbeamng.gcInput:18240| 1,0,0,-1,1,0
+ 56.04121|I|GELua.gridcrew_main.gcRoad| K 9.152 166.168 79.196 80 true 487.789 0.006
+ 56.04399|I|libbeamng.gcInput:18240| 1,0.017591084329437,0.011589632225816,-1,1,0
+ 56.40035|I|GELua.gridcrew_main.gcRoad| K 9.503 173.843 78.566 80 true 510.325 0.006
+ 56.40328|I|libbeamng.gcInput:18240| 1,0.13374396915433,0.15176126284634,-1,1,0
+ 56.74980|I|GELua.gridcrew_main.gcRoad| K 9.853 181.502 78.377 80 true 532.823 0.006
+ 56.75323|I|libbeamng.gcInput:18240| 1,0.16676646936455,0.16118560734261,-1,1,0
+ 57.09815|I|GELua.gridcrew_main.gcRoad| K 10.205 189.215 78.447 80 true 555.480 0.007
+ 57.10121|I|libbeamng.gcInput:18240| 1,0.16610088939567,0.16050317241473,-1,1,0
+ 57.47461|I|GELua.gridcrew_main.gcRoad| K 10.557 196.911 79.253 80 true 578.074 0.007
+ 57.47938|I|libbeamng.gcInput:18240| 1,0,0,-1,1,0
+ 57.78456|I|GELua.gridcrew_main.gcRoad| K 10.907 204.575 79.361 80 true 600.581 0.007
+ 57.78853|I|libbeamng.gcInput:18240| 1,0,0,-1,1,0
+ 58.13674|I|GELua.gridcrew_main.gcRoad| K 11.259 212.294 79.180 80 true 623.247 0.007
+ 58.13977|I|libbeamng.gcInput:18240| 1,0.022737075848268,0.023765297649661,-1,1,0
+ 58.50441|I|GELua.gridcrew_main.gcRoad| K 11.610 219.980 78.540 80 true 645.820 0.008
+ 58.50775|I|libbeamng.gcInput:18240| 1,0.13925250860902,0.16387148338328,-1,1,0
+ 58.85767|I|GELua.gridcrew_main.gcRoad| K 11.961 227.649 78.469 80 true 668.349 0.008
+ 58.86158|I|libbeamng.gcInput:18240| 1,0.15185000068482,0.15626976214348,-1,1,0
+ 59.20449|I|GELua.gridcrew_main.gcRoad| K 12.311 235.309 78.535 80 true 690.845 0.008
+ 59.20735|I|libbeamng.gcInput:18240| 1,0.1493556653513,0.13927110319519,-1,1,0
+ 59.55953|I|GELua.gridcrew_main.gcRoad| K 12.663 243.028 79.365 80 true 713.511 0.008
+ 59.56353|I|libbeamng.gcInput:18240| 1,0,0,-1,1,0
+ 59.91108|I|GELua.gridcrew_main.gcRoad| K 13.014 250.705 79.208 80 true 736.053 0.008
+ 59.91375|I|libbeamng.gcInput:18240| 1,0.00057534213968414,0,-1,1,0
+ 60.26007|I|GELua.gridcrew_main.gcRoad| K 13.364 258.395 79.276 80 true 758.645 0.009
+ 60.26277|I|libbeamng.gcInput:18240| 1,0.02119059552431,0.025451879940219,-1,2,0
+ 60.61152|I|GELua.gridcrew_main.gcRoad| K 13.717 266.138 78.706 80 true 781.386 0.009
+ 60.61443|I|libbeamng.gcInput:18240| 1,0.11956137774522,0.12528881221541,-1,2,0
+ 60.63867|I|GELua.gridcrew_main.gcRoad| OUT 266.75010305254 78.971644576738 wheel_dreid_c70_19x11=0,wheel_dreid_c70_19x11D=0,tire_01f_19x11_26=0,tire_01f_19x11_26D=0,wheel_dreid_c70_19x12=0,wheel_dreid_c70_19x12D=0,tire_01f_17x9_24=0,tire_01f_17x9_24D=0
+ 60.96526|I|GELua.gridcrew_main.gcRoad| K 14.070 274.180 86.060 nil false 804.943 0.009
+ 60.96782|I|libbeamng.gcInput:18240| 1,1,-1,-1,1,0
+ 61.31710|I|GELua.gridcrew_main.gcRoad| K 14.422 283.170 97.067 nil false 831.225 0.010
+ 61.32034|I|libbeamng.gcInput:18240| 1,1,-1,-1,1,0
+ 61.67307|I|GELua.gridcrew_main.gcRoad| K 14.774 293.101 106.618 nil false 860.246 0.010
+ 61.67607|I|libbeamng.gcInput:18240| 1,1,-1,-1,2,0
+ 62.02108|I|GELua.gridcrew_main.gcRoad| K 15.124 303.970 116.783 nil false 892.010 0.010
+ 62.02525|I|libbeamng.gcInput:18240| 1,1,-1,-1,2,0
+ 62.36960|I|GELua.gridcrew_main.gcRoad| K 15.475 315.850 127.132 nil false 926.689 0.011
+ 62.37220|I|libbeamng.gcInput:18240| 1,1,-1,-1,2,0
+ 62.71974|I|GELua.gridcrew_main.gcRoad| K 15.826 328.684 136.111 nil false 964.090 0.012
+ 62.72314|I|libbeamng.gcInput:18240| 1,1,-1,-1,3,0
+ 62.84422|I|GELua.gridcrew_main.gcRoad| SUMMARY {"after":138.68371617415,"meters":333.33511802249,"spin":977.64518005149,"wear":0.01187866987,"mean":78.872212333837,"limit":80,"model":"scintilla","peak":80.080620752087,"steering":31.530871468812,"skew":8.8817841970013e-16,"err":5.6843418860808e-14}
+ 62.84433|I|GELua.gridcrew_main.gcRoad| STEP 9 44.106501389295
+ 63.07184|I|GELua.gridcrew_main.gcRoad| K 16.176 342.292 143.762 nil false 1003.757 0.012
+ 63.07486|I|libbeamng.gcInput:18240| 1,1,-1,-1,3,0
+ 63.42327|I|GELua.gridcrew_main.gcRoad| K 16.528 356.698 151.583 nil false 1045.772 0.013
+ 63.42622|I|libbeamng.gcInput:18240| 1,1,-1,-1,3,0
+ 63.77367|I|GELua.gridcrew_main.gcRoad| K 16.880 371.892 159.487 nil false 1090.081 0.013
+ 63.77651|I|libbeamng.gcInput:18240| 1,1,-1,-1,3,0
+ 63.84430|I|GELua.gridcrew_main.gcRoad| RESTORE wheel_dreid_c70_19x11=1,wheel_dreid_c70_19x11D=1,tire_01f_19x11_26=1,tire_01f_19x11_26D=1,wheel_dreid_c70_19x12=1,wheel_dreid_c70_19x12D=1,tire_01f_17x9_24=1,tire_01f_17x9_24D=1

@@ -1,0 +1,151 @@
+// Exercise the real Angular directive with isolated view models.
+const assert=require("node:assert/strict")
+let directive, request, count=0
+global.angular={
+  copy:x=>JSON.parse(JSON.stringify(x)),
+  module:name=>({directive:(key,factory)=>{assert.equal(key,"gridCrew");directive=factory()}})
+}
+global.bngApi={
+  serializeToLua:data=>{request=angular.copy(data);return "{}"},
+  engineLua:s=>{assert(s.includes('extensions.gridcrew_main.ui('));count++}
+}
+require("../client/ui/modules/apps/GridCrew/app.js")
+const listeners={}
+const s={$on:(key,handler)=>listeners[key]=handler,$evalAsync:f=>f()}
+directive.link(s)
+assert.equal(request.op,'show')
+const state={config:{series:'GT',refuel:true},drivers:[{id:'p',team:3,name:'User',status:'active',lap:0}],
+  flag:'green',phase:'practice',raceId:1}
+function render(){
+  listeners.GridCrewView({},angular.copy({me:'p',state,level:'test',model:'etkc',now:63,
+    editor:{name:'Track',limit:60,width:14},cinema:true,mp:false,online:true,vehicle:{limiter:60,mounted:true,tires:[{compound:'Soft',fitted:true}]}}))
+}
+render()
+assert.equal(s.user.team,3)
+assert.equal(s.tab,'race')
+assert.equal(s.v.limiter,60)
+assert.equal(s.time(s.lapTime),'–','waiting at the pit must not show uptime as lap time')
+state.drivers[0].lapStart=50
+render()
+assert.equal(s.lapTime,13)
+state.redAt=60
+render()
+assert.equal(s.lapTime,10)
+delete state.redAt
+delete state.drivers[0].lapStart
+state.phase='race'
+state.startAt=67.2
+render()
+assert(s.prestart && s.lamps===1)
+state.startAt=63.05
+render()
+assert(s.prestart && s.lamps===5)
+state.startAt=62
+render()
+assert(!s.prestart && s.lamps===0)
+state.rollingStart=true
+render()
+assert(s.formation && s.statusText==='Формировочный круг')
+assert.equal(s.runningLap,state.drivers[0].lap)
+state.rollingStart=false
+render()
+assert(!s.formation && s.statusText==='Гонка · Зелёный')
+assert.equal(s.runningLap,state.drivers[0].lap+1)
+state.phase='practice'
+delete state.startAt
+assert(s.v.tires[0].fitted)
+state.drivers[0].pit={id:'preview',preview:true,start:60}
+render()
+assert(!s.live && !s.closed)
+delete state.drivers[0].pit
+listeners.GridCrewQuickSetup()
+assert.equal(s.tab,'pit')
+assert.equal(request.op,'tab')
+assert.equal(s.order.fuel,10)
+assert.equal(s.order.compound,'Soft')
+s.order.fuel=8
+listeners.GridCrewQuickSetup()
+render()
+assert.equal(s.order.fuel,8)
+s.user.team=2
+render()
+assert.equal(s.user.team,2,'regular updates must not discard edits')
+s.topUp=true
+s.submitOrder()
+assert.equal(request.data.fuel,-1)
+assert.equal(request.data.wheelMask,15)
+assert(!('wing' in request.data))
+s.corners=[false,true,false,true]
+s.submitOrder()
+assert.equal(request.data.wheelMask,10)
+s.corners.fill(false)
+const invalidCount=count
+s.submitOrder()
+assert.equal(count,invalidCount)
+s.corners.fill(true)
+s.order.repair='full'
+const before=count
+s.submitOrder()
+assert.equal(before,count)
+s.order.consent=true
+s.submitOrder()
+assert(request.data.consent && !s.order.consent)
+state.drivers[0].pit={id:'Q',start:60,finish:80,tireStart:61,tireEnd:71,fuelStart:62,fuelEnd:67}
+render()
+assert(s.closed && s.work==='Смена шин + Заправка')
+delete state.drivers[0].pit
+render()
+assert(!s.closed)
+state.phase='finished'
+Object.assign(state.drivers[0],{status:'finished',last:71.123})
+render()
+assert.equal(s.tab,'rank')
+assert.equal(s.time(s.lapTime),'1:11.123')
+state.drivers[0].status='active'
+assert.equal(s.time(65.004),'1:05.004')
+s.selectTab('track')
+s.edit.kind='boxes'
+s.ed('crewSpot')
+assert.equal(request.data.kind,'boxes')
+assert.equal(request.data.op,'crewSpot')
+listeners.$destroy()
+assert.equal(request.op,'hide')
+
+const guest={$on:(key,handler)=>listeners[key]=handler,$evalAsync:f=>f()}
+directive.link(guest)
+state.phase='practice'
+state.config.series='NASCAR'
+state.pid=1
+state.admin=false
+const mpView={me:'p',state,mp:true,online:true,model:'cupgen7',queue:2,version:'0.5.0',ping:65,now:1,editor:{}}
+mpView.stalls=[3,4,5]
+listeners.GridCrewView({},angular.copy(Object.assign({},mpView,{me:'passenger'})))
+assert.equal(guest.user.team,4)
+assert.equal(guest.freeTeam,4)
+assert.equal(guest.boxUsers[3],1)
+guest.user.team=5
+listeners.GridCrewView({},angular.copy(Object.assign({},mpView,{me:'passenger'})))
+assert.equal(guest.user.team,5)
+listeners.GridCrewView({},angular.copy(mpView))
+assert.equal(guest.user.team,3)
+assert.equal(guest.d.queue,2)
+assert.equal(guest.a.admin,false)
+listeners.GridCrewQuickSetup()
+assert.equal(guest.tab,'race','the solo launcher must not change BeamMP strategy')
+const beforeDemo=count
+listeners.GridCrewQuickSetup({},{localPractice:true})
+assert.equal(guest.tab,'pit')
+assert.equal(guest.order.compound,'Soft')
+assert.equal(guest.order.fuel,10)
+assert.equal(count,beforeDemo+1)
+assert.equal(request.op,'tab','a test start must never submit a pit request')
+guest.order.fuel=7
+listeners.GridCrewQuickSetup({},{localPractice:true})
+assert.equal(guest.order.fuel,7)
+guest.send('syncCars')
+assert.equal(request.op,'syncCars')
+guest.send('leave')
+assert.equal(request.op,'leave')
+listeners.$destroy()
+assert.equal(request.op,'hide')
+console.log('GridCrew UI lifecycle, strategy, status, editor and finish OK')

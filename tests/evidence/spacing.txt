@@ -1,0 +1,39 @@
+GT-7 mask15 30fps team4             frames=1400 close=0 min=0.614 helmet=0.460 body=0.538 cross=0.497 peak=6.11 reach=0.02
+GT-7 mask15 18fps team1             frames=1966 close=0 min=0.610 helmet=0.461 body=0.528 cross=0.484 peak=6.52 reach=0.02
+GT-7 mask10 24fps team12            frames=911 close=0 min=0.625 helmet=0.478 body=0.549 cross=0.544 peak=5.01 reach=0.02
+GT-7 mask5 45fps team7              frames=1707 close=0 min=0.619 helmet=0.471 body=0.533 cross=0.541 peak=6.52 reach=0.00
+GT-7 mask15 25fps team5 custom      frames=1167 close=0 min=0.622 helmet=0.456 body=0.536 cross=0.486 peak=6.52 reach=0.08
+GT-3 mask15 20fps team3             frames=2920 close=0 min=0.616 helmet=0.462 body=0.527 cross=0.487 peak=6.76 reach=0.01
+GT-22 mask15 16fps team9            frames=747 close=0 min=0.597 helmet=0.467 body=0.544 cross=0.377 peak=6.27 reach=0.07
+GT-7 mask15 28fps team3 wall4       frames=3065 close=0 min=0.610 helmet=0.425 body=0.527 cross=0.495 peak=6.24 reach=0.01
+GT-7 mask15 23fps team5 wall2.9     frames=2516 close=0 min=0.588 helmet=0.427 body=0.523 cross=0.492 peak=5.71 reach=0.02
+NASCAR-5 mask15 30fps team4         frames=1010 close=0 min=0.624 helmet=0.434 body=0.537 cross=0.437 peak=6.15 reach=0.01
+NASCAR-5 mask15 18fps team1         frames=1419 close=0 min=0.619 helmet=0.447 body=0.546 cross=0.443 peak=6.13 reach=0.01
+NASCAR-5 mask10 24fps team12        frames=746 close=0 min=0.616 helmet=0.460 body=0.544 cross=0.435 peak=4.65 reach=0.00
+NASCAR-5 mask5 45fps team7          frames=1399 close=0 min=0.619 helmet=0.425 body=0.517 cross=0.448 peak=6.57 reach=0.00
+NASCAR-5 mask15 25fps team5 custom  frames=842 close=0 min=0.627 helmet=0.427 body=0.520 cross=0.457 peak=6.52 reach=0.00
+NASCAR-5 mask15 20fps team3         frames=1578 close=0 min=0.617 helmet=0.449 body=0.551 cross=0.435 peak=6.98 reach=0.01
+NASCAR-22 mask15 16fps team9        frames=539 close=0 min=0.571 helmet=0.470 body=0.536 cross=0.447 peak=7.14 reach=0.00
+NASCAR-5 mask15 28fps team3 wall4   frames=2212 close=0 min=0.610 helmet=0.428 body=0.551 cross=0.434 peak=7.14 reach=0.00
+NASCAR-5 mask15 23fps team5 wall2.9 frames=1816 close=0 min=0.610 helmet=0.430 body=0.509 cross=0.424 peak=6.13 reach=0.01
+F1-22 mask15 30fps team4            frames=749 close=0 min=0.611 helmet=0.440 body=0.534 cross=0.500 peak=6.79 reach=0.00
+F1-22 mask15 18fps team1            frames=1046 close=0 min=0.608 helmet=0.425 body=0.544 cross=0.501 peak=6.74 reach=0.01
+F1-22 mask10 24fps team12           frames=599 close=0 min=0.612 helmet=0.425 body=0.529 cross=0.519 peak=6.82 reach=0.00
+F1-22 mask5 45fps team7             frames=1123 close=0 min=0.609 helmet=0.430 body=0.524 cross=0.472 peak=6.83 reach=0.00
+F1-22 mask15 25fps team5 custom     frames=624 close=0 min=0.612 helmet=0.418 body=0.533 cross=0.452 peak=7.08 reach=0.00
+F1-14 mask15 20fps team3            frames=1163 close=0 min=0.609 helmet=0.473 body=0.545 cross=0.510 peak=6.76 reach=0.00
+F1-22 mask15 16fps team9            frames=400 close=0 min=0.612 helmet=0.425 body=0.546 cross=0.495 peak=6.77 reach=0.00
+F1-22 mask15 28fps team3 wall4      frames=1631 close=0 min=0.608 helmet=0.425 body=0.537 cross=0.493 peak=6.80 reach=0.01
+F1-22 mask15 23fps team5 wall2.9    frames=1339 close=0 min=0.601 helmet=0.424 body=0.531 cross=0.443 peak=6.79 reach=0.01
+GT paired 9.53m 30fps               frames=1483 close=0 min=0.613 helmet=0.425 body=0.527 cross=0.488 peak=6.16 reach=0.01
+NASCAR paired 9.53m 30fps           frames=962 close=0 min=0.616 helmet=0.426 body=0.537 cross=0.430 peak=6.25 reach=0.00
+F1 paired 9.53m 30fps               frames=608 close=0 min=0.609 helmet=0.424 body=0.519 cross=0.484 peak=6.83 reach=0.00
+GT paired 7.50m 30fps               frames=1483 close=0 min=0.613 helmet=0.425 body=0.527 cross=0.488 peak=6.16 reach=0.01
+NASCAR paired 7.50m 30fps           frames=962 close=0 min=0.616 helmet=0.426 body=0.537 cross=0.430 peak=6.25 reach=0.00
+F1 paired 7.50m 30fps               frames=608 close=0 min=0.609 helmet=0.424 body=0.519 cross=0.484 peak=6.92 reach=0.00
+GT paired 7.00m 30fps               frames=1483 close=0 min=0.613 helmet=0.425 body=0.527 cross=0.488 peak=6.16 reach=0.01
+NASCAR paired 7.00m 30fps           frames=962 close=0 min=0.616 helmet=0.426 body=0.537 cross=0.430 peak=6.25 reach=0.00
+F1 paired 7.00m 30fps               frames=608 close=0 min=0.609 helmet=0.424 body=0.519 cross=0.484 peak=6.92 reach=0.00
+GT paired 6.60m 30fps               frames=1483 close=0 min=0.613 helmet=0.426 body=0.527 cross=0.489 peak=6.16 reach=0.01
+NASCAR paired 6.60m 30fps           frames=962 close=0 min=0.608 helmet=0.426 body=0.537 cross=0.430 peak=6.25 reach=0.00
+F1 paired 6.60m 30fps               frames=608 close=0 min=0.609 helmet=0.424 body=0.519 cross=0.484 peak=6.92 reach=0.00

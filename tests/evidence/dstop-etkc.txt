@@ -1,0 +1,7 @@
+ 24.35186|I|GELua.gridcrew_main.gcDaytona| SPAWN etkc vec3(-172.9252167,413.3074951,520.730957)
+ 26.11005|I|GELua.gridcrew_main.gcDaytona| BEFORE {"external":true,"fuel":9.999588826,"limiter":88}
+ 28.25365|I|GELua.gridcrew_main.gcDaytona| BOX vec3(-173.7335968,414.3713379,520.7184448) {"fuel":9.998756532,"ext":true,"limit":88,"inPit":true}
+ 29.82873|I|GELua.gridcrew_main.gcDaytona| START [{"compound":"Medium","damaged":false,"wear":0.37,"celsius":11.61584634},{"compound":"Medium","damaged":false,"wear":0.37,"celsius":11.61584643},{"compound":"Medium","damaged":false,"wear":0.37,"celsius":11.61583998},{"compound":"Medium","damaged":false,"wear":0.37,"celsius":11.61583955}]
+ 43.71992|I|GELua.gridcrew_main.gcDaytona| RESULT {"fit":["Soft","","Soft",""],"held":false,"offset":0.14062768681979,"limiter":88,"stops":1,"tires":[{"damaged":false,"compound":"Soft","wear":0,"fitted":true,"celsius":11.61516705},{"compound":"Medium","damaged":false,"wear":0.37,"celsius":11.62778572},{"damaged":false,"compound":"Soft","wear":0,"fitted":true,"celsius":11.61515897},{"compound":"Medium","damaged":false,"wear":0.37,"celsius":11.62764862}],"model":"etkc","external":true,"report":{"pitId":"2-2","message":"Готово, залито 9.0 л","ok":true,"fitted":5},"fuel":18.99233663,"left":0.50931154554155}
+ 43.72001|I|GELua.gridcrew_main.gcDaytona| spacing frames=2674 poses=13370 close=0 base=0.605 helmet=0.425 torso=0.531 cross=0.396
+ 44.25128|I|GELua.gridcrew_main.gcDaytona| OK
