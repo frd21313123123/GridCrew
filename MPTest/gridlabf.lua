@@ -62,7 +62,60 @@ local function status()
    local phy=require('/lua/ge/extensions/gridcrew/physics')
    v=phy.status(car():getID())
  end
- info('STATUS '..phase..' '..tostring(getCurrentLevelIdentifier())..' GC '..ready..' '..tostring(id)..' '..count..'/'..n..' '..table.concat(data,'; ')..(v and ' '..jsonEncode({ready=v.ready,held=v.held,limit=v.limiter,wear=v.wear,fuel=v.fuel,ext=v.externalTires,compound=v.compound,mounted=v.mounted,reason=v.warnings,report=v.report}) or ''))
+ local sample=v and {ready=v.ready,held=v.held,limit=v.limiter,body=v.body,broken=v.bodyBroken,
+   point=v.bodyPoint,canFull=v.canFullRepair,allowed=view and view.config.fullRepair,
+   wear=v.wear,fuel=v.fuel,ext=v.externalTires,compound=v.compound,mounted=v.mounted,
+   reason=v.warnings,report=v.report}
+ info('STATUS '..phase..' '..tostring(getCurrentLevelIdentifier())..' GC '..ready..' '..tostring(id)..' '..count..'/'..n..' '..table.concat(data,'; ')..(sample and ' '..jsonEncode(sample) or ''))
+end
+-- Instrumentation for the optional Daytona T3 two-client test. The public
+-- mod is unmodified. Inspect the live scene after the previous render.
+local watch, hold, lastState
+local cache, seenAt={},0
+local function listPieces()
+  cache={}
+  for _,name in ipairs(scenetree.findClassObjects('TSStatic') or {}) do
+    local part=tostring(name):match('^gcPit_([%a_]+)')
+    if part=='body' or part=='far' or part=='far_low' or part=='wheel' or part=='wheelRoad' then
+      cache[#cache+1]={name,part}
+    end
+  end
+  seenAt=t
+end
+local function report(refreshed)
+ if not watch then return end
+ if t-seenAt>.34 or seenAt==0 then listPieces() end
+ local count,near,rolling,stored=0,0,0,0
+ local data={}
+ for _,g in ipairs(cache) do
+   local o=scenetree.findObject(g[1])
+   if o and not o:isHidden() then
+     if g[2]=='wheel' or g[2]=='wheelRoad' then
+       local p=o:getPosition()
+       local along,side=-p.x-173.73,p.y-414.36
+       if math.abs(side)>1.3 or math.abs(along)>2.57 then rolling=rolling+1 end
+       if side< -1.98 then stored=stored+1 end
+       data[#data+1]=string.format('%.2f/%.2f',side,along)
+     else
+       count=count+1
+       if g[2]=='body' then near=near+1 end
+     end
+   end
+ end
+ -- A different LOD may have acquired a new mesh since the last scene scan.
+ -- Recheck on the same frame. A missing actor is still recorded if confirmed.
+ if count~=5 and not refreshed then
+   listPieces()
+   return report(true)
+ end
+ local stamp=string.format('%.3f %d %d %d %d %d ',view and view.now or 0,count,near,rolling,stored,#data)
+ local d=view and view.drivers and view.drivers[1]
+ local phase=d and (d.pit and (d.pit.preview and 'preview' or 'work') or 'ready') or 'no'
+ if phase~=lastState or count~=5 or not hold or t>=hold then
+   info('GEOM '..phase..' '..stamp..table.concat(data,' '))
+   hold=t+.125
+ end
+ lastState=phase
 end
 local function action(a)
  if a.op=='quit' then
@@ -70,6 +123,22 @@ local function action(a)
    step('exiting')
  elseif a.op=='shot' then
    screenshot.doScreenshot(nil,nil,'screenshots/gc_live_'..a.name,'jpg')
+ elseif a.op=='watch' then watch=a.enabled~=false;seenAt=0;lastState=nil;status()
+ elseif a.op=='check' and type(a.tag)=='string' and a.tag:match('^[A-Z0-9]+$') and view and view.phase=='practice' then
+   for _,c in ipairs(getAllVehicles()) do
+     if c:getJBeamFilename()=='etkc' then
+       c:queueLuaCommand("if not extensions.dentProbe then extensions.load('dentProbe') end; extensions.dentProbe.inspect('"..a.tag.."')")
+     end
+   end
+   status()
+   local d=view.drivers and view.drivers[1]
+   if d then
+     info('JOB '..a.tag..' '..jsonEncode({now=view.now,full=view.config.fullRepair,
+       stops=d.stops,penalty=d.penalty,pit=d.pit,pitResult=d.pitResult}))
+   end
+ elseif (a.op=='impact' or a.op=='door') and which() and car():getJBeamFilename()=='etkc'
+   and view and view.phase=='practice' then
+   car():queueLuaCommand('if extensions.dentProbe then extensions.dentProbe.strike('..tostring(a.op=='door')..') end')
  elseif a.op=='status' then status()
  elseif a.op=='cam' then
    if ui_visibility then ui_visibility.set(a.ui==true) end
@@ -124,6 +193,10 @@ local function action(a)
 end
 local function run(dt)
  t=t+dt
+ if watch then
+   local ok,err=pcall(report)
+   if not ok then watch=false;log('E','gcLive',tostring(err)) end
+ end
  if phase=='exiting' then if t-stamp>1.3 then shutdown(0) end; return end
  if t>=nextPoll then
   nextPoll=t+.3

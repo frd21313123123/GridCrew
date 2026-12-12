@@ -2,7 +2,7 @@
 
 Гоночный мод для **BeamNG.drive и BeamMP**. Запишите трассу, выберите команду и проведите уик-энд с практикой, квалификацией и гонкой. Закажите шины и топливо до въезда на пит-лейн, остановитесь у своей отметки и дождитесь сигнала механика.
 
-**0.5.0 · альфа** &nbsp; [Скачать сборку](https://github.com/frd21313123123/GridCrew/releases/tag/v0.5.0) · [Инструкция](README_RU.md) · [Демонстрация, 31 с](https://github.com/frd21313123123/GridCrew/releases/download/v0.5.0/GridCrew.mp4) · [Результаты испытаний](tests/RESULTS.md)
+**0.5.1 · альфа** &nbsp; [Скачать сборку](https://github.com/frd21313123123/GridCrew/releases/tag/v0.5.1) · [Инструкция](README_RU.md) · [Видео пит-стопа на ETK](https://github.com/frd21313123123/GridCrew/releases/download/v0.5.1/GridCrew.mp4) · [Результаты испытаний](tests/RESULTS.md) · [Что осталось до завершения](STATUS_RU.md)
 
 ![Две бригады одновременно обслуживают машины в BeamMP на Daytona Speedway](previews/beammp-daytona-pits.jpg)
 
@@ -10,8 +10,8 @@
 
 | Режим | Что скачать | Как запустить |
 |---|---|---|
-| Одиночная игра | [GridCrew.zip](https://github.com/frd21313123123/GridCrew/releases/download/v0.5.0/GridCrew.zip) | Поместите архив целиком в `mods` активного профиля BeamNG.drive. Откройте свободную езду и добавьте приложение **GridCrew • Гонки**. |
-| Свой сервер BeamMP | [GridCrew_BeamMP.zip](https://github.com/frd21313123123/GridCrew/releases/download/v0.5.0/GridCrew_BeamMP.zip) | Остановите сервер, сохраните копию настроек плагина и распакуйте папку `Resources` в корень сервера. Клиенты получат мод при подключении. |
+| Одиночная игра | [GridCrew.zip](https://github.com/frd21313123123/GridCrew/releases/download/v0.5.1/GridCrew.zip) | Поместите архив целиком в `mods` активного профиля BeamNG.drive. Откройте свободную езду и добавьте приложение **GridCrew • Гонки**. |
+| Свой сервер BeamMP | [GridCrew_BeamMP.zip](https://github.com/frd21313123123/GridCrew/releases/download/v0.5.1/GridCrew_BeamMP.zip) | Остановите сервер, сохраните копию настроек плагина и распакуйте папку `Resources` в корень сервера. Клиенты получат мод при подключении. |
 | Участник гонки BeamMP | Мод выдаёт сервер | Подключитесь через BeamMP Launcher. Если панель не появилась, добавьте **GridCrew • Гонки** в раскладку BeamMP. |
 
 Архив **Source code**, который создаёт GitHub, предназначен для разработки. Игра, BeamMP, модифицированные автомобили и сторонние карты в сборку не входят.
@@ -27,6 +27,18 @@
 | Подъём автомобиля | Пит-стоп GT | Очередь в общий бокс |
 |---|---|---|
 | ![Боковой домкрат](previews/beammp-daytona-sidejack.jpg) | ![Механики у Scintilla](previews/newgt-work.jpg) | ![Ожидание напарника](previews/beammp-daytona-queue.jpg) |
+
+## Как посмотреть смену колёс
+
+Подайте заявку до въезда на пит-лейн и переключитесь на внешний вид. Колёса стоят перед воротами гаража или у стены бокса на открытом пит-лейне Daytona. Механики выводят заказанные шины к машине, направляют их руками, снимают старые и возвращают их в бокс. Чтобы увидеть весь путь, после выпуска задержитесь на несколько секунд или оставьте камеру у бокса.
+
+| Выкатка из бокса | Смена колёс | Возврат снятых колёс |
+|---|---|---|
+| ![Механики катят новые колёса от ворот](previews/roll-out.jpg) | ![Бригада обслуживает ETK K-Series](previews/change.jpg) | ![Механик возвращает снятое колесо к воротам](previews/roll-back.jpg) |
+
+## Ремонт на пит-стопе
+
+На вкладке **Бокс** выберите **Кузов**, если диагностика нашла вмятины. Механик выправит прикреплённые панели. Для оторванных деталей нужен **Полный**. Организатор разрешает его до старта, пилот подтверждает сброс всех повреждений при каждом заказе. Стандартное время работы составляет 60 с плюс подготовка и выпуск. [Как проверить на ETK K-Series](DAYTONA_RU.md#ремонт-на-etk-k-series).
 
 ## Возможности и ограничения
 
@@ -46,6 +58,11 @@ python tests/run.py
 python tests/network.py
 python tests/check_live.py
 python tests/acceptance.py
+python tests/check_repair.py
+python tests/check_online_crew.py
+python tests/grip.py
+python tests/handling.py --extra --masks --fast --edges
+python tests/crowding.py --matrix
 node tests/ui.js
 python tests/package.py
 ```

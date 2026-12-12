@@ -14,11 +14,11 @@ const listeners={}
 const s={$on:(key,handler)=>listeners[key]=handler,$evalAsync:f=>f()}
 directive.link(s)
 assert.equal(request.op,'show')
-const state={config:{series:'GT',refuel:true},drivers:[{id:'p',team:3,name:'User',status:'active',lap:0}],
+const state={config:{series:'GT',refuel:true,fullRepair:false,fullTime:60},drivers:[{id:'p',team:3,name:'User',status:'active',lap:0}],
   flag:'green',phase:'practice',raceId:1}
 function render(){
   listeners.GridCrewView({},angular.copy({me:'p',state,level:'test',model:'etkc',now:63,
-    editor:{name:'Track',limit:60,width:14},cinema:true,mp:false,online:true,vehicle:{limiter:60,mounted:true,tires:[{compound:'Soft',fitted:true}]}}))
+    editor:{name:'Track',limit:60,width:14},cinema:true,mp:false,online:true,vehicle:{limiter:60,mounted:true,canFuel:true,canBody:true,body:0,canFullRepair:true,tires:[{compound:'Soft',fitted:true}]}}))
 }
 render()
 assert.equal(s.user.team,3)
@@ -83,13 +83,31 @@ const invalidCount=count
 s.submitOrder()
 assert.equal(count,invalidCount)
 s.corners.fill(true)
-s.order.repair='full'
+s.chooseRepair('body')
+assert(!s.canOrder())
+s.v.body=1
+assert(s.canOrder())
+s.chooseRepair('full')
 const before=count
+s.order.consent=true
+s.submitOrder()
+assert.equal(before,count,'Disabled full repair must stay disabled even after consent')
+state.config.fullRepair=true
+render()
+s.chooseRepair('none')
+s.chooseRepair('full')
 s.submitOrder()
 assert.equal(before,count)
 s.order.consent=true
+state.config.fullTime=90
+render()
+assert(!s.order.consent)
+s.order.consent=true
 s.submitOrder()
 assert(request.data.consent && !s.order.consent)
+state.drivers[0].pit={id:'R',start:60,finish:155,order:{repair:'full'},repairStart:61,repairEnd:151}
+render()
+assert(s.closed && s.work==='Полный ремонт')
 state.drivers[0].pit={id:'Q',start:60,finish:80,tireStart:61,tireEnd:71,fuelStart:62,fuelEnd:67}
 render()
 assert(s.closed && s.work==='Смена шин + Заправка')
@@ -117,7 +135,7 @@ state.phase='practice'
 state.config.series='NASCAR'
 state.pid=1
 state.admin=false
-const mpView={me:'p',state,mp:true,online:true,model:'cupgen7',queue:2,version:'0.5.0',ping:65,now:1,editor:{}}
+const mpView={me:'p',state,mp:true,online:true,model:'cupgen7',queue:2,version:'0.5.1',ping:65,now:1,editor:{}}
 mpView.stalls=[3,4,5]
 listeners.GridCrewView({},angular.copy(Object.assign({},mpView,{me:'passenger'})))
 assert.equal(guest.user.team,4)

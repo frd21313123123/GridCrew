@@ -1,5 +1,6 @@
 {
   "admins": [],
   "autoTrack": true,
-  "autoPractice": true
+  "autoPractice": true,
+  "fullRepair": false
 }

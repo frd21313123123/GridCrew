@@ -129,11 +129,12 @@ package.loaded[base..'crew']={beginFrame=function() rendered={};waiting={};rims=
     assert(v:getID()==localId(tonumber(d.id:match('^%d+'))))
     if d.pit.preview then return end
     assert(d.pit.box.team==d.team and #d.pit.wheels==4)
+    assert(d.pit.stopXY and #d.pit.stopXY==2)
     local idx=0
     for i,w in ipairs(d.pit.wheels) do
       if now>=w.start and now<w.finish then idx=i end
     end
-    rendered[d.id]={d.pit.id,idx,d.pit.start,d.pit.finish,d.pit.fuelEnd,d.pit.wheels}
+    rendered[d.id]={d.pit.id,idx,d.pit.start,d.pit.finish,d.pit.fuelEnd,d.pit.wheels,d.pit.stopXY}
   end}
 package.loaded[base..'director']={grid=noop,camera=noop,safety=noop,clear=noop}
 package.loaded[base..'bots']={clear=noop}
@@ -194,6 +195,12 @@ deliver()
 tick(6)
 frames=[plain(g.rendered) for vm,g in clients.values()]
 assert len(frames[0])==12 and all(f==frames[0] for f in frames),[len(f) for f in frames]
+# Drivers booked from rest: all twelve crews must still be preparing
+# before the first nut, including on the late observer's first snapshot.
+assert all(d[1]==0 and d[5][0]['start']>sv.time for d in frames[0].values())
+tick(27)
+frames=[plain(g.rendered) for vm,g in clients.values()]
+assert len(frames[0])==12 and all(f==frames[0] for f in frames)
 assert all(d[1]==1 for d in frames[0].values())
 assert clients[12][1].view.track==demo['name']
 assert clients[0][1].view.state.admin and not clients[1][1].view.state.admin

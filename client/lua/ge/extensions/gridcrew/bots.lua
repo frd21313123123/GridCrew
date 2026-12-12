@@ -251,7 +251,8 @@ function M.strategy(b,d,snap,status,now)
     if stint<=3 and (b.deg or 0)*stint<.42 then compound='Soft'
     elseif stint>=10 or (b.deg or 0)*stint>.64 then compound='Hard' end
   end
-  return {tires=tyres==true,compound=compound,fuel=fuel,space=space,repair=repair}
+  return {tires=tyres==true,compound=compound,fuel=fuel,space=space,repair=repair,
+    consent=repair=='full',profile=repair~='none' and {body=status.bodyPoint} or nil}
 end
 local function strategy(b,d,race,snap,status,now)
   if not b.lane then return end

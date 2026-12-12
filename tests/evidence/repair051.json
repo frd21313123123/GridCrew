@@ -1,0 +1,529 @@
+{
+  "solo": {
+    "NEW": {
+      "fender": 0,
+      "door": 0,
+      "fuel": 8.999359881,
+      "time": 5.0316844629124,
+      "eligible": 0,
+      "broken": 0,
+      "stops": 0,
+      "penalty": 0,
+      "held": false,
+      "compound": "Medium"
+    },
+    "DENT": {
+      "fender": 0.0165140866,
+      "door": 4.33782e-05,
+      "fuel": 8.997438979,
+      "time": 9.227684661746,
+      "eligible": 1,
+      "broken": 0,
+      "stops": 0,
+      "penalty": 0,
+      "held": false,
+      "compound": "Medium"
+    },
+    "MID": {
+      "fender": 0.0110836176,
+      "door": 2.88604e-05,
+      "fuel": 8.993817387,
+      "time": 17.631185091101,
+      "eligible": 1,
+      "broken": 0,
+      "stops": 0,
+      "penalty": 0,
+      "held": true,
+      "compound": "Medium"
+    },
+    "PART": {
+      "fender": 7.3789e-06,
+      "door": 1.98919e-05,
+      "fuel": 8.989553796,
+      "time": 28.027685713023,
+      "eligible": 0,
+      "broken": 0,
+      "stops": 1,
+      "penalty": 0,
+      "held": false,
+      "compound": "Medium"
+    },
+    "HARD": {
+      "fender": 0.0001074941,
+      "door": 0.152678897,
+      "fuel": 8.988284946,
+      "time": 30.829185879789,
+      "eligible": 27,
+      "broken": 1,
+      "stops": 1,
+      "penalty": 0,
+      "held": false,
+      "compound": "Medium"
+    },
+    "BEFORE": {
+      "fender": 0.0001098812,
+      "door": 0.1526790243,
+      "fuel": 8.961618932,
+      "time": 93.940689673647,
+      "eligible": 27,
+      "broken": 1,
+      "stops": 1,
+      "penalty": 0,
+      "held": true,
+      "compound": "Medium"
+    },
+    "FULL": {
+      "fender": 2.23098e-05,
+      "door": 1.28282e-05,
+      "fuel": 8.959288956,
+      "time": 99.940690046176,
+      "eligible": 0,
+      "broken": 0,
+      "stops": 2,
+      "penalty": 0,
+      "held": false,
+      "compound": "Medium"
+    },
+    "shift": 0.013807160136662
+  },
+  "stock": {
+    "NEW": {
+      "fender": 0,
+      "door": 0,
+      "fuel": 8.999383165,
+      "time": 5.0247095762752,
+      "eligible": 0,
+      "broken": 0,
+      "stops": 0,
+      "penalty": 0,
+      "held": false,
+      "compound": "Medium"
+    },
+    "DENT": {
+      "fender": 0.0165449213,
+      "door": 2.63874e-05,
+      "fuel": 8.997536242,
+      "time": 9.2327097742818,
+      "eligible": 1,
+      "broken": 0,
+      "stops": 0,
+      "penalty": 0,
+      "held": false,
+      "compound": "Medium"
+    },
+    "MID": {
+      "fender": 0.0111765272,
+      "door": 1.7952e-05,
+      "fuel": 8.994047224,
+      "time": 17.625710268971,
+      "eligible": 1,
+      "broken": 0,
+      "stops": 0,
+      "penalty": 0,
+      "held": true,
+      "compound": "Medium"
+    },
+    "PART": {
+      "fender": 1.6118e-06,
+      "door": 5.1572e-06,
+      "fuel": 8.98984457,
+      "time": 28.03171087848,
+      "eligible": 0,
+      "broken": 0,
+      "stops": 1,
+      "penalty": 0,
+      "held": false,
+      "compound": "Medium"
+    },
+    "HARD": {
+      "fender": 0.0001223355,
+      "door": 0.1515754362,
+      "fuel": 8.988604149,
+      "time": 30.831211041193,
+      "eligible": 31,
+      "broken": 1,
+      "stops": 1,
+      "penalty": 0,
+      "held": false,
+      "compound": "Medium"
+    },
+    "BEFORE": {
+      "fender": 0.0001210232,
+      "door": 0.1515761195,
+      "fuel": 8.962554647,
+      "time": 93.942714944948,
+      "eligible": 31,
+      "broken": 1,
+      "stops": 1,
+      "penalty": 0,
+      "held": true,
+      "compound": "Medium"
+    },
+    "FULL": {
+      "fender": 2.31557e-05,
+      "door": 1.10978e-05,
+      "fuel": 8.960276134,
+      "time": 99.948215300683,
+      "eligible": 0,
+      "broken": 0,
+      "stops": 2,
+      "penalty": 0,
+      "held": false,
+      "compound": "Medium"
+    },
+    "shift": 0.0090594562619662
+  },
+  "scintilla": {
+    "DENT": {
+      "fuel": 17.99620256,
+      "broken": 6,
+      "stops": 0,
+      "hit": 0.065736666371231,
+      "plastic": 7
+    },
+    "PART": {
+      "fuel": 17.98661474,
+      "broken": 6,
+      "stops": 1,
+      "hit": 7.8443930254899e-05,
+      "plastic": 0
+    },
+    "DENT2": {
+      "fuel": 17.98454995,
+      "broken": 7,
+      "stops": 1,
+      "hit": 9.1298289805342e-05,
+      "plastic": 0
+    },
+    "FULL": {
+      "fuel": 17.96664039,
+      "broken": 0,
+      "stops": 2,
+      "hit": 2.9248819700206e-06,
+      "plastic": 0
+    }
+  },
+  "pilot": {
+    "DENT": {
+      "stops": 0,
+      "now": 396.55078125,
+      "held": false,
+      "fuel": 9.963825935,
+      "compound": "Medium",
+      "limit": 88,
+      "body": 1,
+      "driftXY": 0.0032890842266233415,
+      "driftZ": 0.0036010999999689375,
+      "broken": 0,
+      "plastic": 1,
+      "hit": 0.016513209442927
+    },
+    "MID": {
+      "stops": 0,
+      "now": 417.70812988281,
+      "start": 411.76315307617,
+      "repair": "body",
+      "point": [
+        0.6100000143,
+        0.8799999952,
+        0.4100000262
+      ],
+      "held": true,
+      "fuel": 9.954852822,
+      "compound": "Medium",
+      "limit": 88,
+      "body": 1,
+      "driftXY": 0.0032554620992733523,
+      "driftZ": 0.0037231000000019776,
+      "broken": 0,
+      "plastic": 1,
+      "hit": 0.012232050506286
+    },
+    "PART": {
+      "stops": 1,
+      "now": 428.12197875977,
+      "ok": true,
+      "held": false,
+      "fuel": 9.950617329,
+      "compound": "Medium",
+      "limit": 88,
+      "body": 0,
+      "driftXY": 0.00322515750467107,
+      "driftZ": 0.0037231000000019776,
+      "broken": 0,
+      "plastic": 0,
+      "hit": 1.4218456574357e-05
+    },
+    "HARD": {
+      "stops": 2,
+      "now": 456.17272949219,
+      "ok": true,
+      "held": false,
+      "fuel": 9.939086798,
+      "compound": "Разные",
+      "limit": 88,
+      "body": 27,
+      "driftXY": 0.0003509999999948832,
+      "driftZ": 0.00024410000003172172,
+      "broken": 1,
+      "plastic": 33,
+      "hit": 0.15288812903247
+    },
+    "WORK": {
+      "stops": 2,
+      "now": 491.25582885742,
+      "start": 462.49969482422,
+      "repair": "full",
+      "point": [
+        0.6100000143,
+        -0.2199999988,
+        0.4250000119
+      ],
+      "before": [
+        "Soft",
+        "",
+        "Soft",
+        ""
+      ],
+      "held": true,
+      "fuel": 9.92455759,
+      "compound": "Разные",
+      "limit": 88,
+      "body": 27,
+      "driftXY": 0.0,
+      "driftZ": 6.100000007336348e-05,
+      "broken": 1,
+      "plastic": 33,
+      "hit": 0.15288833949336
+    },
+    "BEFORE": {
+      "stops": 2,
+      "now": 517.96124267578,
+      "start": 462.49969482422,
+      "repair": "full",
+      "point": [
+        0.6100000143,
+        -0.2199999988,
+        0.4250000119
+      ],
+      "before": [
+        "Soft",
+        "",
+        "Soft",
+        ""
+      ],
+      "held": true,
+      "fuel": 9.913560138,
+      "compound": "Разные",
+      "limit": 88,
+      "body": 27,
+      "driftXY": 0.0,
+      "driftZ": 0.0,
+      "broken": 1,
+      "plastic": 33,
+      "hit": 0.1528980364872
+    },
+    "afterFull": [
+      "Soft",
+      "",
+      "Soft",
+      ""
+    ],
+    "FULL": {
+      "stops": 3,
+      "now": 533.82720947266,
+      "ok": true,
+      "held": false,
+      "fuel": 9.90682291,
+      "compound": "Разные",
+      "limit": 88,
+      "body": 0,
+      "driftXY": 0.0011613084430835679,
+      "driftZ": 0.014038099999993392,
+      "broken": 0,
+      "plastic": 0,
+      "hit": 5.1202133216199e-06
+    },
+    "ABORTMID": {
+      "stops": 3,
+      "now": 569.89428710938,
+      "start": 564.79809570312,
+      "repair": "full",
+      "point": [
+        0.6100000143,
+        0.8799999952,
+        0.4100000262
+      ],
+      "before": [
+        "Soft",
+        "",
+        "Soft",
+        ""
+      ],
+      "held": true,
+      "fuel": 9.892117262,
+      "compound": "Разные",
+      "limit": 88,
+      "body": 1,
+      "driftXY": 0.0005196781503790212,
+      "driftZ": 0.01391599999999471,
+      "broken": 0,
+      "plastic": 1,
+      "hit": 0.016507409531625
+    },
+    "ABORTEND": {
+      "stops": 3,
+      "now": 574.94195556641,
+      "ok": false,
+      "held": false,
+      "fuel": 9.889765225,
+      "compound": "Разные",
+      "limit": 88,
+      "body": 1,
+      "driftXY": 0.0005196781503790212,
+      "driftZ": 0.01391599999999471,
+      "broken": 0,
+      "plastic": 1,
+      "hit": 0.01650889841185
+    },
+    "BLOCK": {
+      "stops": 3,
+      "now": 598.95391845703,
+      "ok": false,
+      "held": false,
+      "fuel": 9.880131826,
+      "compound": "Разные",
+      "limit": 88,
+      "body": 1,
+      "driftXY": 0.0005196781503790212,
+      "driftZ": 0.01391599999999471,
+      "broken": 0,
+      "plastic": 1,
+      "hit": 0.016516584658342
+    },
+    "afterMixed": [
+      "Soft",
+      "Hard",
+      "Soft",
+      "Hard"
+    ],
+    "MIXED": {
+      "stops": 4,
+      "now": 638.48333740234,
+      "ok": true,
+      "held": false,
+      "fuel": 12.86360102,
+      "compound": "Разные",
+      "limit": 88,
+      "body": 0,
+      "driftXY": 0.0018029284289699376,
+      "driftZ": 0.0018311000000039712,
+      "broken": 0,
+      "plastic": 0,
+      "hit": 7.27886933776e-05
+    }
+  },
+  "observer": {
+    "DENT": {
+      "stops": 0,
+      "now": 396.64685058594,
+      "broken": 0,
+      "plastic": 0,
+      "hit": 0
+    },
+    "MID": {
+      "stops": 0,
+      "now": 417.70812988281,
+      "start": 411.76315307617,
+      "repair": "body",
+      "point": [
+        0.6100000143,
+        0.8799999952,
+        0.4100000262
+      ],
+      "broken": 0,
+      "plastic": 0,
+      "hit": 0
+    },
+    "PART": {
+      "stops": 1,
+      "now": 428.12197875977,
+      "ok": true,
+      "broken": 0,
+      "plastic": 0,
+      "hit": 0
+    },
+    "HARD": {
+      "stops": 2,
+      "now": 456.17272949219,
+      "ok": true,
+      "broken": 0,
+      "plastic": 0,
+      "hit": 0
+    },
+    "WORK": {
+      "stops": 2,
+      "now": 491.25582885742,
+      "start": 462.49969482422,
+      "repair": "full",
+      "point": [
+        0.6100000143,
+        -0.2199999988,
+        0.4250000119
+      ],
+      "before": [
+        "Soft",
+        "",
+        "Soft",
+        ""
+      ],
+      "broken": 0,
+      "plastic": 0,
+      "hit": 0
+    },
+    "afterFull": [
+      "Soft",
+      "",
+      "Soft",
+      ""
+    ],
+    "FULL": {
+      "stops": 3,
+      "now": 534.81768798828,
+      "ok": true,
+      "broken": 0,
+      "plastic": 0,
+      "hit": 0
+    },
+    "ABORTEND": {
+      "stops": 3,
+      "now": 574.94195556641,
+      "ok": false,
+      "broken": 0,
+      "plastic": 0,
+      "hit": 0
+    },
+    "BLOCK": {
+      "stops": 3,
+      "now": 598.95391845703,
+      "ok": false,
+      "broken": 0,
+      "plastic": 0,
+      "hit": 0
+    },
+    "afterMixed": [
+      "Soft",
+      "Hard",
+      "Soft",
+      "Hard"
+    ],
+    "MIXED": {
+      "stops": 4,
+      "now": 638.48333740234,
+      "ok": true,
+      "broken": 0,
+      "plastic": 0,
+      "hit": 0
+    }
+  }
+}

@@ -12,6 +12,19 @@ local spacing=require('/lua/ge/extensions/gridcrew/spacing')
 local colours = {'ee483c','238eff','ffc12e','1bb587','945be8','f27f25','23c6dc','ee5890','b2cf37','eeeeee','555969','993729'}
 local compounds = {Soft='ff3538', Medium='ffd338', Hard='f2f4fc'}
 local sessions, pool, tintCache = {}, {}, {}
+-- First registration compiles COLLADA. Import one shape at a time while
+-- the driver is still on track, not all the limbs as the chase camera
+-- crosses the detail boundary. Keep enough hidden limbs for the nearby
+-- people. Registering a new body right at the LOD switch can leave a
+-- floating helmet until the asynchronous mesh upload finishes.
+local kit={'body','helmet','thigh','shin','boot','arm','forearm','forearmLeft',
+  'gloveCarry','gloveCarryLeft','gloveOpen','gloveOpenLeft','helmetTech',
+  'gloveGrip','gloveGripLeft','helmetAir','fuelVest','wheel','gun','paddle',
+  'jack','lever','saddle','far_low','far','can','stand','nozzle','line',
+  'airplug','airtank','airjack','airfoot','hammer','wheelRoad'}
+local warmed,reserved=0,0
+local limbs={body=1,helmet=1,thigh=2,shin=2,boot=2,arm=2,forearm=1,forearmLeft=1,
+  gloveCarry=1,gloveCarryLeft=1,gloveOpen=1,gloveOpenLeft=1,gloveGrip=1,gloveGripLeft=1}
 local frame, clock, camera, loaded, detailRange = 0, 0, nil, false, 34
 local detailedActors,remaining
 local function materials()
@@ -46,6 +59,48 @@ end
 
 -- A pool per silhouette, retained briefly across adjacent tasks/stops. Render
 -- objects never join vehicle physics, collision queries or saved level data.
+local function instance(name,pos,rgb)
+  local obj=createObject('TSStatic')
+  obj.canSave=false
+  obj.dynamic=true
+  obj.useInstanceRenderData=true
+  obj:setField('shapeName',0,shapeRoot..name..'.dae')
+  obj:setField('collisionType',0,'None')
+  obj:setField('decalType',0,'None')
+  obj:setField('instanceColor',0,tint(rgb))
+  if obj.setPosition then obj:setPosition(pos) end
+  obj:registerObject(Sim.getUniqueName('gcPit_'..name))
+  return {obj=obj,rgb=rgb}
+end
+local function reserve(name,n)
+  local slots=pool[name] or {count=0}
+  pool[name]=slots
+  slots.keep=n
+  for i=#slots+1,n do
+    local item=instance(name,camera-UP*30,colours[1])
+    item.obj:setHidden(true)
+    item.hidden=clock
+    slots[i]=item
+  end
+end
+local function preload(headcount)
+  materials()
+  while warmed<#kit do
+    warmed=warmed+1
+    local name=kit[warmed]
+    if not pool[name] or not pool[name][1] then
+      reserve(name,1)
+      return
+    end
+  end
+  local people=headcount<=detailLimit and headcount or headcount<=48 and 20 or 8
+  if reserved<people then
+    reserved=reserved+1
+    for name,factor in pairs(limbs) do reserve(name,reserved*factor) end
+    reserve('helmetTech',math.ceil(reserved/3))
+    reserve('helmetAir',math.ceil(reserved/5))
+  end
+end
 local function shape(c,name,pos,q,colour,scale)
   if c.planning then return end
   -- Keep the silhouettes and tall equipment in distant, busy stalls.
@@ -62,17 +117,7 @@ local function shape(c,name,pos,q,colour,scale)
   local item=p[p.count]
   local rgb=colour or c.colour
   if not item then
-    local obj=createObject('TSStatic')
-    obj.canSave=false
-    obj.dynamic=true
-    obj.useInstanceRenderData=true
-    obj:setField('shapeName',0,shapeRoot..name..'.dae')
-    obj:setField('collisionType',0,'None')
-    obj:setField('decalType',0,'None')
-    obj:setField('instanceColor',0,tint(rgb))
-    if obj.setPosition then obj:setPosition(pos) end
-    obj:registerObject(Sim.getUniqueName('gcPit_'..name))
-    item={obj=obj,rgb=rgb}
+    item=instance(name,pos,rgb)
     p[p.count]=item
   end
   local obj=item.obj
@@ -271,7 +316,7 @@ local function locate(c)
       local radius=wd and tonumber(wd.radius)
       if not radius or radius<.15 or radius>.85 then
         local height=(c.origin+v-c.floor):dot(c.up)
-        radius=c.s.radius[i] or max(.26,min(.47,height-c.jackTravel))
+        radius=c.s.radius[i] or (c.preview and .34 or max(.26,min(.47,height-c.jackTravel)))
       end
       c.s.radius[i]=radius
       local width=wd and tonumber(wd.tireWidth)
@@ -335,13 +380,22 @@ end
 local function waypoint(c,old,new)
   local x,y=(old-c.center):dot(c.x),(old-c.center):dot(c.y)
   local u,v=(new-c.center):dot(c.x),(new-c.center):dot(c.y)
-  local w,l=c.w+.315,c.l+1.052
+  -- The sole can land exactly on the solver's boundary, especially if
+  -- the driver stops off-centre. Use the same clearance for pathfinding
+  -- or a mechanic can get trapped, with no valid tangent to the nose.
+  local w,l=spacing.clearance(c)
   local function clear(a,b,p,q)
     if min(a,p)>=w-.002 or max(a,p)<=.002-w or min(b,q)>=l-.002 or max(b,q)<=.002-l then return true end
     -- Separating axis normal to the segment.
     return abs(a*q-b*p)>=(w-.002)*abs(q-b)+(l-.002)*abs(p-a)
   end
   if clear(x,y,u,v) then return new end
+  if abs(x)<w-.002 and abs(y)<l-.002 then
+    -- The frame may have changed from the nominal box to the real car.
+    -- Get back to the nearest free edge before crossing to the other side.
+    if w-abs(x)<l-abs(y) then x=x<0 and -w or w else y=y<0 and -l or l end
+    return c.center+c.x*x+c.y*y
+  end
   if abs(u)<w and abs(v)<l then
     if w-abs(u)<l-abs(v) then u=u<0 and -w or w else v=v<0 and -l or l end
     new=c.center+c.x*u+c.y*v
@@ -376,7 +430,7 @@ local function reach(c,k,p,pose,age,shoulder,goal,kind,look,f,r)
   local reachLimit=.32+.258+handLength-.002
   if span:dot(span)>reachLimit^2 then goal=shoulder+unit(span)*reachLimit end
   p[k]=goal-shoulder
-  if k==1 then p.hand=goal end
+  if k==1 then p.hand=goal else p.left=goal end
   local elbow=joint(shoulder,goal,r*(k*.485)-f*.55-u*.62,.32,.258+handLength)
   local toward=unit(elbow-goal,u)
   local wrist=goal+toward*handLength
@@ -410,13 +464,20 @@ local function reach(c,k,p,pose,age,shoulder,goal,kind,look,f,r)
     or (kind=='tyre' or kind=='panel') and 'gloveCarry' or 'gloveGrip'
   shape(c,k<0 and hand..'Left' or hand,wrist,orient)
 end
-local function actor(c,id,foot,facing,crouch,run,left,right,look,task)
+local function actor(c,id,foot,facing,crouch,run,left,right,look,task,load)
   if c.occupied[id] or id<1 or id>c.count then return end
   c.occupied[id]=true
   local u=c.up
   local f=unit(reject(facing,u),c.y)
   local pose=c.s.actors[id]
   local detailed=c.near and (not detailedActors or detailedActors[pose] or not pose and remaining>0)
+  if detailed then
+    -- Switch per person. Keep the one-piece silhouette until the limbs
+    -- are large enough to survive the engine's own small-object culling.
+    local delta=foot-camera
+    local range=(pose and pose.detailed) and 25 or 21.5
+    detailed=delta:dot(delta)<range*range
+  end
   if not c.planning and detailed and detailedActors and not pose then remaining=remaining-1 end
   local age=pose and c.now-pose.time or 1
   local draft=c.planning or c.batch
@@ -434,8 +495,9 @@ local function actor(c,id,foot,facing,crouch,run,left,right,look,task)
     local delta=base-pose.pos
     local dist=delta:length()
     local sprint=task=='gun' or task=='tyre' or task=='lever' and id==4
-    local top=c.idle and 2.92 or task=='rest' and 3.32 or sprint and 6.52 or c.f1 and 5.2 or 4.65
-    local accel=c.idle and 6.84 or task=='rest' and 8.75 or sprint and 23 or 16.4
+    local returning=c.idle and load
+    local top=returning and 4.46 or c.idle and 2.92 or task=='rest' and 3.32 or sprint and 6.52 or c.f1 and 5.2 or 4.65
+    local accel=returning and 13.27 or c.idle and 6.84 or task=='rest' and 8.75 or sprint and 23 or 16.4
     if dist>.265 then
       local via=waypoint(c,pose.pos,base)
       delta=via-pose.pos
@@ -444,7 +506,12 @@ local function actor(c,id,foot,facing,crouch,run,left,right,look,task)
     local ramp=(pose.actual or 0)+age*accel
     local follows=dist<.24 and pose.task==task and not c.idle and not c.deploying
     if follows then ramp=max(ramp,1.15) end
-    local brake=sqrt(2*accel*dist)
+    -- Brake relative to the moving handhold. Treating every sample as a
+    -- static destination makes a carrier fall behind on fast apron turns,
+    -- especially when many small frames arrive in succession.
+    local roll=load and load.mode=='roll' and pose.rolling and age>0
+    local rolling=roll and max(0,(load.center-pose.rolling):dot(delta)/(max(.001,dist)*age)) or 0
+    local brake=sqrt(2*accel*dist+min(4.5,rolling)^2)
     local step=min(dist,age*min(top,ramp,brake))
     if constrained and dist<age*7 and age>0 then step=dist end
     base=pose.pos+delta*(step/max(dist,.00001))
@@ -468,6 +535,7 @@ local function actor(c,id,foot,facing,crouch,run,left,right,look,task)
     yaw=max(-rate*age,min(rate*age,constrained and yaw or yaw*(1-math.exp(-age*14.5))))
     f=unit(pose.face*cos(yaw)+u:cross(pose.face)*sin(yaw),f)
     local settle=smooth(.14,.67,(base-foot):length())
+    if roll then settle=min(settle,smooth(.74,1.15,(base-load.center):length())) end
     crouch=crouch*(1-settle)
     local deep=crouch-pose.crouch
     crouch=pose.crouch+max(-age*3.85,min(age*3.85,deep*(1-math.exp(-age*22))))
@@ -482,11 +550,19 @@ local function actor(c,id,foot,facing,crouch,run,left,right,look,task)
     if shift then base=base+shift end
   end
   local r=f:cross(u)
-  local enRoute=smooth(.18,.78,(base-foot):length())
+  -- The handle of an unloaded jack moves with the operator. A sideways
+  -- step around a colleague must not make him let go of the handle.
+  local error=base-foot
+  if shift and task=='lever' and not spacing.jackLoaded(c) then error=error-shift end
+  local enRoute=smooth(.18,.78,error:length())
   local pulse=sin(c.now*2.7+id*1.6)
   local nextPose
   if draft then
     spacing.add(c,id,base,f,task,crouch,run,speed,age,pose)
+    if load and load.grip>.62 then
+      local member=c.path[id]
+      member.mobility=min(member.mobility,.029)
+    end
     c.path[id].ground=targetGround
     if c.batch then
       local body={time=c.now,pos=base,face=f,crouch=crouch,run=run,phase=phase,detailed=false,
@@ -498,6 +574,7 @@ local function actor(c,id,foot,facing,crouch,run,left,right,look,task)
   else
     nextPose={time=c.now,pos=base,face=f,crouch=crouch,run=run,phase=phase,plant={},palms={},detailed=detailed,
       speed=speed,actual=actual,travel=travel,task=task}
+    nextPose.rolling=load and load.mode=='roll' and load.center
     c.s.actors[id]=nextPose
     if not detailed then
       shape(c,crouch>.48 and 'far_low' or 'far',base+u*(abs(sin(phase))*.048*run),quatFromDir(f,u))
@@ -513,9 +590,29 @@ local function actor(c,id,foot,facing,crouch,run,left,right,look,task)
   local height=.931-.466*crouch-(.046+.023*fast)*walk+(.013+.014*fast)*rhythm*walk+.0035*pulse
   local pelvis=base+u*height+r*(sway*(.03-.014*fast)*walk+.008*pulse*(1-walk)*(1-crouch))
   local leaning=constrained and .15 or travel:dot(f)
-  local lean=.049+(.094*walk+.126*run)*leaning+.48*crouch+.011*pulse
+  local strideLean=(.094*walk+.126*run)*leaning
+  if (c.f1 or c.narrow) and not constrained then
+    -- In a shoulder-to-shoulder three-person wheel team a short sidestep
+    -- must not snap the helmet forward the instant a foot changes direction.
+    if live and pose.strideLean then strideLean=mix(pose.strideLean,strideLean,1-math.exp(-age*17)) end
+    if nextPose then nextPose.strideLean=strideLean end
+    -- Keep the shoulders over the planted foot on a turn in a tight
+    -- lane. A large lean is appropriate for a free sprint, not a sidestep.
+    if min(-c.left,c.right)<c.w+1.50 then strideLean=strideLean*.45 end
+  end
+  local lean=.049+strideLean+.48*crouch+.011*pulse
+  if load then
+    -- A rolling mechanic leans from the waist, leaving both legs free to
+    -- walk. At the axle a kneeling mechanic rotates the upper body instead.
+    local forward=math.max(0,(load.center-base):dot(f))
+    local top=load.radius+(load.center-base):dot(u)
+    local height=pelvis:dot(u)-base:dot(u)+.45*length
+    local bend=clip((height-top-.389)*3.45)*load.grip
+    lean=lean+bend*(load.mode=='roll' and .345 or .229)*clip((forward-.08)*3)
+    pelvis=pelvis-u*(.069*bend)
+  end
   -- Lean at the hips to keep a bent elbow when reaching recessed hubs.
-  if task=='gun' and right and crouch>.25 then
+  if task=='gun' and right and crouch>.25 and not load then
     local pivot=pelvis+(u*cos(lean)+f*sin(lean))*(.45*length)+r*(.198*breadth)
     local need=clip(((pivot-right):length()-.599)*7.5)*(1-enRoute)*smooth(.25,.87,crouch)
     lean=lean+.154*need
@@ -597,15 +694,28 @@ local function actor(c,id,foot,facing,crouch,run,left,right,look,task)
     if k==-1 then grip=left end
     -- Swing the arms when changing jobs, reaching only as the mechanic
     -- arrives. Do not point both arms at a distant workstation while running.
-    local goal=grip and mix(grip,rest,enRoute) or rest
+    local touching=load and (k<0 or not load.one) and load.grip or 0
+    local goal=grip and mix(grip,rest,enRoute*(1-touching)) or rest
+    if touching>0 then
+      local dir=load.dir
+      local axle=dir:cross(u)
+      local d=shoulder-load.center
+      local offset=max(-.38,min(.38,d:dot(axle)/load.width))
+      local angle=max(-.93,min(.93,(math.atan2 or math.atan)(d:dot(dir),d:dot(u))))
+      local nearest=load.center+axle*(offset*load.width)+(dir*sin(angle)+u*cos(angle))*load.radius
+      local dt=clip(((goal-shoulder):length()-.59)*12)
+      goal=mix(goal,nearest,dt*touching)
+      if task=='tyre' then goal=mix(rest,goal,touching) end
+    end
     -- Blend reaching for / letting go of an object in shoulder space.
     -- A planted grip remains locked to a moving socket.
-    if live and pose[k] and (not constrained or task~=pose.task) then
+    if touching<.97 and live and pose[k] and not constrained then
       local delta=goal-shoulder-pose[k]
       local dist=delta:length()
       if dist>age*4.8 then goal=shoulder+pose[k]+delta*(age*4.8/dist) end
     end
     local kind=grip and (enRoute<.74 or task=='gun' and k>0) and (task or 'grip') or nil
+    if touching>.35 then kind='tyre' end
     if kind=='signal' then kind=k<0 and 'wave' or 'grip' end
     reach(c,k,nextPose,pose,age,shoulder,goal,kind,look,f,r)
   end
@@ -633,17 +743,22 @@ local function home(c,id)
   if c.f1 and id<=12 then
     local corner=floor((id-1)/3)+1
     sign=corner%2==1 and -1 or 1
-    depth=1
-    y=(corner<3 and 1 or -1)*(1.36+({0,-.8,.8})[(id-1)%3+1])
+    depth=id%3==0 and 0 or 1
+    y=(corner<3 and 1 or -1)*1.36+({0,-.8,.8})[(id-1)%3+1]
   elseif c.f1 then
     y=id==13 and 3.11 or id==14 and -3.11 or (floor((id-15)/2)-2)*.79
+    -- The two nose attendants belong ahead of the front wheel team.
+    -- Starting beside the rear door traps them in the tyre lane on a
+    -- narrow apron with a wall behind the trolley.
+    if id==17 or id==18 then y=2.79 end
     depth=0
   elseif not c.stock then
-    if id<=3 then sign=1; y=({-.66,-1.62,1.97})[id]
-    elseif id<=5 then sign=-1; y=id==4 and -2.05 or -.99
+    if id<=3 then sign=1; y=({1.98,-1.98,2.77})[id]
+    elseif id==6 and c.count>=7 then sign=-1; y=1.98
+    elseif id<=5 then sign=-1; y=id==4 and -.99 or -2.05
     else y=1.39-.79*((id-6)%5);depth=floor((id-6)/5) end
   else
-    if id<=4 then sign=1;y=({1.94,-1.92,.98,-.38})[id]
+    if id<=4 then sign=id==3 and -1 or 1;y=({1.94,-1.92,1.94,-.38})[id]
     elseif id==5 then sign=-1;y=-1.24 end
   end
   -- In the 14-person F1 preset the last mechanic carries the rear jack.
@@ -651,22 +766,44 @@ local function home(c,id)
   if id==c.count and id>5 and not (c.f1 and id==14) then sign=-1;y=2.28 end
   return sign,y,depth
 end
+-- On a one-person-wide apron the two ends of the wheel team must start
+-- in the same order in which they work. Leave the two exits to the jacks.
+local fileLeft={[8]=-3,[7]=-2,[9]=-1,[15]=0,[2]=1,[1]=2,[3]=3,[17]=4,[13]=5}
+local fileRight={[14]=-4,[11]=-3,[10]=-2,[12]=-1,[16]=0,[5]=1,[4]=2,[6]=3,[18]=4}
+local function fileRow(c,id)
+  if c.fileSide then return (c.fileSide==-1 and fileLeft or fileRight)[id] end
+end
 local function staging(c,id)
   local marks=c.s.waiting
   local fixed=c.pit.box and c.pit.box.pos and ground(c,V(unpack(c.pit.box.pos))) or c.center
   if not marks then marks={} c.s.waiting=marks end
   if marks[id] then return marks[id] end
   local side,y,depth=home(c,id)
+  if c.stock and c.narrow==-1 and id==5 and not c.idle and c.pit.tireStart then
+    -- On a walled-in pit lane the fueler must vacate the left-rear
+    -- collection path before the second changer comes round the tail.
+    marks[id]=ground(c,c.center+c.x*(c.w+.529)-c.y*(c.l+2.526))
+    return marks[id]
+  end
+  local row=fileRow(c,id)
+  if row then
+    local x=c.fileSide==-1 and c.left or c.right
+    marks[id]=ground(c,c.center+c.x*x+c.y*(row*.705))
+    return marks[id]
+  end
   local pose=c.s.actors[id]
   if pose then
     local offset=(pose.pos-c.center):dot(c.x)
     if abs(offset)>.55 then side=offset<0 and -1 or 1 end
   end
+  if c.fileSide and id>=19 then side=-c.fileSide end
   local marker=c.pit.box and c.pit.box.crewSpot
   if marker then
     local first=V(unpack(marker))
     local sign=(first-c.center):dot(c.x)<0 and -1 or 1
-    if not pose or sign==side then
+    -- The two F1 changers at each corner have separate working marks.
+    -- Do not stack every gunner on the garage side behind the trolley.
+    if sign==side or not pose and not c.f1 then
       marks[id]=ground(c,first)+c.y*(((id-1)%6-2.5)*.8)+c.x*(sign*floor((id-1)/6)*.68)
       return marks[id]
     end
@@ -701,6 +838,10 @@ local function staging(c,id)
   local best,chosen=math.huge
   for _,slot in ipairs(layout[side]) do
     local score=abs(y-slot.row)+abs(slot.line-depth)*1.177
+    local span=c.s.docks.space
+    if span and abs(slot.row+.144*slot.line)>span[slot.row<0 and -1 or 1]-.368 then
+      score=score+10
+    end
     if pose then score=score+.66*(pose.pos-slot.p):length() end
     if score<best then
       local available=true
@@ -789,27 +930,117 @@ local function workerPose(c,w,role,idx)
       if other.start>=b and (not after or other.start<after.start) then after=other end
     end
   end
+  if role==2 and not c.stock and not c.f1 and b-a<4.2 and
+      ((before and before.index==4 and i==3) or (after and after.index==3 and i==4)) then
+    -- On a shortened GT stop the carrier must leave the right hand
+    -- receiving bay before the gunner starts the run round the tail.
+    dt=(b-a)*.322
+  end
   local pos,run,face=here,0,dir
-  -- A second lane around the nose/tail for the tyre carrier.
+  -- The carrier at the destination must get past the gunner to reach
+  -- the inside edge of the hub. Take the short line round the bumper
+  -- first, leaving the outer arc open for the gunner and his air line.
   local lane=role==2 and .727 or 0
+  local function line(nextWheel,progress)
+    if nextWheel and nextWheel.index%2~=i%2 and (i<=2)==(nextWheel.index<=2)
+        and workerId(c,i,2) then
+      local airLane=not c.stock and not c.f1 and i<=2 and .986 or 0
+      lane=airLane+(role==2 and 0 or min(.71,max(.03,(b-a-3)*.255)))
+      if role==2 then return pace(progress*1.325) end
+      return pace(progress*1.082)
+    elseif nextWheel and nextWheel.index%2==i%2 and role==1 then
+      -- Along one sill the gunner goes first, inside the returning tyre.
+      return pace(progress*1.31)
+    end
+    return pace(progress)
+  end
   local back=here-dir*(c.f1 and .47 or .594)
   if t<a+dt then
-    local v=before and pace((t-a+dt)/(2*dt)) or smooth(c.pit.ready or c.pit.start,a+dt,t)
+    local v=before and line(before,(t-a+dt)/(2*dt)) or smooth(c.pit.ready or c.pit.start,a+dt,t)
     local src=before and tyreSpot(c,before.index,role) or back
     pos=transit(c,src,here,v,nil,lane)
     run=sin(v*math.pi)
     face=unit(mix(dir,unit(transit(c,src,here,min(1,v+.03),nil,lane)-pos,dir),run),dir)
   elseif t>b-dt then
-    local v=after and pace((t-b+dt)/(2*dt)) or smooth(b-dt,b,t)
+    local v=after and line(after,(t-b+dt)/(2*dt)) or smooth(b-dt,b,t)
     local dst=after and tyreSpot(c,after.index,role) or back
     pos=transit(c,here,dst,v,nil,lane)
     run=sin(v*math.pi)
     if after then face=unit(mix(dir,unit(transit(c,here,dst,min(1,v+.03),nil,lane)-pos,dir),run),dir) end
   end
   if c.deploying then pos,run=deploy(c,idx,pos) end
-  local low=window(t,a+dt*.48,b-dt*.37,dt*.685)
+  if c.stock and role==2 and i==2 and not before and not c.preview and t<a+(b-a)*.31 then
+    -- The front carrier has just delivered the left spare. Send him
+    -- around the nose with clearance for the bumper, rather than asking
+    -- him to skim its exact corner on very small slow-motion frames.
+    local prior=c.s.actors[idx]
+    if prior then
+      local old=prior.pos-c.center
+      local x,y=old:dot(c.x),old:dot(c.y)
+      if x<c.w+.372 then
+        local gate=x<-.7 and y<c.l+1.136 and -1 or 1
+        pos=pitPoint(c,gate*(c.w+.435),c.l+1.321)
+      end
+    end
+  end
+  if c.count==3 and c.s.docks.side==1 and role==1 and i==2 and not before and not c.preview then
+    -- In a three-person GT team one of the changers has rolled the
+    -- opposite spare. Slip behind the pneumatic coupling, not between
+    -- the coupling and the front bumper.
+    local prior=c.s.actors[idx]
+    if prior then
+      local old=prior.pos-c.center
+      local x,y=old:dot(c.x),old:dot(c.y)
+      if x<1.17 then
+        pos=pitPoint(c,x<-.75 and y<c.l+2.01 and -1.61 or 1.57,c.l+2.4)
+      end
+    end
+  end
+  local fueling=c.pit.fuelEnd and t<c.pit.fuelEnd-.3 and t>c.pit.fuelStart
+  local rearCross=before and before.index==4 and i==3 and t<a+(b-a)*.30 or
+                  after and after.index==3 and i==4 and t>b-dt
+  if rearCross and fueling and not c.f1 then
+    local prior=c.s.actors[idx]
+    local pump=c.s.actors[c.s.fueler]
+    if prior and pump and (pump.pos-c.center):dot(c.x)<0 then
+      local old=prior.pos-c.center
+      local x,y=old:dot(c.x),old:dot(c.y)
+      local px,py=(pump.pos-c.center):dot(c.x),(pump.pos-c.center):dot(c.y)
+      -- Clearing the bumper is insufficient while the fueler is still
+      -- behind the rear quarter. Pass around both his boots and the can.
+      if role==2 and b-a<4.2 and x>=.85 then
+        -- Leave the receipt slot on a diagonal. Returning to the previous
+        -- hub first would send the two GT workers into the same aisle.
+        pos=y> -c.l-1.026 and pitPoint(c,c.w+1.317,-c.l-1.68) or pitPoint(c,px-.857,py-.793)
+      elseif y<py+.32 and x<.85 and x>px-.63 then
+        pos=pitPoint(c,px-.857,py-.793)
+      elseif y<py+.39 and x<=px-.63 then
+        pos=pitPoint(c,px-.738,py+.693)
+      end
+    end
+  end
+  if role==2 and not c.f1 and before and before.index%2==i%2 and t<a+dt*1.20 then
+    pos=pos-dir*(.95*(1-smooth(a+.28*dt,a+dt*1.20,t)))
+  elseif role==2 and not c.f1 and after and after.index%2==i%2 and t>b-dt then
+    pos=pos-dir*(.95*smooth(b-dt,b-.49*dt,t))
+  end
+  if c.stock and role==2 and i==1 and (before or c.s.docks.side==1) and t<a+(b-a)*.31 then
+    local old=c.s.actors[idx]
+    local outer=before and 1.12 or .45
+    if old and (old.pos-c.center):dot(c.x)<-c.w-outer then
+      -- Walk past the back of the left gunner before turning in. A
+      -- diagonal from the tyre stack would run into his shoulders.
+      local jack=c.s.actors[4]
+      local passing=before and jack and (jack.pos-c.center):dot(c.y)>.155
+      local outside=(old.pos-c.center):dot(c.y)>c.l-.438 or passing
+      pos=pitPoint(c,-c.w-(outside and 1.936 or .55),c.l-(passing and .501 or .691))
+    end
+  end
+  local bend=(b-a)*.205
+  local low=window(t,a+bend*.48,b-bend*.37,bend*.685)
   return pos,face,low,run
 end
+local tyreCrew=require('/lua/ge/extensions/gridcrew/tyreCrew')(shape,actor,ground,unit,pace,workerId,compounds,wrench)
 local function tyre(c,w,masked)
   local i=w.index
   local h=c.wheels[i]
@@ -825,36 +1056,11 @@ local function tyre(c,w,masked)
   if masked and not c.hubs and not away then shape(c,'wheel',hub,q,replaced and new or old,h.scale) end
   local carrier=workerId(c,i,2)
   local fitter=workerId(c,i,3)
-  local radius=h.radius or .34
-  local axle=i<=2 and c.l or -c.l
-  -- With a single carrier, keep both tyres on the inboard side of the
-  -- axle. The corner behind the rear hub belongs to the fuelling crew.
-  local inner=c.y*(i<=2 and -1 or 1)
-  local reach=min(.942,c.l-radius-.019)
-  local stored=c.center+c.y*axle+inner*reach+o*c.w
-  local drop=ground(c,stored+o*1.277)+u*radius
-  local rack=drop
-  if c.stock then
-    -- At a side-jack stop the operator travels from mid-sill to the
-    -- front wheel. Shove each take-off past that lane after hand-off.
-    -- Keep the jack operator's knees clear on short wheelbases as well.
-    local wall=(i%2==1 and -c.left or c.right)-c.w
-    local offset=max(0,min(1.94,wall+.084))
-    local room=max(0,min(reach,c.l-radius-.326))
-    rack=ground(c,c.center+c.y*axle+inner*room+o*(c.w+offset))+u*radius
-  end
-  local spare=ground(c,stored+o*.391)+u*radius
-  if not fitter then
-    if t>.56 and not c.s.retired[i] then
-      c.s.retired[i]={at=rack,rotation=q,colour=old,scale=h.scale}
-    end
-    if t<0 then shape(c,'wheel',spare,q,new,h.scale) end
-    if t>=1 then shape(c,'wheel',rack,q,old,h.scale) end
-  end
+  local change=c.change[i]
   if t<0 or t>=1 then return end
   local gun=workerId(c,i,1)
   local pos,face,low,run=workerPose(c,w,1,gun)
-  local impact=window(t,.185,.366,.069)+window(t,.634,.81,.062)
+  local impact=window(t,.181,.366,.069)+window(t,.623,.81,.062)
   local retreat=window(t,.30,.696,.114)
   pos=pos+o*(.273*retreat)
   local gRight=face:cross(u)
@@ -868,63 +1074,24 @@ local function tyre(c,w,masked)
   local tool=mix(parked,hub+o*(.221+.151*h.scale.x)-toolUp*.083,impact)
   local aim=unit(mix(face,-o,impact),-o)
   local point=tool+aim*.071-gRight*.043+toolUp*.065
-  local pull=smooth(.355,.489,t)
-  local push=smooth(.516,.648,t)
-  local used=hub+o*(.41*pull)+c.y*(-.462*ease(pull*pull))+u*(.154*pull)
-  local fresh=hub+(o*.41+c.y*(.462*(1-push))+u*.154)*(1-push)
-  if not fitter then
-    used=hub+o*(.459*pull)+inner*(.501*ease(pull*pull))+u*(.113*pull)
-    fresh=hub+(o*.427+inner*(.504*(1-push))+u*.142)*(1-push)
-    used=mix(used,drop,smooth(.426,.516,t))
-    if c.stock then used=mix(used,rack,smooth(.477,.588,t)) end
-    fresh=mix(spare,fresh,smooth(.511,.59,t))
+  local person=tyreCrew.gunner(c,change,pos,face,low,run,point,tool)
+  if person then
+    local aside=not fitter and max(window(t,.303,.683,.065),smooth(.763,.842,t)) or 0
+    -- Keep the air gun in the right hand, angled down and clear of
+    -- the tyre when the left glove guides the bead onto the hub.
+    local axis=unit(mix(-o,person.face*.424-u*.901,aside),-o)
+    wrench(c,person,tool,axis,max(impact,aside),toolUp)
   end
-  if not carrier then
-    if away then point=(t<.5 and used or fresh)+o*.137+u*.134 end
-  end
-  local person=actor(c,gun,pos,face,low,run,point,tool,hub,'gun')
-  wrench(c,person,tool,-o,impact,toolUp)
   sound(c,key..'off','loosen',hub,at(.241),.69,.975+i*.016)
   sound(c,key..'out','wheel',hub,at(.404),.3,1.08)
   sound(c,key..'in','wheel',hub,at(.648),.42,1.04)
   sound(c,key..'on','tighten',hub,at(.69),.71,1.03-i*.009)
 
-  local carrierPos,carrierFace,carrierLow,carrierRun
   if carrier then
-    carrierPos,carrierFace,carrierLow,carrierRun=workerPose(c,w,2,carrier)
-    if not fitter then
-      carrierPos=carrierPos+o*(.144*window(t,.403,.606,.095))
-    elseif t>.488 then
-      local carry=carrierPos+carrierFace*.386+u*(.755-.182*carrierLow)
-      used=mix(used,carry,smooth(.488,.788,t))
-    end
-  end
-  local fitterPos,fitterFace,fitterLow,fitterRun
-  if fitter then
-    fitterPos,fitterFace,fitterLow,fitterRun=workerPose(c,w,3,fitter)
-    local carry=fitterPos+fitterFace*.393+u*(.743-.186*fitterLow)
-    fresh=mix(carry,fresh,smooth(.244,.511,t))
-  end
-  if t>.355 and (masked or pull>.48) then
-    shape(c,'wheel',used,q,old,h.scale)
-  end
-  if t<.648 and (masked or push<.53) then
-    shape(c,'wheel',fresh,q,new,h.scale)
-  end
-  if carrier then
-    local target=used
-    if not fitter then target=mix(used,fresh,smooth(.494,.545,t)) end
-    local focus=unit(mix(carrierFace,unit(target-carrierPos,carrierFace),carrierLow*.76),carrierFace)
-    local across=focus:cross(u)
-    local worker=actor(c,carrier,carrierPos,focus,carrierLow*.88,carrierRun,
-          target+u*.154-across*.156+o*.111,target+u*.106+across*.16+o*.112,target,'tyre')
-    if worker and fitter and t>.648 then worker.item={kind='tyre',scale=h.scale,colour=old} end
+    tyreCrew.helper(c,change,carrier,2,workerPose(c,w,2,carrier))
   end
   if fitter then
-    local focus=unit(mix(fitterFace,unit(fresh-fitterPos,fitterFace),fitterLow*.76),fitterFace)
-    local across=unit(reject(focus,u),fitterFace):cross(u)
-    actor(c,fitter,fitterPos,focus,fitterLow*.88,fitterRun,
-          fresh+u*.143-across*.156+o*.113,fresh+u*.137+across*.156+o*.113,fresh,'tyre')
+    tyreCrew.helper(c,change,fitter,3,workerPose(c,w,3,fitter))
   end
 end
 -- Roll along the sill and around the nose. Parameterise by the path
@@ -960,7 +1127,7 @@ local function raiseJack(c,id,base,dir,lift,v,transfer)
     base=base+c.x*(max(c.left,min(c.right,x))-x)
   end
   local pos=base-dir*(1.267+.223*clip(lift/.101))
-  if not c.planning and not c.batch and (c.idle or c.deploying or not c.pit.tireEnd or c.now>=c.pit.tireEnd) then
+  if not c.planning and not c.batch and not spacing.jackLoaded(c) then
     base=base+c.path[id].shift
   end
   local q,right=quatFromDir(dir,c.up),dir:cross(c.up)
@@ -993,9 +1160,17 @@ local function jackLane(c,id,dir)
     for team,b in pairs(bayLayout) do
       if team~=c.seed and b.pos then
         local delta=V(unpack(b.pos))-ref
-        local along,x=delta:dot(c.y)*sign,delta:dot(c.x)
+        -- Allow for a driver stopping short or long. Keep the lateral
+        -- choice tied to the stalls so the two handles diverge even on
+        -- cars whose reference node is offset from the centreline.
+        local offset=(s.origin-ref):dot(c.y)*sign
+        local along=delta:dot(c.y)*sign-offset
+        local x=delta:dot(c.x)
         if along>1 and along<9.21 and abs(x)<1.76 and abs(delta:dot(c.up))<1 then
-          bias=abs(x)>.18 and (x>0 and .33 or -.33) or sign*.33
+          bias=abs(x)>.18 and (x>0 and .23 or -.23) or sign*.23
+          -- If the driver stopped short, give the rear operator a little
+          -- more time to roll the jack from the marked lane to the car.
+          if id==14 then s.rearDelay=min(.123,max(0,offset)*.12) end
           break
         end
       end
@@ -1014,7 +1189,8 @@ local function jack(c,id,anchor,dir,a,b,transfer)
   local base=ground(c,anchor,true)-dir*((1-v)*.736)
   if c.f1 and id==14 then
     -- Leave a corridor for the arriving car until it stops on its marks.
-    base=base+c.x*(1.986*(1-smooth(c.pit.ready or c.pit.start,a+.117,c.t)))
+    local clear=.117+(c.s.rearDelay or 0)
+    base=base+c.x*(1.986*(1-smooth(c.pit.ready or c.pit.start,a+clear,c.t)))
   end
   if c.deploying then
     local pos=base-dir*1.267
@@ -1048,6 +1224,7 @@ local function airJacks(c,a,b)
   local incoming=window(c.t,c.pit.ready or c.pit.start,b,.73)
   local connected=window(c.t,a-.411,b-.572,.428)
   local feet=deploy(c,3,ground(c,home)-dir*(.702+1.273*(1-incoming)))
+  if c.occupied[3] then return end
   local tank=ground(c,home,true)-dir*1.216-right*1.29
   if c.pit.box and c.pit.box.airStand then tank=ground(c,V(unpack(c.pit.box.airStand)),true) end
   local tip=mix(feet+dir*.432+u*1.012,port-dir*.192,connected)
@@ -1094,10 +1271,6 @@ local function wheels(c)
           if role==1 then
             local gun=pos+face*.34+c.up*1.014+face:cross(c.up)*.163
             wrench(c,actor(c,id,pos,face,low,run,gun+face*.06,gun,nil,'gun'),gun,face)
-          elseif role==3 then
-            local fresh=pos+face*.393+c.up*.743
-            shape(c,'wheel',fresh,c.q,compounds[c.order.compound],c.wheels[w.index].scale)
-            actor(c,id,pos,face,low,run,fresh+c.up*.143-face:cross(c.up)*.156,fresh+c.up*.137+face:cross(c.up)*.156,fresh,'tyre')
           else actor(c,id,pos,face,low,run) end
         end
       end
@@ -1121,7 +1294,14 @@ local function wheels(c)
         local f=k>16 and -c.y or c.x*(-side)
         local target=pitPoint(c,(k>16 and .73 or c.w+.063)*side,k>16 and c.l+.632 or 0,k>16 and .39 or .934)
         local v=window(c.t,c.pit.ready or c.pit.start,b,.461)
-        local feet=ground(c,target)-f*(.662+1.06*(1-v))
+        local lead=1.06
+        if k>16 and c.s.jackLane and c.s.jackLane[13]==0 then
+          -- Stand inside the arc used to roll the front spare across.
+          -- There is a dedicated outer position when the jack is skewed
+          -- by the rear trolley of a neighbouring team.
+          lead=-.133
+        end
+        local feet=ground(c,target)-f*(.662+lead*(1-v))
         if k>16 and c.s.jackLane and c.s.jackLane[13]~=0 then
           -- Clear the lane of a rear trolley from the next bay before
           -- backing away from the nose. Keep the final contact unchanged.
@@ -1141,6 +1321,7 @@ local function refuel(c)
   if not a or c.t>=b then return end
   if c.t<a and c.pit.tireEnd and a>=c.pit.tireEnd then return end
   local id=c.stock and 5 or c.f1 and (c.count==14 and 12 or 15) or min(c.count,4)
+  if c.occupied[id] then return end
   -- Set the working height, shoe marks and hose pedestal once. Raising
   -- the filler must move the nozzle and wrists, never the operator's hips.
   local ref=c.s.rest
@@ -1149,11 +1330,36 @@ local function refuel(c)
   local cap=onBody(c,home)
   local sign=(home-c.center):dot(c.x)<0 and -1 or 1
   local dir=c.x*(-sign)
+  local corner=not c.f1 and c.pit.tireStart and (home-c.center):dot(c.y)<-c.l+.12
+  if corner then dir=unit(dir*.53+c.y*.848) end
   local right=dir:cross(c.up)
   local v=window(c.t,a,b,.72)
   local reach=window(c.t,a+.366,b-.366,.434)
-  local align=ground(c,home)-dir*.676-c.y*.364
-  local foot=deploy(c,id,align-dir*((1-v)*1.20))
+  local align=corner and ground(c,home)-dir*.731 or ground(c,home)-dir*.676-c.y*.364
+  local foot=deploy(c,id,align-c.x*(-sign*(1-v)*1.20))
+  if corner and c.stock and c.narrow==sign then
+    -- Stand at the back of the quarter panel. There is only one track
+    -- for the gunner between the fuel inlet and the pit wall.
+    align=pitPoint(c,sign*.434,-c.l-1.081)
+    dir=unit(reject(home-align,c.up),c.y)
+    right=dir:cross(c.up)
+    foot=deploy(c,id,align-c.y*((1-v)*.88))
+  end
+  if not c.stock and not c.f1 and corner and c.t<a then
+    -- Leave the rear spare a clear path when it is being lined up with
+    -- a car that stopped wide of the box. The nozzle is not coupled yet.
+    local clear=1-smooth(a-.67,a,c.t)
+    foot=foot-c.y*(clear*.74)
+  end
+  local last=c.s.actors[id]
+  if last and v<.01 and c.pit.tireStart and c.now-last.time<.38 then
+    -- A helper can be at the wheel rack when the fuel hand-off starts.
+    -- Travel with the hands until he has reached the fuel mark.
+    local delta=reject(foot-last.pos,c.up)
+    local dt=max(0,c.now-last.time)
+    local step=dt*min(4.65,(last.actual or 0)+dt*16.4)
+    if delta:length()>step then foot=last.pos+unit(delta)*step end
+  end
   local h=(home-c.floor):dot(c.up)
   local hand=mix(foot+dir*.42+c.up*1.04,cap,reach)
   local low=clip((1.292-h)*1.12)*v
@@ -1165,7 +1371,7 @@ local function refuel(c)
     shape(c,'can',center,quatFromDir(f,u))
     actor(c,id,foot,dir,low,sin(v*math.pi),center+u*.312-f*.082,center+right*.155-f*.056,cap,'lever')
   else
-    local tower=ground(c,home,true)-dir*2.821-c.y*.595
+    local tower=ground(c,home,true)+c.x*(sign*2.821)-c.y*.595
     if c.pit.box and c.pit.box.fuelStand then tower=ground(c,V(unpack(c.pit.box.fuelStand)),true) end
     local mount=tower+dir*.81+c.up*1.738
     local nozzle=hand-dir*.195
@@ -1174,10 +1380,18 @@ local function refuel(c)
     actor(c,id,foot,dir,low,sin(v*math.pi),
           nozzle-right*.135,nozzle+right*.135,cap,'nozzle')
     local endPt=nozzle-dir*.171
-    if not c.f1 and c.count>=5 then
+    if not c.f1 and c.count>=5 and not c.occupied[5] then
       -- Feed the line past the operator's forward elbow, not through
       -- their back. Keep the helper's helmet clear of the gantry too.
-      local assist=deploy(c,5,ground(c,tower)+dir*(.709+.347*v)+c.y*.964)
+      local support=ground(c,tower)+dir*(.709+.347*v)+c.y*(corner and -1.087 or .964)
+      if corner and sign<0 and c.left> -3.27 and not (c.pit.box and c.pit.box.fuelStand) then
+        -- With a garage wall close to the filler the line must be fed
+        -- from behind the crossing, leaving the passage around the
+        -- nozzle open to both the changer and the carrier.
+        local depth=c.space and c.space[-1] or 10
+        support=pitPoint(c,max(c.left+.163,-c.w-1.487),-min(c.l+2.983,max(3.55,depth-.39)))
+      end
+      local assist=deploy(c,5,support)
       local focus=assist+dir*.407+c.y*.081+c.up*1.184
       local grip=unit(dir*.78+c.y*.62)
       local p1,p2=focus-grip*.114,focus+grip*.114
@@ -1187,6 +1401,9 @@ local function refuel(c)
         guided(c,p1,focus,focus,p2,1)
         guided(c,p2,p2+grip*.309-c.up*.207,endPt-dir*.376+c.y*.195-c.up*.197,endPt,11)
       else hose(c,mount,endPt) end
+    elseif c.occupied[5] and not c.f1 then
+      -- Keep the flexible line attached while its helper stages a wheel.
+      segmentedHose(c,mount,endPt,1,.51)
     else hose(c,mount,endPt) end
   end
   sound(c,'attach','click',cap,a+.754,.581)
@@ -1273,7 +1490,11 @@ local function withdraw(c,i,dest)
   local pose=s.actors[i]
   if not pose then return dest,1 end
   local path=s.returns[i]
-  if pose.task~='rest' and not pose.offDuty then
+  -- A changer may have started walking off before the release, or a
+  -- relay may just have filled his slot. Retarget him to the parked
+  -- tyre so a repeat order starts with his hands at the rack.
+  local moved=c.idle and path and s.waiting and s.waiting[i] and (path.goal-dest):length()>.05
+  if moved or pose.task~='rest' and not pose.offDuty then
     local start=pose.pos
     local side=(dest-c.center):dot(c.x)<0 and -1 or 1
     local x=(start-c.center):dot(c.x)
@@ -1282,7 +1503,7 @@ local function withdraw(c,i,dest)
     local p2=dest+c.y*((start-dest):dot(c.y)*.442)
     local distance=(start-p1):length()+.68*(p1-p2):length()+(p2-dest):length()
     path={at=now,first=start,via=p1,control=p2,goal=dest,
-      duration=max(.88,min(3.12,.34+distance*.394)),item=pose.item}
+      duration=max(.88,min(3.12,.34+distance*.394)),item=pose.item or moved and path.item}
     s.returns[i]=path
   end
   if not path then return dest,1 end
@@ -1301,40 +1522,30 @@ local function parkEquipment(c,i,item,foot,v,head)
     if parked then parked.offDuty=true end
     return true
   end
-  if item.kind=='tyre' then
-    local ready=smooth(.68,.986,v)
-    local f=unit(reject(pose.face,c.up),head)
-    local r=f:cross(c.up)
-    local grab=foot+f*.391+c.up*(.73-(.73-.34*item.scale.z)*ready)
-    local rotate=quatFromDir(r,c.up)
-    if v>=1 and item.set then
-      shape(c,'wheel',item.set,item.q,item.colour,item.scale)
-      return false
-    end
-    local lhs=grab-f*.111-r*.156+c.up*.154
-    local rhs=grab-f*.112+r*.16+c.up*.106
-    local carrier=actor(c,i,foot,head,ready*.8,0,lhs,rhs,grab,'tyre')
-    if carrier then
-      carrier.offDuty=true
-      if carrier.hand then
-        grab=mix(grab+(carrier.hand-rhs),grab,ready)
-      end
-    end
-    if v>=1 and not c.planning then item.set,item.q=grab,rotate end
-    shape(c,'wheel',grab,rotate,item.colour,item.scale)
-    return true
-  end
   return false
 end
 local function standBy(c)
+  if c.idle and not c.s.waiting then
+    c.s.waiting={}
+    for i=1,c.count do c.s.waiting[i]=tyreCrew.waiting(c,i) end
+    if c.f1 then
+      for i=17,min(18,c.count) do staging(c,i) end
+    end
+  end
   -- Reserve the marshal's mark at the front before the tyre crew takes
   -- the outer row. At a narrow wall there may be no clear passing lane.
   if c.idle and c.count>5 and not (c.f1 and c.count<=18) then staging(c,c.count) end
   local leaving=c.preview and 0 or smooth(c.pit.finish-.917,c.pit.finish-.17,c.t)
+  -- With a five-person Cup crew the fueler doubles as release marshal.
+  -- Keep them at the rear until the front carrier is through the aisle.
+  -- Running for the paddle between jobs would block the left-front hub.
+  local rearDuty=c.stock and c.count==5 and c.pit.tireStart and not c.pit.side
+    and (c.preview or c.now<mix(c.pit.tireStart,c.pit.tireEnd,c.narrow==-1 and 1 or .721))
   for i=1,c.count do
     if not c.occupied[i] then
-      if i==c.count and not c.idle then
-        local foot=deploy(c,i,pitPoint(c,-c.w-1.304-.54*leaving,c.l+1.32))
+      if i==c.count and not c.idle and not rearDuty then
+        local side=c.fileSide or c.stock and c.narrow or 1
+        local foot=deploy(c,i,pitPoint(c,side*(-c.w-1.304-.54*leaving),c.l+1.32))
         local dir=unit(c.center-foot)
         local r=dir:cross(c.up)
         local guard=foot+c.up*1.766+dir*.353+r*.168
@@ -1347,7 +1558,7 @@ local function standBy(c)
         chief.item={kind='paddle',released=leaving>.57}
         shape(c,'paddle',chief.hand or palm,quatFromDir(dir,paddleUp),leaving>.57 and '20f388' or 'fb2124')
       else
-        local foot,v,item=withdraw(c,i,staging(c,i))
+        local foot,v,item=withdraw(c,i,not fileRow(c,i) and tyreCrew.waiting(c,i) or staging(c,i))
         local head=unit(reject(c.center-foot,c.up),c.y)
         if c.idle and not item and (c.f1 and (i==13 or i==14) or c.stock and i==4) then
           item={kind='jack',dir=c.stock and -c.x or i==13 and -c.y or c.y}
@@ -1393,6 +1604,7 @@ local function standBy(c)
 end
 
 local function stage(c)
+  tyreCrew.run(c)
   if not c.idle and (c.preview or c.now<(c.pit.ready or c.pit.start)) then
     c.deploying=true
     c.t=c.pit.ready or c.pit.start
@@ -1457,10 +1669,12 @@ local function render(car,driver,t,cfg,profile)
     if u.z<.91 then u=UP end
     local y=unit(reject(bodyY,u),NORTH)
     local x=unit(y:cross(u))
-    local carry=prev and not pit.idle and prev.cue==pit.cue
+    local cue=pit.cue or pit.start
+    local carry=prev and not pit.idle and prev.cue==cue
     s={id=pit.id,vehicle=car:getID(),series=cfg.series,heard={},actors=prev and prev.actors or {},x=x,y=y,up=u,floor=floorPt,
-      cue=pit.cue,departures=carry and prev.departures or {},returns=prev and pit.idle and prev.returns or {},
-      waiting=prev and pit.idle and prev.waiting or nil,retired=prev and pit.idle and prev.retired or {},created=t,
+      cue=cue,departures=carry and prev.departures or {},returns=prev and pit.idle and prev.returns or {},
+      waiting=prev and pit.idle and prev.waiting or nil,created=t,
+      docks=prev and prev.docks or {},carts=(carry or pit.idle) and prev and prev.carts or {},
       fueler=pit.idle and prev and prev.fueler or nil,
       rest={x=bodyX,y=bodyY,up=bodyUp},origin=origin}
     sessions[key]=s
@@ -1494,6 +1708,22 @@ local function render(car,driver,t,cfg,profile)
   c.jackTravel=cfg.lift and not preview and pit.tireStart and max(0,min(.17,(origin-s.origin):dot(s.up))) or 0
   locate(c)
   spacing.bounds(c)
+  if not s.docks.space and box and box.pos and bayLayout then
+    local ref=V(unpack(box.pos))
+    local space={[-1]=10,[1]=10}
+    for team,b in pairs(bayLayout) do
+      if team~=c.seed and b.pos then
+        local diff=V(unpack(b.pos))-ref
+        local along=diff:dot(c.y)
+        if abs(along)>1 and abs(diff:dot(c.x))<2.1 and abs(diff:dot(c.up))<2 then
+          local sign=along>0 and 1 or -1
+          space[sign]=min(space[sign],abs(along)*.5)
+        end
+      end
+    end
+    s.docks.space=space
+  end
+  c.space=s.docks.space
   -- Plan every role before posing anyone. Both passes see the previous
   -- frame, so two travellers cannot reserve the same space behind the car.
   c.batch=c.crowded and not c.near
@@ -1503,9 +1733,6 @@ local function render(car,driver,t,cfg,profile)
   if c.batch then silhouettes(c); return end
   c.occupied,c.planning={},false
   stage(c)
-  if c.idle or pit.tireEnd and c.now>=pit.tireEnd then
-    for _,h in pairs(s.retired) do shape(c,'wheel',h.at,h.rotation,h.colour,h.scale) end
-  end
 end
 
 function M.beginFrame(dt,headcount,boxes)
@@ -1513,6 +1740,7 @@ function M.beginFrame(dt,headcount,boxes)
   frame=frame+1
   clock=clock+(dt or .016)
   camera=core_camera.getPosition()
+  if (headcount or 0)>0 and (warmed<#kit or reserved<min(headcount,detailLimit)) then preload(headcount) end
   -- A dense pit lane can otherwise put hundreds of full-resolution
   -- characters on screen. Keep close-ups detailed regardless of field size.
   detailRange=max(13,34*sqrt(32/max(32,headcount or 0)))
@@ -1581,7 +1809,7 @@ function M.endFrame()
       if not item.hidden then
         item.obj:setHidden(true)
         item.hidden=clock
-      elseif clock-item.hidden>8 then
+      elseif i>(p.keep or 1) and clock-item.hidden>8 then
         item.obj:delete()
         p[i]=nil
       end
@@ -1592,6 +1820,6 @@ function M.clear()
   rolling.clear()
   for _,s in pairs(sessions) do restore(s) releaseRope(s) end
   for _,p in pairs(pool) do for _,item in ipairs(p) do item.obj:delete() end end
-  sessions,pool,warned,loaded={},{},{},false
+  sessions,pool,warned,loaded,warmed,reserved={},{},{},false,0,0
 end
 return M

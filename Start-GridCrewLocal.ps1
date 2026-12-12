@@ -1,13 +1,14 @@
 # Local test profile only. The regular server still uses its own ServerConfig.toml.
 # Paths point to this computer. Do not redistribute the server or its key.
 [CmdletBinding()]
-param([switch]$CheckOnly,[switch]$ClientOnly,[switch]$ServerOnly)
+param([switch]$CheckOnly,[switch]$ClientOnly,[switch]$ServerOnly,[switch]$KSeries)
 $ErrorActionPreference = 'Stop'
 $settingsFile = Join-Path $PSScriptRoot 'GridCrew.local.json'
 if (-not (Test-Path -LiteralPath $settingsFile -PathType Leaf)) {
     throw 'Copy GridCrew.local.example.json to GridCrew.local.json and set Profile, Server and Game. See DAYTONA_RU.md.'
 }
 $paths = Get-Content -LiteralPath $settingsFile -Raw -Encoding UTF8 | ConvertFrom-Json
+$fullRepair = $paths.FullRepair -is [bool] -and $paths.FullRepair
 foreach ($keyName in @('Profile','Server','Game')) {
     if ($paths.$keyName -isnot [string] -or $paths.$keyName -notmatch '^[A-Za-z]:[\\/]' -or
         $paths.$keyName -match '["\r\n]') {throw "Set $keyName to a local absolute directory."}
@@ -50,6 +51,7 @@ function Start-GridCrewTestServer {
         BEAMMP_MAX_CARS='10'
         BEAMMP_MAP='levels/daytonaspeedway/info.json'
         BEAMMP_NAME='GridCrew Daytona'
+        GRIDCREW_FULL_REPAIR=$(if ($fullRepair) {'1'} else {$null})
     }
     $previous = @{}
     try {
@@ -73,6 +75,9 @@ function Start-GridCrewTestServer {
                     -not ($lines -match '\[GridCrew\] Daytona / NASCAR / 24 gates / 12 boxes')) {
                     throw 'Check the listening address and GridCrew in the server console.'
                 }
+                if ($fullRepair -and -not ($lines -match '\[GridCrew\] Full repair / 60 s /')) {
+                    throw 'GridCrew did not enable the requested full repair. Check the installed plugin and its config.json.'
+                }
                 Write-Output 'GridCrew is ready on 127.0.0.1:30814.'
                 return
             }
@@ -84,6 +89,20 @@ function Start-GridCrewTestServer {
 
 function Start-GridCrewTestClient {
     if (Get-Process -Name 'BeamNG.drive.x64' -ErrorAction SilentlyContinue) {throw 'Close the running game first.'}
+    # Prime only this profile's launcher cache. Otherwise BeamNG can see
+    # the client ZIP halfway through its first local download.
+    $resources = Join-Path $launcher 'Resources'
+    if (Test-Path -LiteralPath $resources -PathType Container) {
+        $archive = Join-Path $server 'Resources\Client\GridCrew.zip'
+        $hash = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash
+        $copy = Join-Path $resources ("GridCrew-" + $hash.Substring(0,8).ToLowerInvariant() + ".zip")
+        if (-not (Test-Path -LiteralPath $copy)) {
+            [IO.File]::Copy($archive, $copy, $false)
+        }
+        if ((Get-FileHash -LiteralPath $copy -Algorithm SHA256).Hash -ne $hash) {
+            throw 'Different GridCrew archive in the dedicated launcher cache. Check the cached file before retrying.'
+        }
+    }
     $bridgePath = (Get-Item -LiteralPath $bridgeExe).FullName
     $running = Get-Process -Name 'BeamMP-Launcher' -ErrorAction SilentlyContinue |
         Where-Object { $_.Path -eq $bridgeExe -or $_.Path -eq $bridgePath }
@@ -94,6 +113,7 @@ function Start-GridCrewTestClient {
     }
     Write-Output "Local launcher PID $($running.Id)"
     $argsGame = "-userpath $root\ -nosubmitcrashreport -nocmdlistener -flushLogErrors -lua extensions.load('gridcrewLocal')"
+    if ($KSeries) {$argsGame += ";extensions.gridcrewLocal.selectETK()"}
     $client = Start-Process -FilePath $gameExe -WorkingDirectory $game -WindowStyle Normal -ArgumentList $argsGame -PassThru
     Write-Output "BeamNG.drive PID $($client.Id)"
 }

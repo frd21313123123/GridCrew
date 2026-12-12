@@ -192,7 +192,7 @@ end
 -- small legal timing windows exercise re-use of the same hand/tool slots.
 for _,series in ipairs({'GT','NASCAR','F1'}) do
   cfg=service.config(service.defaults(series),{crew=1,refuel=true,fullRepair=true,tireTime=1,fullTime=10})
-  local order=assert(service.order(cfg,{tires=true,fuel=1,repair='full',wing=true}))
+  local order=assert(service.order(cfg,{tires=true,fuel=1,repair='full',consent=true,wing=true}))
   d.pit=service.plan(cfg,order,21,'custom'..series)
   for i=0,math.ceil((d.pit.finish-d.pit.start)*10)-1 do draw(21+i*.1,true) end
   crew.clear()
@@ -329,11 +329,15 @@ for _,dt in ipairs({1/18,1/60,0}) do
     elseif part=='gun' then
       assert(grip and (pos-grip):length()<.0001,'wrench left the hand')
     elseif part=='wheel' then
-      -- Once the rim has left the carrier's hands it must leave the
-      -- side-jack corridor. Otherwise the operator kneels inside a tyre.
+      -- A rolling take-off now crosses the old fixed rack threshold.
+      -- Check the entire jack corridor every frame, then require both
+      -- take-offs actually in their return slots before release.
       local fraction=(t-start)/(finish-start)
-      if (pos.x>1.8 and fraction>.32) or (pos.x< -1.8 and fraction>.82) then
-        assert(math.abs(pos.x)>.81+1.82 and math.abs(pos.y)>.62,'tyre in side-jack corridor')
+      if math.abs(pos.x)>1.78 and math.abs(pos.x)<2.64 then
+        assert(math.abs(pos.y)>.62,'tyre in side-jack corridor')
+      end
+      if (pos.x>1.8 and fraction>.496) or (pos.x< -1.8 and fraction>.994) then
+        assert(math.abs(pos.x)>3.10 and math.abs(pos.y)>.62,'rim left on apron')
         track[(pos.x<0 and 'L' or 'R')..(pos.y<0 and 'R' or 'F')]=true
       end
     elseif part=='jack' then
@@ -351,6 +355,7 @@ for _,dt in ipairs({1/18,1/60,0}) do
     n=n+1
     t=t+(dt>0 and dt or (n%6==0 and .083 or .017))
   end
+  draw(finish-.0001,true)
   assert(track.right and track.front and track.left)
   assert(track.LF and track.RF and track.LR and track.RR,'missing used wheel at rack')
   observe=nil

@@ -5,6 +5,7 @@ if not exist "%PSBIN%" set "PSBIN=%USERPROFILE%\.cache\codex-runtimes\codex-prim
 if not exist "%PSBIN%" set "PSBIN=pwsh.exe"
 set "MODE="
 if /i "%~1"=="-CheckOnly" set "MODE=-CheckOnly"
+if /i "%~1"=="-KSeries" set "MODE=-KSeries"
 "%PSBIN%" -NoProfile -File "%~dp0Start-GridCrewLocal.ps1" %MODE%
 if errorlevel 1 (
   echo Check the error above. No server settings have been changed.

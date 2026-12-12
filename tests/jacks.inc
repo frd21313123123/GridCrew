@@ -80,7 +80,7 @@ local function run(dt)
   if not level or level~='hirochi_raceway' or not player() or not player():isReady() then return end
   stamp=stamp+dt
   if stamp<2 then return end
-  if stamp>90 then log('E','gcJacks','Timeout'); stop(); shutdown(1);return end
+  if stamp>100 then log('E','gcJacks','Timeout'); stop(); shutdown(1);return end
   if not start then
     M.ui({op='load',data={file='@demo',apply=true}})
     M.ui({op='join',data={team=3,name='Test'}})
@@ -91,7 +91,7 @@ local function run(dt)
     start=stamp
   elseif b==0 then
     if stamp>6 then launch() end
-  elseif stamp-start>(b==4 and 7 or b==3 and 8 or 21) then
+  elseif stamp-start>(b==4 and 11 or b==3 and 12 or 24) then
     log('I','gcJacks','END '..series[b]..' '..jsonEncode(state.drivers[1])..' '..jsonEncode(physics.status(soloID)))
     assert(not physics.status(soloID).held and state.drivers[1].stops==math.min(b,3))
     launch()

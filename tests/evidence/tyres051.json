@@ -1,0 +1,195 @@
+{
+  "GT": {
+    "1fresh": {
+      "samples": 61,
+      "maxGapMm": 0.93,
+      "maxSpeed": 3.4854
+    },
+    "1used": {
+      "samples": 51,
+      "maxGapMm": 0.46,
+      "maxSpeed": 3.51631
+    },
+    "2fresh": {
+      "samples": 92,
+      "maxGapMm": 9.63,
+      "maxSpeed": 3.46594
+    },
+    "2recall": {
+      "samples": 78,
+      "maxGapMm": 0,
+      "maxSpeed": 3.0944
+    },
+    "2used": {
+      "samples": 37,
+      "maxGapMm": 0.08,
+      "maxSpeed": 3.50127
+    },
+    "3fresh": {
+      "samples": 61,
+      "maxGapMm": 2.14,
+      "maxSpeed": 3.52617
+    },
+    "3used": {
+      "samples": 37,
+      "maxGapMm": 5.72,
+      "maxSpeed": 3.49799
+    },
+    "4fresh": {
+      "samples": 92,
+      "maxGapMm": 12.26,
+      "maxSpeed": 3.52984
+    },
+    "4recall": {
+      "samples": 72,
+      "maxGapMm": 0,
+      "maxSpeed": 3.22353
+    },
+    "4used": {
+      "samples": 30,
+      "maxGapMm": 0.01,
+      "maxSpeed": 3.50885
+    }
+  },
+  "NASCAR": {
+    "1fresh": {
+      "samples": 84,
+      "maxGapMm": 12.0,
+      "maxSpeed": 1.77401
+    },
+    "1used": {
+      "samples": 99,
+      "maxGapMm": 0,
+      "maxSpeed": 1.79338
+    },
+    "2fresh": {
+      "samples": 116,
+      "maxGapMm": 18.79,
+      "maxSpeed": 2.92931
+    },
+    "2used": {
+      "samples": 116,
+      "maxGapMm": 0,
+      "maxSpeed": 3.47617
+    },
+    "3fresh": {
+      "samples": 60,
+      "maxGapMm": 4.58,
+      "maxSpeed": 3.19293
+    },
+    "3used": {
+      "samples": 51,
+      "maxGapMm": 0,
+      "maxSpeed": 2.75125
+    },
+    "4fresh": {
+      "samples": 93,
+      "maxGapMm": 28.27,
+      "maxSpeed": 3.11951
+    },
+    "4recall": {
+      "samples": 81,
+      "maxGapMm": 0,
+      "maxSpeed": 3.29533
+    },
+    "4used": {
+      "samples": 36,
+      "maxGapMm": 0,
+      "maxSpeed": 2.79567
+    }
+  },
+  "F1": {
+    "1fresh": {
+      "samples": 69,
+      "maxGapMm": 10.48,
+      "maxSpeed": 2.98954
+    },
+    "1used": {
+      "samples": 53,
+      "maxGapMm": 0,
+      "maxSpeed": 3.30144
+    },
+    "2fresh": {
+      "samples": 101,
+      "maxGapMm": 26.22,
+      "maxSpeed": 2.99432
+    },
+    "2used": {
+      "samples": 109,
+      "maxGapMm": 0.2,
+      "maxSpeed": 3.69192
+    },
+    "3fresh": {
+      "samples": 69,
+      "maxGapMm": 2.05,
+      "maxSpeed": 2.98117
+    },
+    "3used": {
+      "samples": 53,
+      "maxGapMm": 0,
+      "maxSpeed": 3.32039
+    },
+    "4fresh": {
+      "samples": 101,
+      "maxGapMm": 11.58,
+      "maxSpeed": 3.67455
+    },
+    "4recall": {
+      "samples": 72,
+      "maxGapMm": 0.15,
+      "maxSpeed": 3.2204
+    },
+    "4used": {
+      "samples": 53,
+      "maxGapMm": 0,
+      "maxSpeed": 3.32089
+    }
+  },
+  "ABORT": {
+    "1fresh": {
+      "samples": 38,
+      "maxGapMm": 0.19,
+      "maxSpeed": 1.20318
+    },
+    "1recall": {
+      "samples": 19,
+      "maxGapMm": 0.01,
+      "maxSpeed": 1.64841
+    },
+    "2fresh": {
+      "samples": 91,
+      "maxGapMm": 21.62,
+      "maxSpeed": 3.4835
+    },
+    "2recall": {
+      "samples": 58,
+      "maxGapMm": 0.14,
+      "maxSpeed": 3.05297
+    },
+    "2used": {
+      "samples": 20,
+      "maxGapMm": 0,
+      "maxSpeed": 3.52581
+    },
+    "3fresh": {
+      "samples": 38,
+      "maxGapMm": 0.55,
+      "maxSpeed": 1.3476
+    },
+    "3recall": {
+      "samples": 22,
+      "maxGapMm": 0,
+      "maxSpeed": 1.99775
+    },
+    "4fresh": {
+      "samples": 71,
+      "maxGapMm": 11.46,
+      "maxSpeed": 2.99426
+    },
+    "4recall": {
+      "samples": 60,
+      "maxGapMm": 0.02,
+      "maxSpeed": 3.09057
+    }
+  }
+}

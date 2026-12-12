@@ -248,7 +248,7 @@ end
 do
   local r=begin("race",2,{rolling=false,fullRepair=true,fullTime=10})
   local a,b=r.drivers["1"],r.drivers["2"]
-  cmd(r,"1","order",{repair="full"},5)
+  cmd(r,"1","order",{repair="full",consent=true},5)
   cmd(r,"2","order",{tires=true},5)
   tick(r,5,car(-18,-10),car(-19,-10))
   tick(r,6,car(-5,-10,0),car(-5,-10,0))

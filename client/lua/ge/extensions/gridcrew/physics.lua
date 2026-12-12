@@ -35,7 +35,7 @@ local function service(pit, now, config)
   local p = {
     id = tostring(pit.id), tires = order.tires == true, compound = order.compound,
     fuel = tonumber(order.fuel) or 0, repair = order.repair or 'none',
-    allowFuel = config.refuel == true, allowReset = config.fullRepair == true,
+    allowFuel = config.refuel == true, allowReset = config.fullRepair == true and order.consent == true,
     lift=lift, liftSide=side,
     tireProgress = progress(now, pit.tireStart, pit.tireEnd),
     fuelProgress = progress(now, pit.fuelStart and pit.fuelStart + 0.8, pit.fuelEnd and pit.fuelEnd - 0.8),

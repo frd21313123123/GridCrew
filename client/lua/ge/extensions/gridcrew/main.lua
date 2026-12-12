@@ -132,6 +132,7 @@ local function incoming(raw)
     if p and not p.finish then
       d.pit=service.plan(s.config,p.order,p.start,p.id,p.lead)
       d.pit.cue=p.cue
+      d.pit.stopXY=p.stopXY
       d.pit.preview,d.pit.before=p.preview,p.before
     end
   end
@@ -232,8 +233,16 @@ local function order(p)
   if not own(car) then return tell('Выберите свою машину') end
   local v=physics.status(car:getID())
   if not v.ready then return tell('Дождитесь диагностики автомобиля') end
-  if p.repair=='full' and (not p.consent or not v.canFullRepair) then return tell('Полный ремонт требует согласия и сохранения топлива') end
-  if p.repair=='body' and not v.canBody then return tell('Нет доступных для рихтовки панелей') end
+  if p.repair=='full' then
+    if not state.config.fullRepair then return tell('Организатор не разрешил полный ремонт') end
+    if p.consent~=true then return tell('Подтвердите полный ремонт') end
+    if not v.canFullRepair then return tell('Не удаётся сохранить топливо или состояние шин') end
+  elseif p.repair=='body' then
+    if not v.canBody then return tell('Наружные панели не распознаны') end
+    if v.body==0 then
+      return tell((v.bodyBroken or 0)>0 and 'Есть разрывы. Нужен полный ремонт' or 'Доступных вмятин нет')
+    end
+  end
   p.wing=nil
   if p.tires and not v.canTires and p.repair~='full' then return tell('Недоступна замена шин на этой машине') end
   if p.fuel and p.fuel~=0 then
@@ -246,7 +255,8 @@ local function order(p)
       p.fuel=math.min(p.fuel,p.space)
     end
   end
-  if connected then p.profile=editor.profile(car) end
+  local profile=editor.profile(car) or {}
+  p.profile={fuel=profile.fuel,jack=profile.jack,body=p.repair~='none' and v.bodyPoint or nil}
   if command('order',p) then tell(connected and 'Заказ отправлен' or 'Бригада получила заказ') end
 end
 function M.ui(a)
@@ -303,6 +313,7 @@ function M.ui(a)
   elseif op=='preset' then
     local preset=service.defaults(p.series)
     preset.lift=state.config.lift
+    preset.fullRepair,preset.fullTime=state.config.fullRepair,state.config.fullTime
     command('config',preset)
   elseif op=='config' or op=='abort' or op=='flag' or op=='session' or op=='penalty' or op=='restart' then
     if op=='session' then
@@ -449,7 +460,7 @@ local function present(dt)
           if obj then
             if rank>0 then
               d.pit.box=box
-              local points=connected and (d.pit.order.profile or {}) or editor.profile(obj)
+              local points=d.pit.order.profile or (not connected and editor.profile(obj)) or {}
               crew.draw(obj,d,now,state.config,points)
             else crew.wait(obj,d,now,state.config,box) end
           end

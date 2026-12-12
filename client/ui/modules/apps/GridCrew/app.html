@@ -126,7 +126,7 @@
 </section>
 <section ng-show="tab==='pit'">
   <div class="row action"><h4 class="grow">{{d.model||'Машина'}} · T{{me.team||'–'}}</h4>
-    <button class="primary" ng-click="submitOrder()" ng-disabled="!d.online||!me.id||live||!v.ready||(order.tires&&!selection())||(order.repair==='full'&&!order.consent)">{{me.order?'Обновить заказ':'Вызвать бригаду'}}</button>
+    <button class="primary" ng-click="submitOrder()" ng-disabled="!d.online||!me.id||live||!v.ready||!canOrder()">{{me.order?'Обновить заказ':'Вызвать бригаду'}}</button>
     <button ng-if="me.order" ng-click="send('order',{cancel:true})">Отмена</button>
   </div>
   <div class="row"><b class="grow">{{v.fuel|number:1}} / {{v.capacity|number:0}} л</b><span>{{v.compound}} · износ {{100*(v.wear||0)|number:0}}%</span></div>
@@ -134,14 +134,27 @@
   <p ng-if="v.externalTires">Износом и сцеплением управляет Node Based Tire Wear.</p>
   <p ng-if="d.wheelVisual===false">Для части колёс доступен только штатный внешний вид.</p>
   <p ng-repeat="w in v.warnings track by $index">{{w}}</p>
-  <label><input type="checkbox" ng-model="order.tires" ng-disabled="!v.canTires && order.repair!=='full'">Сменить отмеченные шины</label>
+  <label><input type="checkbox" ng-model="order.tires" ng-disabled="!order.tires && !v.canTires && order.repair!=='full'">Сменить отмеченные шины</label>
   <p ng-if="order.tires && !selection()">Отметьте хотя бы одно колесо.</p>
   <div class="tiles"><button ng-repeat="type in ['Soft','Medium','Hard']" ng-class="{active:order.compound===type}" ng-click="order.compound=type;order.tires=true" ng-disabled="!v.canTires">{{type}}</button></div>
   <div class="row" ng-if="a.config.refuel && v.canFuel">Добавить, л <input type="number" min="0" max="500" ng-model="order.fuel" ng-disabled="topUp"><label><input type="checkbox" ng-model="$parent.topUp">До полного</label></div>
   <p ng-if="!a.config.refuel">Регламент запрещает дозаправку.</p>
-  <h4>Ремонт</h4>
-  <div class="tiles"><button ng-click="order.repair='none'" ng-class="{active:order.repair==='none'}">Нет</button><button ng-disabled="!v.canBody" ng-class="{active:order.repair==='body'}" ng-click="order.repair='body'">Кузов</button><button ng-disabled="!v.canFullRepair||!a.config.fullRepair" ng-class="{active:order.repair==='full'}" ng-click="order.repair='full'">Полный</button></div>
-  <label ng-if="order.repair==='full'"><input type="checkbox" ng-model="order.consent">Согласен на полный сброс повреждений за {{a.config.fullTime}} с</label>
+  <h4>Ремонт <span ng-if="v.dented>0">· панелей с вмятинами {{v.dented}}</span></h4>
+  <div class="tiles">
+    <button ng-click="chooseRepair('none')" ng-class="{active:order.repair==='none'}">Нет</button>
+    <button ng-disabled="!v.canBody || !v.body" ng-class="{active:order.repair==='body'}" ng-click="chooseRepair('body')">Кузов · {{a.config.repairTime}} с</button>
+    <button ng-disabled="!v.canFullRepair||!a.config.fullRepair" ng-class="{active:order.repair==='full'}" ng-click="chooseRepair('full')">Полный · {{a.config.fullTime}} с</button>
+  </div>
+  <label ng-if="order.repair==='full' && a.config.fullRepair && v.canFullRepair"><input type="checkbox" ng-model="order.consent">Подтверждаю сброс всех повреждений</label>
+  <p ng-if="v.ready && !v.canBody">Наружные панели не распознаны.</p>
+  <p ng-if="v.canBody && !v.body && !v.bodyBroken && !live">Доступных для рихтовки вмятин нет.</p>
+  <p ng-if="v.bodyBroken">Обнаружены разрывы. Крепления восстановит только полный ремонт.</p>
+  <p ng-if="v.ready && !v.canFullRepair">Полный ремонт недоступен. Не удаётся сохранить топливо или состояние шин.</p>
+  <div ng-if="!a.config.fullRepair && v.canFullRepair">
+    <button ng-if="a.admin && a.phase!=='race'" ng-click="send('config',{fullRepair:true})" ng-disabled="live">Разрешить полный ремонт</button>
+    <p ng-if="!a.admin || a.phase==='race'">Регламент запрещает полный ремонт.</p>
+  </div>
+  <p ng-if="!live && !me.order && me.pitResult">{{me.pitResult.message}}</p>
   <h4>Точки на машине · метры</h4>
   <select ng-model="profile.point" ng-change="readPoint()"><option value="fuel">Горловина</option><option value="jack">Домкрат</option></select>
   <div class="row"><input type="number" step="0.05" ng-model="profile.x" title="Вправо"><input type="number" step="0.05" ng-model="profile.y" title="Вперёд"><input type="number" step="0.05" ng-model="profile.z" title="Вверх"><button ng-click="send('profile',profile)">Задать</button></div>

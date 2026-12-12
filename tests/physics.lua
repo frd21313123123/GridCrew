@@ -31,11 +31,12 @@ local speed, resets, lock, restored = 0, 0, false, 0
 electrics = {values={freezeState=false}}
 controller = {setFreeze=function(on) lock = on==1 end}
 local grip, pressure, broken = {}, {}, {}
-local lengths = {[1]=0.98, [2]=0.97, [3]=0.98, [4]=0.92, [5]=0.99}
-local positions = {[1]=vec(0), [2]=vec(1)}
-v = {data={wheels={}, nodes={}, beams={}, pressureGroups={}}}
-for i,part in ipairs({'test_hood','test_suspension','test_spoiler','test_door','test_fender'}) do
-  v.data.beams[i] = {cid=i,partOrigin=part,id1=1,id2=2,beamPrecompression=i==5 and 0.99 or 1}
+local lengths = {0.98,0.97,0.98,0.92,0.99,0.93,0.94,0.91,0.96}
+local positions = {[1]=vec(0), [2]=vec(1), [3]=vec(-1)}
+v = {data={wheels={}, nodes={}, beams={}, pressureGroups={},refNodes={[0]={ref=1}}}}
+for i,part in ipairs({'etkc_fender_R_sport','test_suspension','test_spoiler','test_door','test_fender',
+    'test_bumper','test_tailgate','test_doorglass','etkc_body'}) do
+  v.data.beams[i] = {cid=i,partOrigin=part,id1=1,id2=i==7 and 3 or 2,beamPrecompression=i==5 and 0.99 or 1}
 end
 broken[4] = true
 wheels = {wheels={}}
@@ -58,9 +59,14 @@ obj = {
   getPosition=function() return currentPos end,
   getVelocity=function() return vec(speed) end,
   getOriginalNodePositionRelative=function(_,id) return assert(positions[id]) end,
+  getNodePositionRelative=function(_,id) return id==2 and vec(lengths[1]) or positions[id] end,
+  inSameNodeCluster=function(_,id,ref) assert(ref==1);return id~=3 end,
   beamIsBroken=function(_,id) return broken[id] end,
+  getBeamRefLength=function(_,id) return id==6 and .93 or 1 end,
   getBeamRestLength=function(_,id) return assert(lengths[id]) end,
-  getBeamDeformation=function() return 0.05 end,
+  -- Like the ETK wing panel after a mild impact, the rest length changed
+  -- but BeamNG's optional deformation tracker is silent.
+  getBeamDeformation=function() return 0 end,
   setBeamLength=function(_,id,n) assert(math.abs(lengths[id]-n)<=0.00101) lengths[id]=n end,
   setGroupPressure=function(_,id,n) pressure[id]=n end,
   setBeamSpringDamp=function(_,id,k,d) assert(k==400 and d==20) restored=restored+1 end,
@@ -86,7 +92,7 @@ local car = {
     lock=false
     for _,wheel in pairs(wheels.wheels) do wheel.isTireDeflated=false wheel.isBroken=false end
     for id in pairs(broken) do broken[id]=false end
-    for id in pairs(lengths) do lengths[id]=1 end
+    for id in pairs(lengths) do lengths[id]=obj:getBeamRefLength(id) end
     grip={}
   end
 }
@@ -124,6 +130,7 @@ end
 tick()
 assert(status().ready and status().canBody and status().canTires and status().canFuel)
 assert(status().fuel==30 and status().capacity==60 and status().body==1 and status().wingDamaged)
+assert(status().bodyBroken==2 and status().dented==1 and status().bodyPoint[1]==-1)
 driver={id='7',status='active'}
 local pit=plan({fuel=9})
 pit.preview=true
@@ -165,9 +172,32 @@ assert(grip[23]>1.2)
 
 -- Straightening leaves preloaded, structural and broken members alone.
 pit=plan({repair='body',wing=true})
+untilTime(pit.repairStart+1.6)
+assert(lengths[1]>.98 and lengths[1]<1)
 finish(pit,true)
-assert(lengths[1]>0.98 and lengths[3]==0.98) -- legacy wing requests are ignored
+near(lengths[1],1)
+assert(lengths[3]==0.98 and status().body==0 and status().report.message:find('панелей'))
 assert(lengths[2]==0.97 and lengths[4]==0.92 and lengths[5]==0.99 and resets==0)
+assert(lengths[6]==.93 and lengths[7]==.94 and lengths[8]==.91 and lengths[9]==.96)
+-- A stale order for an already straight panel and a no-op setter must
+-- never silently earn a successful repair or fall back to a full reset.
+finish(plan({repair='body'}),false)
+lengths[1]=.98
+local setter=obj.setBeamLength
+obj.setBeamLength=function() end
+finish(plan({repair='body'}),false)
+assert(status().body==1 and status().report.message:find('не помогла') and resets==0)
+obj.setBeamLength=setter
+-- A valid booking whose authorization is lost before the reset is blocked.
+pit=plan({repair='full',consent=true})
+pit.order.consent=nil
+finish(pit,false)
+assert(lengths[1]==.98 and resets==0 and not lock)
+local tankName=fuel.b.name
+fuel.b.name=fuel.a.name
+advance(.7)
+assert(not status().canFullRepair)
+fuel.b.name=tankName
 broken[3]=true
 assert(not S.order(config,{wing=true}))
 wheels.wheels[0].isTireDeflated=true
@@ -183,11 +213,14 @@ wheels.wheels[2].lastSlip=0
 advance(1)
 wear=status().wear
 assert(wear>.21 and wear<.9)
-pit=plan({repair='full'})
+pit=plan({repair='full',consent=true})
 untilTime(pit.repairEnd-0.1)
 assert(resets==0)
 finish(pit,true)
 assert(resets==1 and status().damagedTires==0)
+assert(status().body==0 and status().report.message:find('Полный ремонт'))
+near(fuel.a.remainingVolume,13)
+near(fuel.b.remainingVolume,26)
 near(status().fuel,39)
 near(status().wear,wear)
 -- The collapsed tyre did not change during the previous, unsuccessful
@@ -213,7 +246,7 @@ local partial=status().fuel
 assert(not lock and partial>39 and partial<60)
 advance(2)
 near(status().fuel,partial)
-pit=plan({repair='full'})
+pit=plan({repair='full',consent=true})
 advance(1)
 currentPos=vec(11,20,30)
 finish(pit,false)
@@ -229,7 +262,7 @@ assert(lock)
 lock=false
 driver.pit=nil
 advance(0.5)
-pit=plan({repair='full'})
+pit=plan({repair='full',consent=true})
 advance(0.25)
 assert(lock)
 V.onReset()
@@ -308,7 +341,10 @@ controller.getController=function(name) assert(name=='wheeldamage'); return exte
 local prior=car.setPosRot
 car.setPosRot=function(...)
   prior(...)
-  for i=0,3 do damage[i],heat[i]={},{treadSurfaceTemperature=20} end
+  for i=0,3 do
+    heat[i].treadSurfaceTemperature=20 -- the external controller mutates its table in place
+    damage[i]={}
+  end
 end
 grip={}
 advance(.6)
@@ -319,7 +355,12 @@ assert(#changed==2 and changed[1]==1 and changed[2]==0)
 assert(status().tires[2].wear==0 and status().tires[4].wear==0)
 assert(status().tires[1].celsius==94 and status().tires[2].celsius==24)
 assert(status().tires[3].wear==.40 and not next(grip))
-finish(plan({repair='full'}),true)
+local heatSetter=external.setWheelThermals
+external.setWheelThermals=nil
+advance(.65)
+assert(not status().canFullRepair)
+external.setWheelThermals=heatSetter
+finish(plan({repair='full',consent=true}),true)
 advance(.65)
 assert(status().tires[3].wear==.40 and status().tires[1].celsius==94 and not next(grip))
 assert(#changed==2 and not lock)

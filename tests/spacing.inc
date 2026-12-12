@@ -19,14 +19,20 @@ local function compare(a,b)
   if a.team~=b.team then minimum.adjacent=math.min(minimum.adjacent,base) end
   if close then
     minimum.close=minimum.close+1
-    if minimum.close<=10 then
+    if minimum.close<=12 then
       log('I','gcSpacing',string.format('time %.3f %d/%d %s %d/%d %s base %.3f',now,a.team,a.id,a.task or '-',b.team,b.id,b.task or '-',math.sqrt(base)))
+      for _,meter in ipairs({a,b}) do
+        local p=meter.path
+        log('I','gcSpacing',string.format('actor %d L/R %.2f/%.2f dt %.3f previous %.2f %.2f target %.2f %.2f solved %.2f %.2f mobility %.3f',
+          meter.id,meter.left,meter.right,p.travel or 0,p.px,p.py,p.X,p.Y,p.x,p.y,p.mobility))
+      end
     end
   end
 end
 function crew.poseProbe(frame,c,id,pose,head,pelvis,chest)
   if frame~=previous then previous,groups=frame,{};minimum.frames=minimum.frames+1 end
-  local a={team=c.seed,id=id,pos=pose.pos,h=head,p=pelvis,c=chest,task=pose.task}
+  local a={team=c.seed,id=id,pos=pose.pos,h=head,p=pelvis,c=chest,task=pose.task,
+           path=c.path[id],left=c.left,right=c.right}
   local x,y=math.floor(pose.pos.x/2),math.floor(pose.pos.y/2)
   for s=x-1,x+1 do
     for t=y-1,y+1 do

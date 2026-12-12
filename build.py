@@ -18,9 +18,31 @@ def make(file,content):
         assert not z.testzip()
     print(file.name,len(content),'files',file.stat().st_size,'bytes')
 
+def textures(c, cook):
+    # Keep Blender's filenames intact in the sources. The engine's texture
+    # cooker needs its .normal suffix and resolves PNG references to DDS.
+    prefix='art/gridcrew/'
+    c[prefix+'twill.normal.png']=c.pop(prefix+'twill_n.png')
+    mats=prefix+'main.materials.json'
+    c[mats]=c[mats].replace(b'twill_n.png',b'twill.normal.png')
+    if cook:
+        return
+    folder=ROOT/'art_source/cooked'
+    checksums=json.loads((folder/'manifest.json').read_text(encoding='utf-8'))
+    for path in sorted(c):
+        if not path.startswith(prefix) or not path.endswith('.png'):
+            continue
+        name=Path(path).name
+        raw=c.pop(path)
+        dds=(folder/Path(name).with_suffix('.dds')).read_bytes()
+        if checksums.get(name)!=[hashlib.sha256(x).hexdigest() for x in (raw,dds)]:
+            raise ValueError(f'Update the cooked texture for {name}. See README_RU.md')
+        c[path[:-4]+'.dds']=dds
+
 def build(lab=False):
     base=ROOT/'dist'
     c=dict(entries('client'))
+    textures(c,lab and '--cook-textures' in sys.argv)
     sv=dict(entries('server/GridCrewServer'))
     sv['tracks/daytona.json']=c['gridcrew/daytona.json']
     # Keep the retired accessory in the Blender source only.
@@ -45,7 +67,12 @@ def build(lab=False):
         key='lua/ge/extensions/gridcrew/main.lua'
         body=c[key].decode().rstrip()
         assert body.endswith('return M')
-        harness=next(('tests/'+name+'.inc' for name in ('inspect','widget','road','approach','field','weekend','jacks','oval','repairs','daytona') if '--'+name in sys.argv),'tests/lab.inc')
+        harness=next(('tests/'+name+'.inc' for name in ('inspect','widget','road','approach','field','weekend','jacks','oval','repairs','daytona','dent') if '--'+name in sys.argv),'tests/lab.inc')
+        # A lab sampler must be installed inside shape(), never during
+        # preloading. Reject ambiguous replacements before starting a run.
+        assert c['lua/ge/extensions/gridcrew/crew.lua'].count(b'local p=pool[name]')==1
+        if harness=='tests/dent.inc':
+            c['lua/vehicle/extensions/dentProbe.lua']=(ROOT/'tests/dentProbe.inc').read_bytes()
         if '--pits-only' in sys.argv:
             assert '--field' in sys.argv
             body=body[:-8]+'M.pitsOnly=true\nreturn M'
@@ -83,6 +110,12 @@ def build(lab=False):
         if '--jacks' in sys.argv or '--repairs' in sys.argv or '--approach' in sys.argv or '--road' in sys.argv:
             c[geom]=c[geom].replace(b'local p=pool[name]',b'if M.probe then M.probe(name,pos,c,q) end\n  local p=pool[name]').replace(b'c.occupied[id]=true',b'c.occupied[id]=true; c.person=id')
             c[geom]=c[geom].replace(b'local cap=onBody(c,home)',b'local cap=onBody(c,home); c.testCap=cap')
+        if '--jacks' in sys.argv or '--approach' in sys.argv:
+            loose='lua/ge/extensions/gridcrew/tyreCrew.lua'
+            c[loose]=c[loose].replace(b"  shape(c,'wheel',center",b"  c.gripPart,c.gripIndex=part,i; shape(c,'wheel',center")
+            c[geom]=c[geom].replace(b'if M.probe then M.probe(name,pos,c,q) end',
+                b'if M.probe then M.probe(name,pos,c,q) end; M.gripProbe(c,name,pos,q,scale)')
+            body=body[:-8]+(ROOT/'tests/grip.inc').read_text(encoding='utf8')+'\nreturn M'
         c[key]=(body[:-8]+(ROOT/harness).read_text(encoding='utf8')+'\nreturn M\n').encode()
         make(ROOT/'.lab/mods/GridCrew.zip',c)
         return
@@ -105,7 +138,7 @@ def build(lab=False):
     shutil.copyfile(ROOT/'tests/RESULTS.md',base/'RESULTS.md')
     sources={prefix+'/'+name:value for prefix in ['shared','tests','client','server','art_source','launch'] for name,value in entries(prefix)
              if '__pycache__' not in name and not name.endswith('.blend1')}
-    for name in ('build.py','README_RU.md','DAYTONA_RU.md','GridCrew-Daytona.cmd',
+    for name in ('build.py','README_RU.md','DAYTONA_RU.md','STATUS_RU.md','GridCrew-Daytona.cmd',
                  'GridCrew.local.example.json','Start-GridCrewLocal.ps1'):
         sources[name]=(ROOT/name).read_bytes()
     make(base/'GridCrew_Source.zip',sources)

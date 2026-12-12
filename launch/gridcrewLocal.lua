@@ -5,6 +5,10 @@ local M={}
 local address,port='127.0.0.1',30814
 local stage,time,entered='start',0,0
 local view,listen,spawned,team,loaded,localCar,aid,done
+local model,config='cupgen7','vehicles/cupgen7/superspeedway_chevy.pc'
+function M.selectETK()
+  if stage=='start' then model,config='etkc','vehicles/etkc/race_DCT.pc' end
+end
 local function step(name)
   stage,entered=name,time
   log('I','gcLocal',name)
@@ -87,9 +91,9 @@ local function run(dt)
     if not team then return finish('No free stall') end
     local box=loaded.boxes[team]
     if be:getPlayerVehicle(0) then return finish('Vehicle already selected') end
-    spawned=core_vehicles.spawnNewVehicle('cupgen7',{config='vehicles/cupgen7/superspeedway_chevy.pc',
+    spawned=core_vehicles.spawnNewVehicle(model,{config=config,
       pos=vec3(box.pos)+vec3(0,0,.43),rot=quatFromDir(vec3(box.dir),vec3(0,0,1)),autoEnterVehicle=true})
-    if not spawned then return finish('Cup Gen 7 unavailable') end
+    if not spawned then return finish(model..' unavailable') end
     localCar=spawned:getID()
     step('spawned')
   elseif stage=='spawned' then
@@ -106,7 +110,7 @@ local function run(dt)
     if age<2.3 then return end
     for _,d in ipairs(view.drivers) do
       if d.id==aid and d.team==team and d.inPit and view.phase=='practice' then
-        guihooks.trigger('GridCrewQuickSetup',{localPractice=true})
+        guihooks.trigger('GridCrewQuickSetup',{localPractice=true,repairTest=model=='etkc'})
         return step('practice')
       end
     end
@@ -115,6 +119,7 @@ local function run(dt)
     if car and car:getID()==localCar then
       local v=require('/lua/ge/extensions/gridcrew/physics').status(localCar)
       log('I','gcLocal',string.format('Daytona T%d %s limiter=%s fuel=%.1f admin=%s',team,car:getJBeamFilename(),tostring(v.limiter),v.fuel or 0,tostring(view.admin)))
+      log('I','gcLocal',string.format('Repairs body=%s full=%s permitted=%s duration=%s',tostring(v.canBody),tostring(v.canFullRepair),tostring(view.config.fullRepair),tostring(view.config.fullTime)))
     end
     if screenshot then screenshot.doScreenshot(nil,nil,'temp/gridcrew-online','jpg') end
     finish('Ready for driver')

@@ -32,6 +32,10 @@ local function settings()
   local folder=file and file:match("^(.*[/\\])shared[/\\]race%.lua$")
   folder=folder or "Resources/Server/GridCrewServer/"
   local cfg=readJSON(folder.."config.json")
+  -- The local launcher may opt in for its own process. This grants no
+  -- operator rights and does not change the normal server configuration.
+  local ok,env=pcall(os.getenv,"GRIDCREW_FULL_REPAIR")
+  local allowFull=(cfg and cfg.fullRepair==true) or (ok and env=="1")
   if cfg and cfg.autoTrack~=false and levelName()=="daytonaspeedway" then
     local circuit=readJSON(folder.."tracks/daytona.json")
     if circuit and circuit.level==levelName() and race:command("","track",circuit,now(),true) then
@@ -43,6 +47,10 @@ local function settings()
     else
       print("[GridCrew] Проверьте tracks/daytona.json или загрузите трассу из редактора.")
     end
+  end
+  if allowFull then
+    race:command("","config",{fullRepair=true},now(),true)
+    print("[GridCrew] Full repair / "..race.config.fullTime.." s / driver confirmation required")
   end
   if not cfg or type(cfg.admins)~="table" then
     print("[GridCrew] Нет списка admins. Назначьте организатора через консоль.")
@@ -91,7 +99,10 @@ local function networkSnapshot(t)
   -- Preview and active stops use the same compact format, including late joins.
   for _,d in ipairs(state.drivers) do
     local p=d.pit
-    if p then d.pit={id=p.id,start=p.start,preview=p.preview,order=p.order,before=p.before,lead=p.lead,cue=p.cue} end
+    if p then
+      d.pit={id=p.id,start=p.start,preview=p.preview,order=p.order,before=p.before,
+             lead=p.lead,cue=p.cue,stopXY=p.stopXY}
+    end
   end
   return state
 end

@@ -310,12 +310,19 @@ local function makePlan(self,d,now,preview)
   local id=self.raceId.."-"..self.serial
   local cue=not preview and d.pit and d.pit.preview and d.pit.start or now
   if self.vacated then cue=max(cue,self.vacated[d.team] or cue) end
-  local lead=not preview and max(0,1.66-(now-cue)) or 0
+  -- The outer pair must round the bumpers if the driver books in the
+  -- stall. An early booking already supplied the crew with this time.
+  local lead=not preview and max(0,(d.order.tires and 3 or 1.66)-(now-cue)) or 0
   d.pit=self.service.plan(self.config,d.order,now,id,lead)
   d.pit.cue=cue
   d.pit.preview=preview
   d.pit.before=d.fit
   if not preview then
+    -- The remote car may still be catching up with the owner at this point.
+    -- The tyre rack needs one common stop reference, even for a late join.
+    if d.order.tires and d.pitAnchor then
+      d.pit.stopXY={d.pitAnchor[1],d.pitAnchor[2]}
+    end
     self.occupied[d.team]=d.id
     d.waiting,d.order,d.pitResult=nil,nil,nil
   end

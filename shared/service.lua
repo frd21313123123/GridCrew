@@ -1,5 +1,5 @@
 -- Pure Lua. Times are seconds on the race clock, never local frame counters.
-local M = {version='0.5.0'}
+local M = {version='0.5.1'}
 local spec = {
   F1     = {22, 3.2, 0, false, false},
   GT     = { 7, 24,  3, true, true},
@@ -49,12 +49,16 @@ function M.order(cfg,p)
   if o.compound~='Soft' and o.compound~='Medium' and o.compound~='Hard' then return nil,'Неизвестный состав' end
   if o.repair~='none' and o.repair~='body' and o.repair~='full' then return nil,'Неизвестный вид ремонта' end
   if o.repair=='full' and not cfg.fullRepair then return nil,'Организатор запретил полный ремонт' end
+  if o.repair=='full' then
+    if p.consent~=true then return nil,'Подтвердите полный ремонт' end
+    o.consent=true
+  end
   if o.repair=='none' and not o.tires and o.fuel==0 then return nil,'Выберите хотя бы одну работу' end
   if o.fuel==-1 then o.space=bounded(p.space,0,500,60) end
   -- Freeze service anchors with the booking. Remote spectators must not
   -- apply their own garage profile to the owner's car.
   if type(p.profile)=='table' then
-    for _,key in ipairs({'fuel','jack'}) do
+    for _,key in ipairs({'fuel','jack','body'}) do
       local a=p.profile[key]
       if type(a)=='table' then
         local x,y,z=bounded(a[1],-15,15),bounded(a[2],-30,30),bounded(a[3],-8,8)

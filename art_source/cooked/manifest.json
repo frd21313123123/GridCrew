@@ -1,0 +1,74 @@
+{
+  "aramid.color.png": [
+    "bfc2d4977e604ce73bde379bcb102aafaf8084cc8f373c313a94509ff57f6b52",
+    "22ba8c75d9a7269b4ce3826c5f5d7b3e45dc4e26a1c831a57793fee34fc10a5c"
+  ],
+  "aramid.data.png": [
+    "33b0054d850f62a60dcbcb160ef38f219a55dabf65e767a86c99bddf11edb6ff",
+    "0dc91493fe4267281bdaf9b6fa04b1ebbd081d8ea675f790123363fd9dbdac20"
+  ],
+  "braid.color.png": [
+    "76d37747540b4526f89f6c78ff13f996f0c206cbe8c7889638763c969182dccf",
+    "7e18b7db267ef90deb680277e0c466f3cab678d5292d6770400bed05db54393c"
+  ],
+  "braid.data.png": [
+    "2e2f5a90629faee295699963b8ab12ec35be66c7ff3aad59c5ca35a0e1a791ef",
+    "21bd074673cd42ae2faf86d0a1e5c917f4b426f4524475fdc16b91601a991dc7"
+  ],
+  "braid.normal.png": [
+    "5e825553952eb641874461219936a9f24c88beaecdeb345732aa2730bf75dd62",
+    "c48551c0dda70d1ebf4132cc5bd742989eaedab55decfbcbe903f26862a3f86d"
+  ],
+  "hide.color.png": [
+    "53060c826ddb27ae921f26f909030e06da2f4ddf8c71828ca6c76ed82a4d2ed3",
+    "46271527d3cbf44897b5c26bec086aebbd6106b781b4e1312834187633d9d07e"
+  ],
+  "hide.data.png": [
+    "aacc6ceff4682ce0f997c33982ba5cff5999654c0ec97d23cef2c4882dff5603",
+    "ecb74e0dbeca90d2db8b9db045df47b469be9de12991ae02dfc1875689d1cb6f"
+  ],
+  "hide.normal.png": [
+    "e94f2217ab591a0a02a71dd7d9bf89ee77fc1aa6c7b18b9d697504590da20885",
+    "c42b1541c39684bd5882666804421102f2ac05ee901c5254f3f742e5d2dd442b"
+  ],
+  "machined.color.png": [
+    "77cfe51017217c4613dde2028a883638a7ab41cf768d2803a11a18177c34f57b",
+    "a8b778ab2a3f1e643ffd5d46c52e26a82ba85c967780077e669815407accbb93"
+  ],
+  "machined.data.png": [
+    "73b12c4437659fabae8e60b73892c2a6e7f9dc24dd2a9f13e4b8823248aa427e",
+    "30f24fe174e46bd75462c644b4cfb4370bbdbb6d10bbbc87960331f3ef87b1a7"
+  ],
+  "machined.normal.png": [
+    "8f1cc73249d635729754935b83194a38eb0a2356cf52f542fa93286c3618625c",
+    "9c29fdfa5c5c070d853c668b7d2e6f9410888bce59b6d37344e4ad3aeb335a8d"
+  ],
+  "quilt.color.png": [
+    "a77488444f6a515deee763ac79bf8575239259a2469e09d95f893d25d985c990",
+    "1f2d46bfef936d2d1e31e7d8edefbe2d39c300c316f24701ed53a635db03b140"
+  ],
+  "quilt.data.png": [
+    "6a52223210ef032b6d8ecd62dba96e8cc1a85ced3aff551797431d94f692dd8b",
+    "310d92339eba903a1083ba2789d41ec09b410ced3bd9418cb50efcd8551c9b1f"
+  ],
+  "quilt.normal.png": [
+    "cf62a94027d574cfc653f0f1c1af2482c3df616894776613e09ab61999087d62",
+    "6cb801b84df6e9ec8243eba709d3ee91fbdd65633a75681e1d55ce670a2c51de"
+  ],
+  "slick.color.png": [
+    "6432ed35f0ef1d42115314e7da53045e0d333d7c86d1a30c7318f43261fc0e66",
+    "414de7ee94e4b55d284891b815f1c86335a4a97fffe490cd79f3d5f29a22f31a"
+  ],
+  "slick.data.png": [
+    "5a25a565b6fdb214e03002a9a67db960f708e1da67610fa75a6074bfabe9ffa6",
+    "d318ed0a0499f4a1a2cacdd112c326d791ced5e24f952d12901a3f6faee7889f"
+  ],
+  "slick.normal.png": [
+    "48918da47e9763ffba7d51d97518fe792d582cde79afe448b564a6d4a59b4e14",
+    "eba3d4fc44aa3b7cad1ad84228aa1256cefe82f3c3ec69606971e6952b5c0c5e"
+  ],
+  "twill.normal.png": [
+    "d6486b9fbdeed1f99e00d32849dfa0c9e46c12026b0e066a4ebba4afa4e708ac",
+    "a209ea0ce49da2adea6a41be6740053039fe8fa04f9705e1f009781c240b9064"
+  ]
+}

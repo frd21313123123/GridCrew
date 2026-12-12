@@ -23,23 +23,23 @@ assert not any(n.lower().startswith(('mptest/', 'gridcrewdrive/', 'backups/')) f
 assert not any(n.lower().endswith(('.toml', '.log', '.exe', '.zip', '.dll')) for n in sources)
 assert 'GridCrew.local.json' not in sources
 for name in ('GridCrew.local.example.json', 'Start-GridCrewLocal.ps1', 'GridCrew-Daytona.cmd',
-             'DAYTONA_RU.md', 'art_source/portable.py'):
+             'DAYTONA_RU.md', 'art_source/portable.py', 'art_source/collect_textures.py'):
     assert sources[name] == (root / name).read_bytes()
 assert b'File\x00' not in sources['art_source/crew_preview.png']
-assert json.loads(client['ui/modules/apps/GridCrew/app.json'])['version']=='0.5.0'
+assert json.loads(client['ui/modules/apps/GridCrew/app.json'])['version']=='0.5.1'
 assert bundle['RESULTS.md']==sources['tests/RESULTS.md']
 assert bundle['README_RU.md']==sources['README_RU.md']
 assert bundle['Resources/Client/GridCrew.zip'] == (dist/'GridCrew.zip').read_bytes()
 for path,data in plugin.items():
     assert (dist/path).read_bytes() == data == bundle['Resources/Server/'+path]
-assert json.loads(plugin['GridCrewServer/config.json']) == {'admins':[], 'autoTrack':True, 'autoPractice':True}
+assert json.loads(plugin['GridCrewServer/config.json']) == {'admins':[], 'autoTrack':True, 'autoPractice':True, 'fullRepair':False}
 for name in ['race.lua','service.lua']:
     assert client['lua/ge/extensions/gridcrew/'+name] == plugin['GridCrewServer/shared/'+name] == sources['shared/'+name]
 for n in ['GridCrew.blend','GridCrew_Animation.blend','build_animation.py','build_crew.py','build_sound.py','surfaces.py','tailoring.py']:
     assert sources['art_source/'+n] == (root/'art_source'/n).read_bytes()
 for contents in [client,plugin]:
     for path,b in contents.items():
-        assert not path.endswith(('.inc','.blend','.py','.log'))
+        assert not path.endswith(('.inc','.blend','.py','.log','dentProbe.lua'))
         if path.endswith('.lua'):
             assert all(x not in b for x in [b'gcLab',b'gcRoad',b'gcLane',b'gcWidget',b'gcField',b'gcJacks',b'gcOval',b'gcWeekend',b'gcRepair',b'gcFilm',b'gcMix',b'gcDaytona',b'gcLive',b'gcLocal',b'M.clip',b'M.probe',b'M.liftCount',b'shutdown(',b'screenshot.doScreenshot'])
 assert client['lua/ge/extensions/gridcrew/main.lua'] == sources['client/lua/ge/extensions/gridcrew/main.lua']
@@ -56,8 +56,16 @@ for mode in ('Grip','Open','Carry'):
         assert any(n.endswith('/glove'+mode+hand+'.dae') for n in client)
 for material in ('quilt','braid','machined','slick','hide'):
     for slot in ('normal','color','data'):
-        assert 'art/gridcrew/'+material+'.'+slot+'.png' in client
-assert any(n.endswith('/forearmLeft.dae') for n in client) and 'art/gridcrew/twill_n.png' in client
+        assert 'art/gridcrew/'+material+'.'+slot+'.dds' in client
+assert any(n.endswith('/forearmLeft.dae') for n in client) and 'art/gridcrew/twill.normal.dds' in client
+assert not any(n.startswith('art/gridcrew/') and n.endswith('.png') for n in client)
+materials=json.loads(client['art/gridcrew/main.materials.json'])
+for mat in materials.values():
+    for stage in mat['Stages']:
+        for key in ('baseColorMap','normalMap','roughnessMap'):
+            if key in stage:
+                ref=stage[key]
+                assert ref.endswith('.png') and client[ref[1:-4]+'.dds'].startswith(b'DDS ')
 meshes=sorted(n for n in client if n.endswith('.dae'))
 revision=sha256(b''.join(client[n] for n in meshes)).hexdigest()[:12]
 assert all(n.startswith('art/gridcrew/mesh_'+revision+'/') for n in meshes)

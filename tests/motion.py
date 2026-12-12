@@ -35,3 +35,20 @@ for person,r in sorted(people.items()):
                 print(stamp(b),'%.2f %.2f %.2f %.2f'% (values[i],angular[i],b[1],b[2]))
 summaries=[json.loads(s[8:]) for s in records if s.startswith('SUMMARY ')]
 if summaries:print(summaries[-1])
+if '--check' in sys.argv:
+    assert len(summaries)==1 and '|E|GELua.gridcrew_main.gcLane|' not in data
+    result=summaries[0]
+    assert marks['CUE'] < marks['ENTER'] < marks['SERVICE'] < marks['4'] < marks['5']
+    assert result['entry']>20 and result['returning']>8 and result['gap']==0
+    assert len(result['stored'])==4 and all(offset < -2.1 for offset in result['stored'])
+    if 'rows' in result:
+        positions=list(zip(result['stored'],result['rows']))
+        assert len(positions)==4 and min(math.dist(p,q) for i,p in enumerate(positions) for q in positions[:i])>.68
+    spacing=[dict(re.findall(r'(\w+)=([0-9.]+)',r)) for r in records if r.startswith('spacing ')]
+    assert len(spacing)==1 and int(spacing[0]['close'])==0
+    moves=[line.split('gcGrip| WHEEL ')[1].split() for line in data.splitlines() if 'gcGrip| WHEEL ' in line]
+    assert 'gcGrip| SOCKET ' not in data and len(moves)>100
+    assert {str(i)+k for i in range(1,5) for k in ('fresh','used')} <= {x[1] for x in moves}
+    peak=max(float(x[-1]) for x in moves)
+    assert 0<=peak<=.04
+    print('All four wheels back in the garage,',len(moves),'moving samples, peak gap %.2f mm'%(peak*1000))

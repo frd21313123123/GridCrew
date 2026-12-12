@@ -2,6 +2,7 @@
 * -text
 *.blend binary
 *.png binary
+*.dds binary
 *.jpg binary
 *.ogg binary
 *.mp4 binary

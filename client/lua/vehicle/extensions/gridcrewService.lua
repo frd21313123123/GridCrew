@@ -223,65 +223,125 @@ local function swap(p, data)
   p.tiresDone = count == 4
 end
 
--- Limit straightening to ordinary external panel beams, never suspension,
--- chassis, wheels, hydros or preloaded members. A separated part stays broken.
+-- A small plastic dent changes the *rest* length even when the beam has
+-- no damage tracker and getBeamDeformation() still returns zero. Compare
+-- to the immutable reference length, not to the current node separation.
+-- The latter also changes with gravity, moving doors and a running engine.
+local tolerance = 0.0005
+local function partName(b)
+  return string.lower(b.partOrigin or (b.partPath or ''):match('[^/]+$') or '')
+end
+local function exterior(part)
+  return part:find('fender') or part:find('bumper') or part:find('door') or
+    part:find('hood') or part:find('bonnet') or part:find('trunk') or part:find('quarterpanel') or
+    part:find('tailgate') or part:find('hatch') or part:find('sideskirt')
+end
+
 local function discoverPanels()
   local panels = {}
+  if not (obj.getBeamRestLength and obj.setBeamLength and obj.beamIsBroken) then return panels end
   for _, b in pairs(v.data.beams or {}) do
-    local part = string.lower(b.partOrigin or (b.partPath or ''):match('[^/]+$') or '')
+    local part = partName(b)
     local wing = part:find('spoiler') or part:find('_wing') or part:find('bigwing') or part:find('rearwing')
-    local panel = part:find('fender') or part:find('bumper') or part:find('door') or
-      part:find('hood') or part:find('trunk') or part:find('quarterpanel') or part:find('tailgate')
-    if (wing or panel) and not (part:find('glass') or part:find('support') or part:find('hinge')) and
-        (b.beamType or 0) == 0 and not b.wheelID and not b.precompressionRange and (b.beamPrecompression or 1) == 1 then
-      local rest = obj:getOriginalNodePositionRelative(b.id1):distance(obj:getOriginalNodePositionRelative(b.id2))
+    if (wing or exterior(part)) and not (part:find('glass') or part:find('support') or part:find('hinge')
+        or part:find('light') and not part:find('lightweight') or part:find('reinforcement') or part:find('radiator')
+        or part:find('suspension') or part:find('frame') or part:find('latch') or part:find('strut')) and
+        (b.beamType or 0) == 0 and not b.wheelID and not b.precompressionRange and not b.beamPrecompressionRange
+        and (b.beamPrecompression or 1) == 1 and b.id1 and b.id2 then
+      local rest = obj.getBeamRefLength and obj:getBeamRefLength(b.cid)
+      if not number(rest) then
+        rest = obj:getOriginalNodePositionRelative(b.id1):distance(obj:getOriginalNodePositionRelative(b.id2))
+      end
       if rest > 0.03 then
-        panels[#panels + 1] = {cid = b.cid, wing = wing ~= nil, rest = rest}
+        panels[#panels + 1] = {cid = b.cid, a = b.id1, b = b.id2, wing = wing ~= nil, rest = rest, part = part}
       end
     end
   end
   return panels
 end
 
-local function inspectPanels(p, data)
+local function attached(b)
+  local ref = v.data.refNodes and v.data.refNodes[0]
+  return not (ref and ref.ref and obj.inSameNodeCluster) or
+    (obj:inSameNodeCluster(b.a,ref.ref) and obj:inSameNodeCluster(b.b,ref.ref))
+end
+
+local function inspectPanels(p)
   local body, bodyCount, wingCount, wingDamage, wingBroken = 0, 0, 0, false, false
+  local parts, count, broken, point, most, seen = {}, 0, 0, nil, 0, {}
+  local function locate(id)
+    if seen[id] or not obj.getNodePositionRelative then return end
+    seen[id] = true
+    local rest = obj:getOriginalNodePositionRelative(id)
+    local offset = obj:getNodePositionRelative(id):distance(rest)
+    if offset > most and offset < 0.6 then
+      -- Vehicle Lua uses left/back/up, the crew uses right/forward/up.
+      most, point = offset, {-rest.x,-rest.y,rest.z}
+    end
+  end
   for _, b in ipairs(state.panels) do
     if b.wing then wingCount = wingCount + 1 else bodyCount = bodyCount + 1 end
     if obj:beamIsBroken(b.cid) then
-      if b.wing then wingDamage, wingBroken = true, true end
+      if b.wing then wingDamage, wingBroken = true, true else broken = broken + 1 end
     else
       local current = obj:getBeamRestLength(b.cid)
       local delta = b.rest - current
-      if abs(delta) > 0.0005 and abs(obj:getBeamDeformation(b.cid)) > 0.0001 then
-        if b.wing then wingDamage = true else body = body + 1 end
-        if p and not b.wing and data.repair == 'body' then
-          local limit = min(0.025, b.rest * 0.08)
-          p.targets[#p.targets + 1] = {cid = b.cid, from = current, amount = min(limit, max(-limit, delta * 0.7))}
+      if abs(delta) > tolerance then
+        if b.wing then
+          wingDamage = true
+        elseif not attached(b) then
+          broken = broken + 1
+        else
+          body = body + 1
+          if not parts[b.part] then count, parts[b.part] = count + 1, true end
+          if p then p.targets[#p.targets + 1] = {beam = b, from = current, amount = delta} end
+          locate(b.a)
+          locate(b.b)
         end
       end
     end
   end
   state.body, state.canBody = body, bodyCount > 0
+  state.dented, state.bodyBroken, state.bodyPoint = count, broken, point
   state.wingSupported, state.wingDamaged, state.wingBroken = wingCount > 0, wingDamage, wingBroken
-  state.inspectIn = 1
+  state.inspectIn = 0.5
 end
 
 local function straighten(p, data, dt)
   if not p.targets then
     p.targets = {}
-    inspectPanels(p, data)
-    if data.repair == 'body' and not state.canBody then warn(p, 'Не распознаны наружные панели') end
+    inspectPanels(p)
+    if #p.targets == 0 then
+      p.repaired = true
+      p.noDent = state.bodyBroken > 0 and 'Есть разрывы. Нужен полный ремонт' or 'Доступных вмятин нет'
+      if not data.tires and data.fuel == 0 then warn(p,p.noDent) end
+      return
+    end
   end
   -- Limit each increment, including the first frame after a lag spike.
-  local step = min(0.001, dt * 0.012)
+  -- Leave time for the solver to settle and read back the physical result.
+  local step = min(0.001, dt * 0.025)
+  local progress = min(1, data.repairProgress / 0.9)
+  local improved, fixed = 0, data.repairProgress >= 1 and {} or nil
   for _, t in ipairs(p.targets) do
-    if not obj:beamIsBroken(t.cid) then
-      local current = obj:getBeamRestLength(t.cid)
-      local delta = t.from + data.repairProgress * t.amount - current
-      if abs(delta) > 0.00001 then obj:setBeamLength(t.cid, current + min(step, max(-step, delta))) end
+    local b = t.beam
+    if not obj:beamIsBroken(b.cid) and attached(b) then
+      local current = obj:getBeamRestLength(b.cid)
+      local delta = t.from + progress * t.amount - current
+      if data.repairProgress < 1 and abs(delta) > 0.00001 then
+        obj:setBeamLength(b.cid, current + min(step, max(-step, delta)))
+      end
+      if fixed and abs(b.rest - current) + 0.0001 < abs(t.amount) then
+        improved, fixed[b.part] = improved + 1, true
+      end
     end
   end
   p.repaired = data.repairProgress >= 1
+  if p.repaired then
+    p.panels = 0
+    for _ in pairs(fixed) do p.panels = p.panels + 1 end
+    if improved == 0 then warn(p,'Рихтовка не помогла. Нужен полный ремонт') end
+  end
 end
 
 local function holding()
@@ -417,7 +477,15 @@ end
 local function report(p, failed)
   local ok = not failed and #p.errors == 0
   local text = p.errors[1] or 'Обслуживание завершено'
-  if ok and p.added > 0 then text = string.format('Готово, залито %.1f л', p.added) end
+  if ok then
+    if p.fullDone then text = 'Полный ремонт выполнен'
+    elseif p.noDent then text = p.noDent
+    elseif p.panels then
+      text = 'Выправлено панелей — '..p.panels
+      if state.bodyBroken > 0 or state.body > 0 then text = text..'. Остались повреждения' end
+    end
+    if p.added > 0 then text = text..string.format('. Залито %.1f л', p.added) end
+  end
   state.report = {pitId = p.id, ok = ok, message = text, fitted = p.fitted}
   state.publishIn = 0
 end
@@ -435,8 +503,24 @@ local function sendStatus(status)
     obj:getId(), state.token, serialize(status)))
 end
 
+-- A reset is irreversible. Refuse it before starting if we cannot put the
+-- old fuel in the same stores or restore a third-party tyre controller.
+local function canRestore(list,unsupported)
+  if unsupported then return false end
+  local api = state.external
+  if api and (type(api.setWheelDamage)~='function' or type(api.setWheelThermals)~='function') then return false end
+  local seen={}
+  for _,tank in ipairs(list) do
+    if not tank.name or seen[tank.name] or tank.remainingVolume<0 or tank.remainingVolume>tank.capacity+.01 then
+      return false
+    end
+    seen[tank.name]=true
+  end
+  return true
+end
+
 local function publish()
-  local _, fuel, capacity, leak, unsupported = tanks()
+  local list, fuel, capacity, leak, unsupported = tanks()
   local p = state.pit
   local status = {
     limiter = state.limiter and state.limiter.kmh,
@@ -445,8 +529,9 @@ local function publish()
     tireCount = #state.tires, externalTires=state.external~=nil, wear = 0, compound = 'Medium', damagedTires = 0, tires = {},
     work = p and p.fitted > 0 and {pitId=p.id,fitted=p.fitted} or nil,
     canTires = #state.tires == 4, body = state.body, canBody = state.canBody,
+    dented = state.dented, bodyBroken = state.bodyBroken, bodyPoint = state.bodyPoint,
     wingSupported = state.wingSupported, wingDamaged = state.wingDamaged, wingBroken = state.wingBroken,
-    canFullRepair = not unsupported, warnings = {}
+    canFullRepair = canRestore(list,unsupported), warnings = {}
   }
   for index, tire in ipairs(state.tires) do
     local w = wheels.wheels[tire.id]
@@ -476,8 +561,8 @@ end
 
 local function requestFullRepair(p, data)
   local list, _, _, _, unsupported = tanks()
-  if not data.allowReset or unsupported then
-    warn(p, unsupported and 'Не удалось сохранить запас топлива' or 'Полный ремонт запрещён')
+  if not data.allowReset or not canRestore(list,unsupported) then
+    warn(p, data.allowReset and 'Не удаётся сохранить топливо или состояние шин' or 'Полный ремонт запрещён')
     p.repaired = true
     return
   end
@@ -487,17 +572,19 @@ local function requestFullRepair(p, data)
     for i,tire in ipairs(state.tires) do
       local ok,damage=pcall(api.getWheelDamage,tire.id)
       local valid,heat=pcall(api.getWheelThermals,tire.id)
-      if not (ok and valid and type(damage)=='table' and type(heat)=='table'
-        and type(api.setWheelDamage)=='function' and type(api.setWheelThermals)=='function') then
+      if not (ok and valid and type(damage)=='table' and type(heat)=='table') then
         warn(p,'Полный ремонт отменён. Невозможно сохранить данные внешних шин')
         p.repaired=true
         return
       end
-      local copy={}
+      local copy,temps={},{}
       for k,n in pairs(damage) do copy[k]=n end
-      p.kept[i]={id=tire.id,damage=copy,heat=heat}
+      for k,n in pairs(heat) do temps[k]=n end
+      p.kept[i]={id=tire.id,damage=copy,heat=temps}
     end
   end
+  inspectPanels()
+  p.damageBefore = state.body + state.bodyBroken
   p.restore = {}
   for _, tank in ipairs(list) do p.restore[tank.name] = tank.remainingVolume end
   p.resetPending, p.resetWait, state.publishIn = true, 0, 0
@@ -518,7 +605,8 @@ local function afterReset()
     abort(p, 'Обслуживание прервано сбросом машины')
     return
   end
-  local list = tanks()
+  local list,_,_,_,unsupported = tanks()
+  if not canRestore(list,unsupported) then warn(p,'Изменился состав баков') end
   p.checkFuel = 0
   for _, tank in ipairs(list) do
     local amount = p.restore[tank.name]
@@ -531,12 +619,12 @@ local function afterReset()
   end
   if p.kept then
     for _,saved in ipairs(p.kept) do
-      local ok=pcall(state.external.setWheelDamage,saved.id,saved.damage)
-      local valid=pcall(state.external.setWheelThermals,saved.id,saved.heat)
-      if not ok or not valid then warn(p,'Контроллер не восстановил состояние шины') end
+      local ok,result=pcall(state.external.setWheelDamage,saved.id,saved.damage)
+      local valid,heat=pcall(state.external.setWheelThermals,saved.id,saved.heat)
+      if not ok or not valid or result==false or heat==false then warn(p,'Контроллер не восстановил состояние шины') end
     end
   end
-  p.resetPending, p.repaired = false, true
+  p.resetPending, p.repaired, p.fullDone = false, true, true
   if not p.cancelled then
     controller.setFreeze(1)
     p.wait = 0
@@ -565,8 +653,16 @@ local function runService(dt)
   if not p.liftCancelled and data.lift then jack(p,data) end
   if state.report then return end
   if p.checkFuel then
-    local _, amount = tanks()
+    local list, amount = tanks()
     if abs(amount - p.checkFuel) > 0.05 then warn(p, 'Игра не подтвердила уровень топлива') end
+    if p.fullDone then
+      for _,tank in ipairs(list) do
+        local expected=p.restore[tank.name]
+        if not expected or abs(tank.remainingVolume-expected)>.05 then warn(p,'Проверьте топливо в баках') end
+        if tank.name then p.restore[tank.name]=nil end
+      end
+      if next(p.restore) then warn(p,'Изменился состав баков') end
+    end
     p.checkFuel = nil
   end
   refuel(p, data)
@@ -580,6 +676,9 @@ local function runService(dt)
   end
   if p.tiresDone and p.fuelDone and not p.checkFuel and p.repaired then
     inspectPanels()
+    if p.fullDone and p.damageBefore>0 and state.body+state.bodyBroken>=p.damageBefore then
+      warn(p,'Игра не подтвердила восстановление кузова')
+    end
     report(p)
   end
 end

@@ -1,0 +1,467 @@
+{
+  "pilot": [
+    {
+      "order": 103.386,
+      "changes": [
+        103.988,
+        112.115,
+        117.616
+      ],
+      "release": 119.648,
+      "tyres": [
+        "Soft",
+        "Soft",
+        "Soft",
+        "Soft"
+      ],
+      "parked": [
+        [
+          -3.14,
+          -3.22
+        ],
+        [
+          -3.14,
+          -1.33
+        ],
+        [
+          -3.13,
+          0.62
+        ],
+        [
+          -3.13,
+          3.23
+        ]
+      ],
+      "atAxles": 4,
+      "samples": 153,
+      "minCrew": 5,
+      "maxCrew": 5,
+      "minDetail": 5,
+      "maxDetail": 5
+    },
+    {
+      "order": 144.387,
+      "changes": [
+        152.102,
+        157.793,
+        163.327
+      ],
+      "release": 165.359,
+      "tyres": [
+        "Hard",
+        "Hard",
+        "Hard",
+        "Hard"
+      ],
+      "parked": [
+        [
+          -3.14,
+          -3.22
+        ],
+        [
+          -3.14,
+          -1.52
+        ],
+        [
+          -3.14,
+          0.39
+        ],
+        [
+          -3.13,
+          3.23
+        ]
+      ],
+      "atAxles": 4,
+      "samples": 188,
+      "minCrew": 5,
+      "maxCrew": 5,
+      "minDetail": 0,
+      "maxDetail": 5
+    },
+    {
+      "order": 186.735,
+      "changes": [
+        187.346,
+        195.46,
+        200.961
+      ],
+      "release": 202.995,
+      "tyres": [
+        "Medium",
+        "Medium",
+        "Medium",
+        "Medium"
+      ],
+      "parked": [
+        [
+          -3.14,
+          -3.22
+        ],
+        [
+          -3.14,
+          -2.29
+        ],
+        [
+          -3.14,
+          0.43
+        ],
+        [
+          -3.13,
+          3.23
+        ]
+      ],
+      "atAxles": 4,
+      "samples": 153,
+      "minCrew": 5,
+      "maxCrew": 5,
+      "minDetail": 5,
+      "maxDetail": 5
+    }
+  ],
+  "observer": [
+    {
+      "order": 103.386,
+      "changes": [
+        103.988,
+        112.115,
+        117.616
+      ],
+      "release": 119.648,
+      "tyres": [
+        "Soft",
+        "Soft",
+        "Soft",
+        "Soft"
+      ],
+      "parked": [
+        [
+          -3.14,
+          -3.22
+        ],
+        [
+          -3.14,
+          -1.33
+        ],
+        [
+          -3.13,
+          0.62
+        ],
+        [
+          -3.13,
+          3.23
+        ]
+      ],
+      "atAxles": 4,
+      "samples": 153,
+      "minCrew": 5,
+      "maxCrew": 5,
+      "minDetail": 5,
+      "maxDetail": 5
+    },
+    {
+      "order": 144.387,
+      "changes": [
+        152.102,
+        157.793,
+        163.327
+      ],
+      "release": 165.359,
+      "tyres": [
+        "Hard",
+        "Hard",
+        "Hard",
+        "Hard"
+      ],
+      "parked": [
+        [
+          -3.14,
+          -3.22
+        ],
+        [
+          -3.14,
+          -1.51
+        ],
+        [
+          -3.13,
+          0.4
+        ],
+        [
+          -3.13,
+          3.23
+        ]
+      ],
+      "atAxles": 4,
+      "samples": 188,
+      "minCrew": 5,
+      "maxCrew": 5,
+      "minDetail": 5,
+      "maxDetail": 5
+    },
+    {
+      "order": 186.735,
+      "changes": [
+        187.346,
+        195.46,
+        200.961
+      ],
+      "release": 202.995,
+      "tyres": [
+        "Medium",
+        "Medium",
+        "Medium",
+        "Medium"
+      ],
+      "parked": [
+        [
+          -3.14,
+          -3.22
+        ],
+        [
+          -3.14,
+          -2.29
+        ],
+        [
+          -3.14,
+          0.43
+        ],
+        [
+          -3.13,
+          3.23
+        ]
+      ],
+      "atAxles": 4,
+      "samples": 153,
+      "minCrew": 5,
+      "maxCrew": 5,
+      "minDetail": 5,
+      "maxDetail": 5
+    }
+  ],
+  "combined": [
+    {
+      "DENT": {
+        "stops": 3,
+        "now": 225.95436096191,
+        "ok": true,
+        "held": false,
+        "fuel": 9.99490524,
+        "compound": "Medium",
+        "limit": 88,
+        "body": 1,
+        "driftXY": 0.002892452264084156,
+        "driftZ": 0.0007934999999861247,
+        "broken": 0,
+        "plastic": 1,
+        "hit": 0.016505811035816
+      },
+      "MID": {
+        "stops": 3,
+        "now": 244.58839416504,
+        "start": 228.55166625977,
+        "repair": "body",
+        "point": [
+          0.6100000143,
+          0.8799999952,
+          0.4100000262
+        ],
+        "held": true,
+        "fuel": 15.98707804,
+        "compound": "\u0420\u0430\u0437\u043d\u044b\u0435",
+        "limit": 88,
+        "body": 1,
+        "driftXY": 0.0005081699912413,
+        "driftZ": 0.000976599999944483,
+        "broken": 0,
+        "plastic": 1,
+        "hit": 0.0077471997011298
+      },
+      "PART": {
+        "stops": 4,
+        "now": 255.66789245605,
+        "ok": true,
+        "held": false,
+        "fuel": 15.98246058,
+        "compound": "\u0420\u0430\u0437\u043d\u044b\u0435",
+        "limit": 88,
+        "body": 0,
+        "driftXY": 0.0005081699912413,
+        "driftZ": 0.000976599999944483,
+        "broken": 0,
+        "plastic": 0,
+        "hit": 1.3474077868784e-05
+      },
+      "HARD": {
+        "stops": 4,
+        "now": 261.8576965332,
+        "ok": true,
+        "held": false,
+        "fuel": 15.98012785,
+        "compound": "\u0420\u0430\u0437\u043d\u044b\u0435",
+        "limit": 88,
+        "body": 29,
+        "driftXY": 0.00041199999998298154,
+        "driftZ": 0.0002441999999973632,
+        "broken": 1,
+        "plastic": 35,
+        "hit": 0.17294613678588
+      },
+      "WORK": {
+        "stops": 4,
+        "now": 266.44808959961,
+        "start": 264.26416015625,
+        "repair": "full",
+        "point": [
+          0.6100000143,
+          -0.2199999988,
+          0.4250000119
+        ],
+        "before": [
+          "Soft",
+          "Medium",
+          "Soft",
+          "Medium"
+        ],
+        "held": true,
+        "fuel": 15.9778473,
+        "compound": "\u0420\u0430\u0437\u043d\u044b\u0435",
+        "limit": 88,
+        "body": 29,
+        "driftXY": 0.0,
+        "driftZ": 0.0,
+        "broken": 1,
+        "plastic": 35,
+        "hit": 0.17292915037592
+      },
+      "BEFORE": {
+        "stops": 4,
+        "now": 312.80456542969,
+        "start": 264.26416015625,
+        "repair": "full",
+        "point": [
+          0.6100000143,
+          -0.2199999988,
+          0.4250000119
+        ],
+        "before": [
+          "Soft",
+          "Medium",
+          "Soft",
+          "Medium"
+        ],
+        "held": true,
+        "fuel": 15.95871998,
+        "compound": "\u0420\u0430\u0437\u043d\u044b\u0435",
+        "limit": 88,
+        "body": 29,
+        "driftXY": 0.0,
+        "driftZ": 0.0,
+        "broken": 1,
+        "plastic": 35,
+        "hit": 0.17293425009183
+      },
+      "FULL": {
+        "stops": 5,
+        "now": 336.61575317383,
+        "ok": true,
+        "held": false,
+        "fuel": 15.94901084,
+        "compound": "\u0420\u0430\u0437\u043d\u044b\u0435",
+        "limit": 88,
+        "body": 0,
+        "driftXY": 0.0010990232981831567,
+        "driftZ": 0.01586910000003172,
+        "broken": 0,
+        "plastic": 0,
+        "hit": 5.1945586845187e-05
+      }
+    },
+    {
+      "DENT": {
+        "stops": 3,
+        "now": 225.95436096191,
+        "ok": true,
+        "broken": 0,
+        "plastic": 0,
+        "hit": 0
+      },
+      "MID": {
+        "stops": 3,
+        "now": 243.59326171875,
+        "start": 228.55166625977,
+        "repair": "body",
+        "point": [
+          0.6100000143,
+          0.8799999952,
+          0.4100000262
+        ],
+        "broken": 0,
+        "plastic": 0,
+        "hit": 0
+      },
+      "PART": {
+        "stops": 4,
+        "now": 255.66789245605,
+        "ok": true,
+        "broken": 0,
+        "plastic": 0,
+        "hit": 0
+      },
+      "HARD": {
+        "stops": 4,
+        "now": 262.06997680664,
+        "ok": true,
+        "broken": 0,
+        "plastic": 0,
+        "hit": 0
+      },
+      "WORK": {
+        "stops": 4,
+        "now": 267.24438476562,
+        "start": 264.26416015625,
+        "repair": "full",
+        "point": [
+          0.6100000143,
+          -0.2199999988,
+          0.4250000119
+        ],
+        "before": [
+          "Soft",
+          "Medium",
+          "Soft",
+          "Medium"
+        ],
+        "broken": 0,
+        "plastic": 0,
+        "hit": 0
+      },
+      "BEFORE": {
+        "stops": 4,
+        "now": 312.80456542969,
+        "start": 264.26416015625,
+        "repair": "full",
+        "point": [
+          0.6100000143,
+          -0.2199999988,
+          0.4250000119
+        ],
+        "before": [
+          "Soft",
+          "Medium",
+          "Soft",
+          "Medium"
+        ],
+        "broken": 0,
+        "plastic": 0,
+        "hit": 0
+      },
+      "FULL": {
+        "stops": 5,
+        "now": 336.47146606445,
+        "ok": true,
+        "broken": 0,
+        "plastic": 0,
+        "hit": 0
+      }
+    }
+  ]
+}

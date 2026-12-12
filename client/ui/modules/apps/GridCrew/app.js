@@ -26,15 +26,27 @@ angular.module('beamng.apps').directive('gridCrew', function() {
       s.order={tires:true,compound:'Medium',fuel:0,repair:'none',consent:false}
       s.corners=[true,true,true,true]
       s.selection=function(){return s.corners.reduce(function(m,v,i){return m+(v?1<<i:0)},0)}
+      s.chooseRepair=function(mode){
+        if(mode!==s.order.repair) s.order.consent=false
+        s.order.repair=mode
+      }
+      s.canOrder=function(){
+        var o=s.order, c=s.a.config||{}
+        if(o.repair==='full' && !(o.consent && c.fullRepair && s.v.canFullRepair)) return false
+        if(o.repair==='body' && !(s.v.canBody && s.v.body>0)) return false
+        if(o.tires && !s.selection()) return false
+        if(o.tires && s.v.canTires===false && o.repair!=='full') return false
+        return o.repair!=='none' || o.tires || (c.refuel && s.v.canFuel && (s.topUp || o.fuel>0))
+      }
       s.submitOrder=function(){
+        if(!s.canOrder()) return
         var o=angular.copy(s.order)
         if(o.tires){
           o.wheelMask=s.selection()
           if(!o.wheelMask) return
         }
         o.fuel=s.topUp?-1:(Number(o.fuel)||0)
-        if(!s.a.config.refuel) o.fuel=0
-        if(o.repair==='full' && !o.consent) return
+        if(!s.a.config.refuel || s.v.canFuel===false) o.fuel=0
         s.send('order',o)
         s.order.consent=false
       }
@@ -47,7 +59,7 @@ angular.module('beamng.apps').directive('gridCrew', function() {
         if(!pt) pt=s.profile.point==='fuel'?[-0.9,-1.3,0.6]:[0,2,-0.23]
         s.profile.x=pt[0];s.profile.y=pt[1];s.profile.z=pt[2]
       }
-      var prev,prevEditor,model,entry,suggested
+      var prev,prevEditor,model,entry,suggested,consentFor
       function availableStalls(d,row) {
         s.freeTeam=null; s.boxUsers={}; s.hasBox={}
         if(!d.mp || !d.online || !d.stalls || !d.stalls.length) return
@@ -78,6 +90,9 @@ angular.module('beamng.apps').directive('gridCrew', function() {
             s.user.team=s.me.team
             if(!d.mp) s.user.name=s.me.name
           }
+          var target=[s.a.boot,s.a.raceId,currentEntry,d.model,(s.a.config||{}).fullTime].join('/')
+          if(target!==consentFor || !d.online || !(s.a.config||{}).fullRepair || !s.v.canFullRepair) s.order.consent=false
+          consentFor=target
           entry=currentEntry
           availableStalls(d,row)
           s.flag=s.me.flag||s.a.flag
@@ -101,7 +116,7 @@ angular.module('beamng.apps').directive('gridCrew', function() {
             var p=s.live
             if(d.now>=p.tireStart && d.now<p.tireEnd) s.work='Смена шин'
             if(d.now>=p.fuelStart && d.now<p.fuelEnd) s.work+=(s.work?' + ':'')+'Заправка'
-            if(d.now>=p.repairStart && d.now<p.repairEnd) s.work='Ремонт'
+            if(d.now>=p.repairStart && d.now<p.repairEnd) s.work=p.order.repair==='full'?'Полный ремонт':'Рихтовка'
             if(!s.work) s.work=d.now<(p.ready||p.start)+1.4?'Подготовка':'Выход из бокса'
           }
           if(model!==d.model){model=d.model; s.readPoint()}
@@ -120,8 +135,13 @@ angular.module('beamng.apps').directive('gridCrew', function() {
         s.$evalAsync(function(){
           if(s.quickSet || (s.d.mp && !(request && request.localPractice)) || s.a.phase!=='practice' || !s.me.id || s.live) return
           s.quickSet=true
-          s.order.compound='Soft'
-          s.order.fuel=s.a.config.refuel ? 10 : 0
+          if(request && request.repairTest){
+            s.order.tires=false
+            s.order.fuel=0
+          } else {
+            s.order.compound='Soft'
+            s.order.fuel=s.a.config.refuel ? 10 : 0
+          }
           s.closed=false
           s.selectTab('pit')
         })

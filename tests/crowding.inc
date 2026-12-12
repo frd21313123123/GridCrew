@@ -11,7 +11,7 @@ function checkBody(c,id,pose,target)
  list[id]={name=tostring(id)..'-'..(pose.task or 'hand'),foot=pose.pos,task=pose.task or 'hand',c=pose.crouch,pose=pose,target=target}
  peak=math.max(peak,pose.actual or 0)
  local work=pose.task=='gun' or pose.task=='airplug' or pose.task=='lever' or pose.task=='tyre' or pose.task=='nozzle'
- if work and pose.crouch>.655 and (pose.actual or 0)<.1 then 
+ if target and work and pose.crouch>.655 and (pose.actual or 0)<.1 then
    reachError=math.max(reachError,((pose.pos.x-target.x)^2+(pose.pos.y-target.y)^2)^.5)
  end
 end
@@ -30,10 +30,13 @@ local function measure(t,n,phase)
    local b=list[j]
    local d2=sq(a.foot,b.foot)
    if d2<2.1 then
-    local h2,c2,b2=sq(a.head,b.head),sq(a.chest,b.chest),sq(a.hip,b.hip)
+    local both=a.head and b.head
+    assert(both or field or distant,'missing detailed pose')
+    local h2=both and sq(a.head,b.head) or 100
+    local c2,b2=both and sq(a.chest,b.chest) or 100,both and sq(a.hip,b.hip) or 100
     local f,h,r=math.sqrt(d2),math.sqrt(h2),math.sqrt(math.min(c2,b2))
     minDist,minHead,minChest=math.min(f,minDist),math.min(h,minHead),math.min(r,minChest)
-    local seg=math.sqrt(math.min(sq(a.head,b.chest),sq(a.chest,b.head),sq(a.hip,b.chest),sq(a.chest,b.hip)))
+    local seg=both and math.sqrt(math.min(sq(a.head,b.chest),sq(a.chest,b.head),sq(a.hip,b.chest),sq(a.chest,b.hip))) or 10
     minSeg=math.min(seg,minSeg)
     if f<.53 or h<.33 or r<.412 or seg<.36 then
      close=true
@@ -55,9 +58,10 @@ local function measure(t,n,phase)
 end
 local roadOnly=castRayStatic
 local function wallAt(edge)
+ local side=rightWall and 1 or -1
  return function(p,dir,limit)
-   if dir.x<-.8 and p.z<.68 then return math.min(limit,(p.x+edge)/-dir.x) end
-   if p.x< -edge and dir.z<-.8 then return math.min(limit,(p.z-.68)/-dir.z) end
+   if dir.x*side>.8 and p.z<.68 then return math.min(limit,(edge-side*p.x)/(dir.x*side)) end
+   if p.x*side>edge and dir.z<-.8 then return math.min(limit,(p.z-.68)/-dir.z) end
    return roadOnly(p,dir,limit)
  end
 end
@@ -79,7 +83,8 @@ local function scenario(series,crewSize,mask,hz,custom,seed,rewind,wall)
  local first=true
  while t<full.finish+4.4 do
   local dt=(rewind and (.77+.53*math.sin(11.9*t)+.21*math.cos(3.43*t)) or 1)/hz
-  crew.beginFrame(dt)
+  if distant then camera=vec3(19,0,2) end
+  crew.beginFrame(dt,(field or distant) and 264 or nil)
   list={}
   visible={}
   local phase=t<6 and 'idle' or t<9 and 'deploy' or t<full.tireEnd and 'tyres' or t<full.finish and 'panel' or 'home'
@@ -93,7 +98,7 @@ local function scenario(series,crewSize,mask,hz,custom,seed,rewind,wall)
   measure(t,cfg.crew,phase)
   if wall and check then
    for _,a in ipairs(list) do
-    assert(a.foot.x> -wall+.22 and a.foot.z<.20,name..' wall '..a.name..' '..tostring(t)..' x='..a.foot.x)
+    assert(a.foot.x*(rightWall and 1 or -1)<wall-.22 and a.foot.z<.20,name..' wall '..a.name..' '..tostring(t)..' x='..a.foot.x)
    end
   end
   t=t+dt
@@ -112,13 +117,16 @@ local function twoBays(series,distance)
  reset()
  local car2=setmetatable({alpha={wheel_test=.85,tire_test=1}},{__index=car})
  function car2:getID() return 9 end
- local origin2=origin+vec3(0,distance,0)
+ -- Keep the actual stall centres fixed while both cars stop closer
+ -- together. The original bug disappeared if the stalls moved with them.
+ origin.y=inset
+ local origin2=origin+vec3(0,distance-2*inset,0)
  function car2:getPosition() return origin2 end
  function getObjectByID(id) assert(id==8 or id==9); return id==8 and car or car2 end
  cfg=service.defaults(series)
  local crews={}
  for i=1,2 do
-   local delay=2.26*(i-1)
+   local delay=stagger*(i-1)
    local box={team=i+2,pos={0,(i-1)*distance,0},dir={0,1,0}}
    local order=assert(service.order(cfg,{tires=true,compound=i==1 and 'Soft' or 'Hard',fuel=series=='F1' and 0 or 20}))
    local pre=service.plan(cfg,order,6+delay,'approach'..i)
@@ -127,17 +135,24 @@ local function twoBays(series,distance)
    stop.cue,stop.box=pre.start,box
    crews[i]={driver={id=tostring(7+i),team=i+2},car=i==1 and car or car2,preview=pre,work=stop,box=box}
  end
- name=string.format('%s paired %.2fm %dfps',series,distance,simHz)
+ name=string.format('%s paired %.2fm inset %.2f delay %.2f %dfps',series,distance,inset,stagger,simHz)
  local t=5
  castRayStatic=wallAt(4)
  while t<crews[2].work.finish+4.4 do
    local dt=(.83+.28*math.sin(11.9*t)+.21*math.cos(3.43*t))/simHz
    crew.beginFrame(dt,nil,{[3]=crews[1].box,[4]=crews[2].box})
    list,visible={},{}
-   for i,a in ipairs(crews) do
-     offset=(i-1)*cfg.crew
-     if t<a.preview.start or t>=a.work.finish then crew.wait(a.car,a.driver,t,cfg,a.box)
-     else a.driver.pit=t<a.work.start and a.preview or a.work; crew.draw(a.car,a.driver,t,cfg,{}) end
+   -- The game draws working crews first, then approaching crews, then idle.
+   for rank=2,0,-1 do
+     for i,a in ipairs(crews) do
+       local active=t>=a.work.start and t<a.work.finish
+       local approaching=t>=a.preview.start and t<a.work.start
+       if rank==(active and 2 or approaching and 1 or 0) then
+         offset=(i-1)*cfg.crew
+         if rank==0 then crew.wait(a.car,a.driver,t,cfg,a.box)
+         else a.driver.pit=active and a.work or a.preview; crew.draw(a.car,a.driver,t,cfg,{}) end
+       end
+     end
    end
    crew.endFrame()
    measure(t,2*cfg.crew,'two')
@@ -145,13 +160,16 @@ local function twoBays(series,distance)
  end
  crew.clear()
  offset=0
+ origin.y=0
  print(string.format("%-35s frames=%d close=%d min=%.3f helmet=%.3f body=%.3f cross=%.3f peak=%.2f reach=%.2f",name,total,bad,minDist,minHead,minChest,minSeg,peak,reachError))
  if verbose then for _,p in pairs(seenPairs) do print('  '..p.k..' x'..p.count..' '..p.info) end end
  if check then assert(bad==0,'mechanics overlapped on '..name) end
 end
 for _,series in ipairs({'GT','NASCAR','F1'}) do
  if not pick or pick==series then
-  if neighbors then twoBays(series,gap or 9.53) else scenario(series,nil,15,simHz,false,4) end
+  if narrow then
+    for _,edge in ipairs({1.68,1.94,2.24,2.52}) do scenario(series,nil,15,simHz,false,10,false,edge) end
+  elseif neighbors then twoBays(series,gap or 9.53) else scenario(series,nil,15,simHz,false,4) end
   if extra and not neighbors then
     scenario(series,nil,15,18,false,1,true)
     scenario(series,nil,10,24,false,12)
