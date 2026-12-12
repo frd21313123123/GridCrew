@@ -7,6 +7,16 @@ local stage,time,entered='start',0,0
 local view,listen,spawned,team,loaded,localCar,aid,done
 local model,config='cupgen7','vehicles/cupgen7/superspeedway_chevy.pc'
 local telemetry=false
+-- Direct Lua connections do not open BeamMP's Vue loading screen. A second
+-- connection from that menu cancels the first, even during mod verification.
+local notice='gridcrewDaytonaLoading'
+local showing=false
+local function closeNotice()
+  if showing then
+    showing=false
+    guihooks.trigger('toastrClose',notice)
+  end
+end
 function M.selectETK(heat)
   if stage=='start' then
     model,config='etkc','vehicles/etkc/race_DCT.pc'
@@ -18,6 +28,7 @@ local function step(name)
   log('I','gcLocal',name)
 end
 local function finish(name)
+  closeNotice()
   if listen and RemoveEventHandler then RemoveEventHandler('GridCrewState','gc_local') end
   listen=nil
   step(name)
@@ -64,6 +75,10 @@ local function run(dt)
     if mp.isLoggedIn() then
       mp.connectToServer(address,port,'GridCrew Daytona',true)
       step('connecting')
+      showing=true
+      guihooks.trigger('toastrMsg',{label=notice,type='info',title='GridCrew · Загружаем Daytona',
+        msg='Вход уже начался. Оставайтесь в этом меню, пока BeamMP проверяет моды. Машина появится в боксе автоматически.',
+        config={timeOut=0,closeButton=true}})
     end
     return
   end
@@ -73,6 +88,7 @@ local function run(dt)
     if age>900 then return finish('Load timeout') end
     if server and mp.isMPSession() and not mp.isGoingMPSession() and
        getCurrentLevelIdentifier()=='daytonaspeedway' and extensions.gridcrew_main and MPVehicleGE and ui_appLayouts then
+      closeNotice()
       AddEventHandler('GridCrewState',onState,'gc_local')
       listen=true
       loaded=jsonReadFile('/gridcrew/daytona.json')
@@ -139,5 +155,6 @@ function M.onUpdate(dt)
   local ok,err=xpcall(function() run(dt) end,debug.traceback)
   if not ok then log('E','gcLocal',tostring(err)); finish('Quick setup stopped') end
 end
+M.onExtensionUnloaded=closeNotice
 function M.onExtensionLoaded() setExtensionUnloadMode(M,'manual'); step('start') end
 return M
