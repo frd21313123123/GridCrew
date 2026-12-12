@@ -1,7 +1,7 @@
 {
   "name": "GridCrew • Гонки",
   "author": "GridCrew",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "description": "Управление гонкой, редактор трасс и стратегия пит-стопа",
   "domElement": "<grid-crew></grid-crew>",
   "directive": "gridCrew",

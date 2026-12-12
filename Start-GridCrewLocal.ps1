@@ -1,7 +1,7 @@
 # Local test profile only. The regular server still uses its own ServerConfig.toml.
 # Paths point to this computer. Do not redistribute the server or its key.
 [CmdletBinding()]
-param([switch]$CheckOnly,[switch]$ClientOnly,[switch]$ServerOnly,[switch]$KSeries)
+param([switch]$CheckOnly,[switch]$ClientOnly,[switch]$ServerOnly,[switch]$KSeries,[switch]$Tyres)
 $ErrorActionPreference = 'Stop'
 $settingsFile = Join-Path $PSScriptRoot 'GridCrew.local.json'
 if (-not (Test-Path -LiteralPath $settingsFile -PathType Leaf)) {
@@ -113,7 +113,8 @@ function Start-GridCrewTestClient {
     }
     Write-Output "Local launcher PID $($running.Id)"
     $argsGame = "-userpath $root\ -nosubmitcrashreport -nocmdlistener -flushLogErrors -lua extensions.load('gridcrewLocal')"
-    if ($KSeries) {$argsGame += ";extensions.gridcrewLocal.selectETK()"}
+    if ($Tyres) {$argsGame += ";extensions.gridcrewLocal.selectETK(true)"}
+    elseif ($KSeries) {$argsGame += ";extensions.gridcrewLocal.selectETK()"}
     $client = Start-Process -FilePath $gameExe -WorkingDirectory $game -WindowStyle Normal -ArgumentList $argsGame -PassThru
     Write-Output "BeamNG.drive PID $($client.Id)"
 }

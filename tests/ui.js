@@ -135,7 +135,7 @@ state.phase='practice'
 state.config.series='NASCAR'
 state.pid=1
 state.admin=false
-const mpView={me:'p',state,mp:true,online:true,model:'cupgen7',queue:2,version:'0.5.1',ping:65,now:1,editor:{}}
+const mpView={me:'p',state,mp:true,online:true,model:'cupgen7',queue:2,version:'0.6.0',ping:65,now:1,editor:{}}
 mpView.stalls=[3,4,5]
 listeners.GridCrewView({},angular.copy(Object.assign({},mpView,{me:'passenger'})))
 assert.equal(guest.user.team,4)
@@ -166,4 +166,66 @@ guest.send('leave')
 assert.equal(request.op,'leave')
 listeners.$destroy()
 assert.equal(request.op,'hide')
+const driver={$on:(key,handler)=>listeners[key]=handler,$evalAsync:f=>f()}
+directive.link(driver)
+state.config.wear=true
+const live=mpView.vehicle={thermalMode:'active',thermalWindows:{Medium:[80,102]},canPressure:true,
+  tires:[0,1,2,3].map(i=>({compound:'Medium',serial:1,celsius:82,core:64,air:49,kPa:212,
+    surface:[0,81,120],zoneWear:[1,2,3],wear:.03,load:3300}))}
+function pulse(now) {
+  mpView.now=now
+  listeners.GridCrewView({},angular.copy(mpView))
+}
+pulse(0)
+listeners.GridCrewQuickSetup({},{thermalTest:true,localPractice:true,repairTest:true})
+assert.equal(driver.tab,'heat')
+assert(driver.order.tires && !driver.order.fuel && driver.order.compound==='Soft')
+assert.equal(request.op,'tab')
+assert.equal(driver.heat.length,4)
+for(const i of [0,1,2,3]){
+  let t=driver.heat[i]
+  assert.deepEqual(t.parts.map(z=>z.stage),i%2?[1,3,5]:[5,3,1])
+  assert.equal(t.parts[i%2?0:2].degrees,'0°')
+  assert.equal(t.header,'Перегрев')
+}
+assert.equal(driver.pressureText(0),'0,00')
+assert.equal(driver.pressureText(212),'2,12')
+assert.equal(driver.pressureText(null),'—')
+driver.unitSwap()
+assert.equal(driver.pressureText(212),'30,7')
+driver.adj('front',-30)
+driver.adj('rear',5)
+for(let i=1;i<=150;i++)pulse(i/2)
+assert.equal(driver.plot.age,60)
+driver.corners=[true,false,false,false]
+driver.submitOrder()
+assert.equal(request.data.trimFront,-20)
+assert(!('trimRear' in request.data))
+driver.corners=[false,false,true,true]
+driver.submitOrder()
+assert.equal(request.data.trimRear,5)
+assert(!('trimFront' in request.data))
+live.tires[0].serial++
+live.tires[0].surface=[undefined,79.8,102.2]
+live.tires[0].core=165
+live.tires[0].celsius=42
+pulse(76)
+assert.equal(driver.pick.parts[2].degrees,'—')
+assert.deepEqual(driver.pick.parts.map(z=>z.stage),[3,3,0])
+assert.equal(driver.plot,null,'new tyre must start with an empty trace')
+driver.selectTyre(1)
+assert.equal(driver.plot.age,60,'unselected tyre history was lost')
+driver.selectTyre(0)
+live.canPressure=false
+pulse(77)
+assert(driver.plot.core.split(' ').every(pair=>Number(pair.split(',')[1])>=2))
+driver.submitOrder()
+assert(!('trimRear' in request.data))
+live.tires[0].damaged=true
+pulse(78)
+assert.equal(driver.pick.header,'Повреждение')
+mpView.online=false
+pulse(79)
+assert(!driver.heat.length && !driver.pick && !driver.plot)
+listeners.$destroy()
 console.log('GridCrew UI lifecycle, strategy, status, editor and finish OK')

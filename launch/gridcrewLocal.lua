@@ -6,8 +6,12 @@ local address,port='127.0.0.1',30814
 local stage,time,entered='start',0,0
 local view,listen,spawned,team,loaded,localCar,aid,done
 local model,config='cupgen7','vehicles/cupgen7/superspeedway_chevy.pc'
-function M.selectETK()
-  if stage=='start' then model,config='etkc','vehicles/etkc/race_DCT.pc' end
+local telemetry=false
+function M.selectETK(heat)
+  if stage=='start' then
+    model,config='etkc','vehicles/etkc/race_DCT.pc'
+    telemetry=heat==true
+  end
 end
 local function step(name)
   stage,entered=name,time
@@ -110,7 +114,7 @@ local function run(dt)
     if age<2.3 then return end
     for _,d in ipairs(view.drivers) do
       if d.id==aid and d.team==team and d.inPit and view.phase=='practice' then
-        guihooks.trigger('GridCrewQuickSetup',{localPractice=true,repairTest=model=='etkc'})
+        guihooks.trigger('GridCrewQuickSetup',{localPractice=true,repairTest=model=='etkc',thermalTest=telemetry})
         return step('practice')
       end
     end
@@ -120,6 +124,11 @@ local function run(dt)
       local v=require('/lua/ge/extensions/gridcrew/physics').status(localCar)
       log('I','gcLocal',string.format('Daytona T%d %s limiter=%s fuel=%.1f admin=%s',team,car:getJBeamFilename(),tostring(v.limiter),v.fuel or 0,tostring(view.admin)))
       log('I','gcLocal',string.format('Repairs body=%s full=%s permitted=%s duration=%s',tostring(v.canBody),tostring(v.canFullRepair),tostring(view.config.fullRepair),tostring(view.config.fullTime)))
+      if telemetry then
+        local n=0
+        for _,wheel in ipairs(v.tires or {}) do n=n+#(wheel.surface or {}) end
+        log('I','gcLocal',string.format('Tyres %s / %d zones / dynamic pressure %s',tostring(v.thermalMode),n,tostring(v.canPressure)))
+      end
     end
     if screenshot then screenshot.doScreenshot(nil,nil,'temp/gridcrew-online','jpg') end
     finish('Ready for driver')

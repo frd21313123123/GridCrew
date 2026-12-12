@@ -2,12 +2,20 @@ angular.module('beamng.apps').directive('gridCrew', function() {
   return {
     templateUrl: '/ui/modules/apps/GridCrew/app.html',
     replace:true, restrict:'EA', scope:true,
-    link:function(s) {
+    link:function(s,element) {
+      var layout
+      if(element && element[0] && typeof ResizeObserver!=='undefined'){
+        layout=new ResizeObserver(function(list){
+          var small=list[0].contentRect.width<385
+          if(s.narrow!==small) s.$evalAsync(function(){s.narrow=small})
+        })
+        layout.observe(element[0])
+      }
       s.send=function(op,data){
         bngApi.engineLua('if extensions.gridcrew_main then extensions.gridcrew_main.ui('+
           bngApi.serializeToLua({op:op,data:data||{}})+') end')
       }
-      s.sections=[['race','Заезд'],['pit','Бокс'],['rank','Зачёт'],['track','Трасса'],['control','Судья']]
+      s.sections=[['race','Заезд'],['pit','Бокс'],['heat','Шины'],['rank','Зачёт'],['track','Трасса'],['control','Судья']]
       s.phases={lobby:'Подготовка',practice:'Практика',qualifying:'Квалификация',race:'Гонка',finished:'Итоги'}
       s.flags={green:'Зелёный',yellow:'Жёлтый',doubleYellow:'Двойной жёлтый',blue:'Синий',red:'Красный',
         black:'Чёрный',checkered:'Финиш',SC:'Safety Car',VSC:'VSC · 80 км/ч'}
@@ -25,6 +33,104 @@ angular.module('beamng.apps').directive('gridCrew', function() {
       s.tab='race'; s.user={name:'Пилот',team:1,count:3}
       s.order={tires:true,compound:'Medium',fuel:0,repair:'none',consent:false}
       s.corners=[true,true,true,true]
+      // Build the display once per telemetry sample. Simulation and pressure
+      // belong to the owning vehicle, never to the browser or a remote client.
+      var labels=['ПЛ','ПП','ЗЛ','ЗП'], wheelNames=['Передняя левая','Передняя правая','Задняя левая','Задняя правая']
+      var zoneNames=['Внутренняя','Центр','Внешняя']
+      var bands=['Нет данных','Холодная','Прогрев','В окне','Горячая','Перегрев']
+      var colours=['#7b8fa0','#79b6ff','#55d6e1','#60e4a4','#ffb54e','#ff7369']
+      var history=[[],[],[],[]], stamp, source, prevVehicle, oldId
+      s.tyreIndex=0
+      s.units='бар'
+      s.heatPrefs={pin:true}; s.expand={trim:false}
+      s.trims={front:0,rear:0}
+      s.heat=[]
+      s.zoneNames=zoneNames
+      s.wheelNames=wheelNames
+      s.bands=bands
+      s.inks=colours
+      function valid(x){return typeof x==='number' && isFinite(x)}
+      function degrees(x){return valid(x)?Math.round(x)+'°':'—'}
+      function fixed(x,n){return valid(x)?x.toFixed(n).replace('.',','):'—'}
+      s.pressureText=function(n,offset){
+        if(!valid(n)) return '—'
+        return (offset && n>0?'+':'')+(s.units==='бар'?fixed(n*.01,2):fixed(n/6.89476,1))
+      }
+      s.adj=function(end,increment){s.trims[end]=Math.max(-20,Math.min(20,s.trims[end]+increment))}
+      s.unitSwap=function(){s.units=s.units==='бар'?'psi':'бар'}
+      s.selectTyre=function(i){
+        s.tyreIndex=i
+        if(s.closed){s.closed=false}
+        if(s.tab!=='heat') s.selectTab('heat')
+        focus()
+      }
+      function band(x,limits){
+        if(!valid(x)||!limits) return 0
+        x=Math.round(x)
+        return x<limits[0]-25?1:x<limits[0]?2:x<=limits[1]?3:x<limits[1]+18?4:5
+      }
+      function formatTyre(t,i){
+        var limits=(s.v.thermalWindows||{})[t.compound], level=band(t.celsius,limits)
+        var parts=(i%2?[0,1,2]:[2,1,0]).map(function(z){
+          var temp=(t.surface||[])[z], stage=band(temp,limits), wear=(t.zoneWear||[])[z]
+          return {key:z,degrees:degrees(temp),zone:zoneNames[z],stage:stage,ink:colours[stage],
+            wear:valid(wear)?fixed(wear,1)+'%':'—'}
+        })
+        var high=parts.reduce(function(k,p){return Math.max(k,p.stage)},level)
+        var condition=t.damaged?'Повреждение':t.override?'Давление':t.locked?'Блокировка':
+          t.spinning?'Пробуксовка':high===5?'Перегрев':t.wear>=.92?'Заменить':
+          t.flat>=.14?'Плоское пятно':t.blister>.15?'Пузыри':t.grain>.19?'Гранулирование':''
+        var header=condition || bands[level]
+        var ink=t.damaged || high===5 || t.wear>=.92?colours[5]:condition?colours[4]:colours[level]
+        return {name:labels[i],text:wheelNames[i],range:limits?limits.join('–')+' °C':'—',
+          parts:parts,t:t,ink:ink,avg:degrees(t.celsius),header:header,condition:condition,level:level,
+          wear:valid(t.wear)?Math.round(t.wear*100):0,
+          gain:valid(t.gain)?Math.round(t.gain*100)+'%':'—',
+          load:valid(t.load)?fixed(t.load*.001,1)+' кН':'—',
+          core:degrees(t.core),gas:degrees(t.air),brake:degrees(t.brake)}
+      }
+      function focus(){
+        var i=s.tyreIndex, selected=s.heat[i], points=history[i]
+        s.pick=selected
+        s.plot=null
+        if(!selected || !points || points.length<2) return
+        var latest=points[points.length-1], limits=(s.v.thermalWindows||{})[selected.t.compound]
+        if(!limits) return
+        var min=Math.min(0,Math.floor(Math.min.apply(null,points.map(function(p){return Math.min(p[1],p[2])}))/20)*20)
+        var max=Math.max(130,Math.ceil(Math.max.apply(null,points.map(function(p){return Math.max(p[1],p[2])}))/20)*20+10)
+        function y(n){return Math.round((max-n)/(max-min)*44)+2}
+        function line(n){
+          return points.map(function(q){return Math.round(300-5*(latest[0]-q[0]))+','+y(q[n])}).join(' ')
+        }
+        s.plot={surface:line(1),core:line(2),top:y(limits[1]),height:y(limits[0])-y(limits[1]),
+          last:y(latest[1]),age:Math.round(latest[0]-points[0][0])}
+      }
+      function telemetry(){
+        var now=s.d.now, v=s.v, a=s.a, rows=v.tires
+        var key=[a.boot,a.raceId,s.d.me,s.d.model,v.thermalMode].join('/')
+        if(key!==source || now<stamp){
+          history=[[],[],[],[]];source=key; stamp=undefined;oldId=undefined
+        }
+        if(prevVehicle===v) return
+        prevVehicle=v
+        if(!s.d.online || !rows || rows.length!==4){
+          s.heat=[];s.pick=null;s.plot=null;return
+        }
+        s.heat=rows.map(formatTyre)
+        if(valid(now) && (stamp===undefined || now-stamp>=.45)){
+          stamp=now
+          rows.forEach(function(r,i){
+            var points=history[i], code=r.serial+'-'+r.compound
+            if(points.length && points[0][3]!==code) points.length=0
+            if(!valid(r.celsius)||!valid(r.core)) return
+            points.push([now,r.celsius,r.core,code])
+            while(points.length>130 || now-points[0][0]>60) points.shift()
+          })
+        }
+        var id=[s.d.me,s.d.model,a.raceId].join('/')
+        if(id!==oldId){s.trims={front:0,rear:0};oldId=id}
+        focus()
+      }
       s.selection=function(){return s.corners.reduce(function(m,v,i){return m+(v?1<<i:0)},0)}
       s.chooseRepair=function(mode){
         if(mode!==s.order.repair) s.order.consent=false
@@ -44,6 +150,10 @@ angular.module('beamng.apps').directive('gridCrew', function() {
         if(o.tires){
           o.wheelMask=s.selection()
           if(!o.wheelMask) return
+          if(s.v.canPressure && s.a.config.wear){
+            if((o.wheelMask&3) && s.trims.front) o.trimFront=s.trims.front
+            if((o.wheelMask&12) && s.trims.rear) o.trimRear=s.trims.rear
+          }
         }
         o.fuel=s.topUp?-1:(Number(o.fuel)||0)
         if(!s.a.config.refuel || s.v.canFuel===false) o.fuel=0
@@ -82,6 +192,7 @@ angular.module('beamng.apps').directive('gridCrew', function() {
         s.$evalAsync(function(){
           s.error=''
           s.d=d; s.a=d.state; s.v=d.vehicle||{}; s.e=d.editor
+          telemetry()
           var row=(s.a.drivers||[])
           s.me={}
           for(var i=0;i<row.length;i++) if(row[i].id===d.me) s.me=row[i]
@@ -135,7 +246,11 @@ angular.module('beamng.apps').directive('gridCrew', function() {
         s.$evalAsync(function(){
           if(s.quickSet || (s.d.mp && !(request && request.localPractice)) || s.a.phase!=='practice' || !s.me.id || s.live) return
           s.quickSet=true
-          if(request && request.repairTest){
+          if(request && request.thermalTest){
+            s.order.tires=true
+            s.order.compound='Soft'
+            s.order.fuel=0
+          } else if(request && request.repairTest){
             s.order.tires=false
             s.order.fuel=0
           } else {
@@ -143,11 +258,11 @@ angular.module('beamng.apps').directive('gridCrew', function() {
             s.order.fuel=s.a.config.refuel ? 10 : 0
           }
           s.closed=false
-          s.selectTab('pit')
+          s.selectTab(request && request.thermalTest?'heat':'pit')
         })
       })
       s.$on('GridCrewFailure',function(_,err){s.$evalAsync(function(){s.error=err})})
-      s.$on('$destroy',function(){s.send('hide')})
+      s.$on('$destroy',function(){if(layout) layout.disconnect();s.send('hide')})
       s.send('show')
     }
   }

@@ -21,7 +21,7 @@ local kit={'body','helmet','thigh','shin','boot','arm','forearm','forearmLeft',
   'gloveCarry','gloveCarryLeft','gloveOpen','gloveOpenLeft','helmetTech',
   'gloveGrip','gloveGripLeft','helmetAir','fuelVest','wheel','gun','paddle',
   'jack','lever','saddle','far_low','far','can','stand','nozzle','line',
-  'airplug','airtank','airjack','airfoot','hammer','wheelRoad'}
+  'airplug','airtank','airjack','airfoot','hammer','wheelRoad','treadBand','treadWear','treadSide'}
 local warmed,reserved=0,0
 local limbs={body=1,helmet=1,thigh=2,shin=2,boot=2,arm=2,forearm=1,forearmLeft=1,
   gloveCarry=1,gloveCarryLeft=1,gloveOpen=1,gloveOpenLeft=1,gloveGrip=1,gloveGripLeft=1}
@@ -1784,10 +1784,10 @@ function M.wait(car,d,t,cfg,box)
   local idle={box=box,id='idle'..d.team,preview=true,idle=true,order={},wheels={}}
   M.draw(car,{team=d.team,id=d.id,pit=idle},t,cfg,{})
 end
-function M.mounted(car,driver,t,status)
-  if not (driver.fit or (driver.pit and driver.pit.tireStart) or (status and status.mounted)) then return end
+function M.mounted(car,driver,t,status,inspect)
+  if not (inspect or driver.fit or (driver.pit and driver.pit.tireStart) or (status and status.mounted)) then return end
   materials()
-  local ok,value=pcall(rolling.draw,car,driver,t,status,{mounted=true,distant=detailRange<=14,vehicle=car:getID(),t=t},shape,compounds,frame,camera)
+  local ok,value=pcall(rolling.draw,car,driver,t,status,{mounted=true,heatMap=inspect,distant=detailRange<=14,vehicle=car:getID(),t=t},shape,compounds,frame,camera)
   if ok then return value end
   rolling.remove(car:getID())
   if not warned[value] then

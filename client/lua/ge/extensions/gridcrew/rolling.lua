@@ -77,6 +77,9 @@ local function bind(v)
     local mid=(p1+p2)*.5+ax*(offset/length)
     local h={a=w.node1,b=w.node2,ray=w.nodes[1],offset=offset,length=length,sign=ax.x<0 and 1 or -1,
       x=mid.x,y=mid.y,radius=radius,width=width,meshes={},scale=V(width/.28,radius/.34,radius/.34)}
+    -- Some stock wheels have a wider bead than tread (e.g. ETK race).
+    -- Account for that lip and the slight bulge of the stock flexbody.
+    h.stockFace=math.max(.154*h.scale.x,(tonumber(w.hubWidth) or width)*.5+.012)
     -- Runtime mesh names (including BeamNG's D, DD,... suffixes) are unique.
     -- Match by the pressure wheel's actual hub and tread bindings, never by
     -- an assumed order of the four flexbodies or a left/right name suffix.
@@ -151,13 +154,40 @@ local function transform(car,h,origin,fit)
     h.cos,h.sin,h.fit=ray:dot(up),across:dot(up),fit
   end
   local z=ray*h.cos+across*h.sin
-  return origin+mid,quatFromDir(z:cross(x),z)
+  return origin+mid,quatFromDir(z:cross(x),z),x
+end
+
+local thermalColours={'3889ff','28d5ec','31df87','ff9c27','ff382d'}
+local function tread(ctx,i,tire,h,shape,p,q,axis,installed)
+  -- The axle is normalised towards the driver's right. Strip 1 sits on
+  -- the inside on BOTH sides. The diagnostic never hides the stock rim.
+  local diagnostics=ctx.heatMap and ctx.distance2<24*24 and tire.bands
+  if not diagnostics and not (installed and ctx.distance2<9*9) then return end
+  local sign=i%2==1 and -1 or 1
+  for k=1,3 do
+    local colour=diagnostics and thermalColours[tire.bands[k]]
+    local worn=(tire.zoneWear and tire.zoneWear[k] or 0)>22 or
+      (tire.grain or 0)>.28 or (tire.blister or 0)>.12
+    if colour or (installed and worn and not diagnostics) then
+      local center=p+axis*(sign*(k-2)*.069*h.scale.x)
+      local scale=h.scale
+      if colour and not installed then
+        scale=V(h.scale.x,h.scale.y*1.022,h.scale.z*1.022)
+      end
+      shape(ctx,colour and 'treadBand' or 'treadWear',center,q,colour or 'ffffff',scale)
+      if colour then
+        local face=p+axis*(sign*(installed and .148*h.scale.x or h.stockFace))
+        local radius=(.269+.020*(k-1))/.3005
+        shape(ctx,'treadSide',face,q,colour,V(h.scale.x,h.scale.y*radius,h.scale.z*radius))
+      end
+    end
+  end
 end
 
 function M.draw(car,d,now,status,ctx,shape,colours,frame,camera)
   local pit=d.pit
   local active=pit and not pit.preview and pit.tireStart and now>=pit.tireStart and now<pit.finish
-  if not (active or d.fit or (status and status.mounted)) then return end
+  if not (ctx.heatMap or active or d.fit or (status and status.mounted)) then return end
   local origin=V(car:getPosition())
   local delta=origin-camera
   ctx.distance2=delta:dot(delta)
@@ -184,16 +214,24 @@ function M.draw(car,d,now,status,ctx,shape,colours,frame,camera)
     local colour=colours[compound]
     local shown=false
     if (away or colour) and not (tire and tire.damaged and not away) then
-      local p,q=transform(car,h,origin,fit)
+      local p,q,axis=transform(car,h,origin,fit)
       if p and hide(h,car) then
         if not away then
           ctx.corner=i
           shape(ctx,'wheel',p,q,colour,h.scale)
+          if tire and not active then tread(ctx,i,tire,h,shape,p,q,axis,true) end
         end
         shown=true
       else complete=false end
     end
     if not shown then native(h,car) end
+    if ctx.heatMap and not shown and not active and tire and not tire.damaged then
+      local p,q,axis=transform(car,h,origin)
+      if p then
+        ctx.corner=i
+        tread(ctx,i,tire,h,shape,p,q,axis,false)
+      end
+    end
   end
   fleet[car:getID()].drawn=frame
   return complete

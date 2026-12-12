@@ -1,5 +1,5 @@
 -- Pure Lua. Times are seconds on the race clock, never local frame counters.
-local M = {version='0.5.1'}
+local M = {version='0.6.0'}
 local spec = {
   F1     = {22, 3.2, 0, false, false},
   GT     = { 7, 24,  3, true, true},
@@ -14,6 +14,7 @@ function M.defaults(series)
   local s = spec[series]
   return {series=series, crew=s[1], tireTime=s[2], fuelRate=math.max(1,s[3]), refuel=s[4],
     rolling=s[5], parallel=true, wear=true, lift=false, fullRepair=false, repairTime=12, fullTime=60,
+    blankets=series=='F1', trackHeat=8, wearRate=1,
     practice=10, qualifying=10, laps=5, minutes=0, mandatory=0}
 end
 function M.config(prev,patch)
@@ -26,9 +27,10 @@ function M.config(prev,patch)
     if s==prev.series and type(prev[k])==type(t[k]) then return prev[k] end
     return t[k]
   end
-  for _,k in ipairs({'refuel','parallel','wear','lift','fullRepair','rolling'}) do t[k]=value(k) end
+  for _,k in ipairs({'refuel','parallel','wear','lift','fullRepair','rolling','blankets'}) do t[k]=value(k) end
+  t.wearRate=math.floor(bounded(value('wearRate'),.25,4,1)*4+.5)/4
   for k,limits in pairs({crew={s=='NASCAR' and 5 or s=='F1' and 14 or 3,22},
-      laps={1,999},minutes={0,1440},practice={1,240},qualifying={1,240},mandatory={0,30},
+      laps={1,999},minutes={0,1440},practice={1,240},qualifying={1,240},mandatory={0,30},trackHeat={-15,40},
       tireTime={s=='F1' and 2 or s=='GT' and 8 or 5,120},fuelRate={0.1,25},repairTime={3,180},fullTime={10,600}}) do
     local v=bounded(value(k),limits[1],limits[2],t[k])
     t[k]=(k=='fuelRate' or k=='tireTime') and v or math.floor(v)
@@ -40,6 +42,15 @@ function M.order(cfg,p)
   local o={tires=p.tires==true,compound=p.compound or 'Medium',fuel=bounded(p.fuel,0,500,0),
     repair=p.repair or 'none'}
   if p.fuel==-1 then o.fuel=-1 end
+  if cfg.wear and o.tires then
+    for _,k in ipairs({'trimFront','trimRear'}) do
+      local n=p[k]
+      if n~=nil and (type(n)~='number' or n%1~=0 or n < -20 or n > 20) then
+        return nil,'Поправка давления должна быть в пределах ±20 кПа'
+      end
+      if n and n~=0 then o[k]=n end
+    end
+  end
   if o.tires and p.wheelMask~=nil then
     local mask=p.wheelMask
     if type(mask)~='number' or mask%1~=0 or mask<1 or mask>15 then return nil,'Выберите шины для замены' end

@@ -69,6 +69,23 @@ def check_wheel_models():
         assert any(t.get('material')=='gcPit_stripe-material' for t in batches)
         budgets.append(sum(int(t.get('count')) for t in batches))
     assert len(batches)==3 and budgets[1]<budgets[0]/10
+    # Each recessed tread-depth indicator has an eight-vertex floor. There
+    # are four on each of the inner, centre and outer tracks of the slick.
+    vertices=coords(ART/'wheel.dae')
+    wells=[x for x,y,z in zip(*[iter(vertices)]*3) if abs(x)<.1 and .334<math.hypot(y,z)<.337]
+    assert len(wells)==96
+    for location in [-.069,0,.069]:
+        assert sum(abs(x-location)<.005 for x in wells)==32
+    # Thermal meshes must sit just over the surface and stay cheap to draw.
+    for name,rmin,rmax,width,budget in [('treadBand',.339,.344,.066,450),
+                                          ('treadSide',.294,.307,.002,600),
+                                          ('treadWear',.33656,.34234,.05679,1300)]:
+        p=ART/(name+'.dae')
+        xyz=coords(p)
+        radii=[math.hypot(y,z) for y,z in zip(xyz[1::3],xyz[2::3])]
+        assert abs(min(radii)-rmin)<.0001 and abs(max(radii)-rmax)<.0001, name
+        assert abs(max(xyz[::3])-min(xyz[::3])-width)<.0001, name
+        assert check_shape(p)<=budget
     print('Wheel LOD triangles',*budgets)
 
 

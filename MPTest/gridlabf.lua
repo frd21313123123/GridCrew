@@ -65,7 +65,8 @@ local function status()
  local sample=v and {ready=v.ready,held=v.held,limit=v.limiter,body=v.body,broken=v.bodyBroken,
    point=v.bodyPoint,canFull=v.canFullRepair,allowed=view and view.config.fullRepair,
    wear=v.wear,fuel=v.fuel,ext=v.externalTires,compound=v.compound,mounted=v.mounted,
-   reason=v.warnings,report=v.report}
+   reason=v.warnings,report=v.report,mode=v.thermalMode,pressure=v.canPressure,tires=v.tires,
+   asphalt=v.trackTemp,air=v.air}
  info('STATUS '..phase..' '..tostring(getCurrentLevelIdentifier())..' GC '..ready..' '..tostring(id)..' '..count..'/'..n..' '..table.concat(data,'; ')..(sample and ' '..jsonEncode(sample) or ''))
 end
 -- Instrumentation for the optional Daytona T3 two-client test. The public
@@ -117,7 +118,25 @@ local function report(refreshed)
  end
  lastState=phase
 end
+local function rings()
+ local stripes,rings,wheels=0,0,0
+ for _,name in ipairs(scenetree.findClassObjects('TSStatic') or {}) do
+   local part=tostring(name):match('^gcPit_([%a_]+)')
+   if part=='treadBand' or part=='treadSide' or part=='wheel' then
+     local o=scenetree.findObject(name)
+     if o and not o:isHidden() then
+       if part=='treadBand' then stripes=stripes+1 elseif part=='treadSide' then rings=rings+1 else wheels=wheels+1 end
+     end
+   end
+ end
+ local d=view and view.drivers and view.drivers[1]
+ info('THERMAL '..jsonEncode({stage=view and view.phase,mode=view and view.config.series,
+   team=d and d.team,flag=view and view.flag,now=view and view.now,penalty=d and d.penalty,stops=d and d.stops,
+   wheels=wheels,fit=d and d.fit,stripes=stripes,rings=rings,job=d and d.pit and d.pit.order,stopId=d and d.pit and d.pit.id}))
+ status()
+end
 local function action(a)
+ if a.op=='readTyres' then rings();return end
  if a.op=='quit' then
    if MPCoreNetwork and MPCoreNetwork.isMPSession() then MPCoreNetwork.leaveServer(false) end
    step('exiting')
@@ -181,7 +200,7 @@ local function action(a)
  elseif a.op=='disconnect' then MPCoreNetwork.leaveServer(true); step('left')
  elseif a.op=='retry' then step('start')
  elseif a.op=='layout' then app()
- elseif a.op=='quick' then guihooks.trigger('GridCrewQuickSetup',{localPractice=true})
+ elseif a.op=='quick' then guihooks.trigger('GridCrewQuickSetup',{localPractice=true,thermalTest=a.thermalTest==true})
  elseif a.op=='ui' then ui_visibility.set(a.enabled==true)
  elseif a.op=='follow' then commands.setGameCamera();ui_visibility.set(true)
  elseif a.op=='drive' and which() then

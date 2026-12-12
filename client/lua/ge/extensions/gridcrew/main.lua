@@ -11,7 +11,7 @@ local bots=require(base..'bots')
 local state,track,engine,level
 local connected,registered,lastPacket,clock,now,helloAt,elapsed
 local soloID,myID,seen,reported=nil,nil,{},{}
-local visible,edit,showGates,cinema=false,false,true,false
+local visible,edit,showGates,cinema,heatMap=false,false,true,false,false
 local message,expires,guide,problem,wheelVisual,hinted
 local function tell(s)
   message=tostring(s or '')
@@ -76,6 +76,7 @@ local function laneLimit(car,d)
   if inside then return track.limit end
 end
 local function stop()
+  heatMap=false
   if registered and RemoveEventHandler then RemoveEventHandler('GridCrewState','gridcrew_main') end
   registered,rtt,syncAt,mismatch=nil,nil,-10,nil
   lane={}
@@ -206,7 +207,7 @@ end
 local function uiUpdate(car)
   if not visible then return end
   local ui={state=state,now=now,me=myID,mp=connected,online=not connected or (lastPacket~=nil and clock-lastPacket<4),
-    track=track and track.name or '',limit=track and track.limit,level=level,guide=guide,editor=editor.info(),cinema=cinema,gates=showGates,
+    track=track and track.name or '',limit=track and track.limit,level=level,guide=guide,editor=editor.info(),cinema=cinema,gates=showGates,heatMap=heatMap,
     message=mismatch or clock<expires and message or '', count=track and #track.grid or 0}
   if connected then
     ui.queue=pendingVehicles()
@@ -262,13 +263,14 @@ end
 function M.ui(a)
   if type(a)~='table' then return end
   local op,p=a.op,a.data or {}
-  if op=='hide' then visible=false; edit=false; editor.close(); return end
+  if op=='hide' then visible=false; edit=false; heatMap=false; editor.close(); return end
   visible=true
   if not level then return end
   elapsed=1
   if op=='show' then return
   elseif op=='tab' then edit=p.name=='track'; if not edit and editor.camera then editor.close() end
   elseif op=='settings' then cinema=p.cinema==true; showGates=p.gates==true
+  elseif op=='heatMap' then heatMap=p.on==true
   elseif op=='edit' then tell(editor.action(p,player()))
   elseif op=='profile' then tell(editor.point(myCar(),p))
   elseif op=='load' then
@@ -471,8 +473,9 @@ local function present(dt)
   for _,d in ipairs(state.drivers) do
     local obj=carFor(d.id)
     if obj and not d.disconnected then
-      if d.fit or (d.pit and d.pit.tireStart) or (own(obj) and physics.status(obj:getID()).mounted) then
-        local shown=crew.mounted(obj,d,now,own(obj) and physics.status(obj:getID()))
+      local inspect=heatMap and d.id==myID and own(obj)
+      if inspect or d.fit or (d.pit and d.pit.tireStart) or (own(obj) and physics.status(obj:getID()).mounted) then
+        local shown=crew.mounted(obj,d,now,own(obj) and physics.status(obj:getID()),inspect)
         if d.id==myID then wheelVisual=shown end
       end
     end

@@ -11,6 +11,7 @@
 /mods/
 # The uncut demo is available as a release asset.
 /previews/GridCrew.mp4
+/previews/GridCrew_Tyres.mp4
 *.toml
 *.cfg
 *.log

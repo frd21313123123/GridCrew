@@ -2,11 +2,7 @@
 -- progress derived from server time. No operation depends on the frame count.
 local M = {}
 local abs, min, max = math.abs, math.min, math.max
-local compounds = {
-  Soft   = {distance = 35000, grip = 1.045},
-  Medium = {distance = 55000, grip = 1.000},
-  Hard   = {distance = 80000, grip = 0.970}
-}
+local rubber = require('vehicle/gridcrew/tyres')
 local state
 
 local function number(n)
@@ -117,55 +113,18 @@ local function externalReading(api,tire)
   local read,thermal=pcall(api.getWheelThermals,tire.id)
   if read and type(thermal)=='table' and number(thermal.treadSurfaceTemperature) then
     tire.celsius=thermal.treadSurfaceTemperature
+    tire.externalCore=thermal.treadCoreTemperature
+    tire.externalGas=thermal.tireAirTemperature
   end
 end
 
-local function friction(tire, factor)
-  if state.external then return end
-  if not tire.factor and factor == 1 then return end
-  if factor ~= 1 and tire.factor and abs(tire.factor - factor) < 0.001 then return end
-  local w = wheels.wheels[tire.id]
-  -- BeamNG installs its own reduced grip on a collapsed tire. Never undo that.
-  if not w or w.isBroken or w.isTireDeflated then tire.factor = nil return end
-  for _, id in pairs(tire.wd.treadNodes) do
-    local node = v.data.nodes[id]
-    local base = number(node.frictionCoef) and node.frictionCoef or 1
-    local sliding = number(node.slidingFrictionCoef) and node.slidingFrictionCoef or base
-    obj:setNodeFrictionSlidingCoefs(id, base * factor, sliding * factor)
-  end
-  tire.factor = factor ~= 1 and factor or nil
-end
-
-local function updateWear(dt)
-  for _, tire in ipairs(state.tires) do
-    local w = wheels.wheels[tire.id]
-    if w and not w.isBroken and not w.isTireDeflated and not w.isPunctured then
-      local c = compounds[tire.compound]
-      if (w.downForceRaw or 0) > 0 then
-        -- A locked tire and a spinning tire both wear even if wheel speed or
-        -- vehicle speed alone would suggest they had stopped.
-        local speed = abs((w.angularVelocity or 0) * (w.radius or 0))
-        local slip = min(80, abs(w.lastSlip or 0) + abs(w.lastSideSlip or 0))
-        -- Use filtered wheel load and BeamNG's Kelvin telemetry when available.
-        -- Bound both multipliers to keep spikes from consuming an entire set.
-        local load = min(1.7, max(.6, ((w.downForce or w.downForceRaw)/3500)^.42))
-        local kelvin = obj.getWheelAvgTemperature and obj:getWheelAvgTemperature(w.wheelID or tire.id)
-        tire.celsius = number(kelvin) and kelvin>170 and kelvin-273.15 or nil
-        local heat = min(1.8, 1 + max(0,(tire.celsius or 80)-95)/70)
-        tire.wear = min(1, tire.wear + (speed + 5 * slip) * load * heat * dt / c.distance)
-      end
-      friction(tire, c.grip * (1 - 0.28 * tire.wear ^ 2))
-    end
-  end
-end
-
-local function changeTire(tire, compound)
+local function changeTire(tire, compound, trim)
   local w, wd = wheels.wheels[tire.id], tire.wd
   if not w or w.isBroken or w.isTireDeflated then return false end
-  local group = v.data.pressureGroups and v.data.pressureGroups[w.pressureGroup]
-  local pressure = wd.pressurePSI and (wd.pressurePSI * 6894.76 + 101325)
   if w.isPunctured then
-    if not group or not pressure then return false end
+    if not tire.allowFill and not state.external then
+      return false,'Нет независимого управления давлением повреждённой шины'
+    end
     -- Restore only the four groups softened by wheels.lua during a slow leak.
     -- A broken pressure structure is not repairable by setting its pressure.
     local groups = {wd.treadBeams or {}, wd.sideBeams or {}, wd.peripheryBeams or {}, wd.reinfBeams or {}}
@@ -189,10 +148,12 @@ local function changeTire(tire, compound)
   if state.external then
     local ok,result=pcall(state.external.replaceTire,tire.id)
     if not ok or result==false then return false,'Внешний контроллер не подтвердил смену шины' end
-  elseif group and pressure then obj:setGroupPressure(group, pressure) end
-  tire.fitted = true
-  tire.wear, tire.compound = 0, compounds[compound] and compound or 'Medium'
-  if state.wear then friction(tire, compounds[tire.compound].grip) end
+  elseif tire.allowFill then
+    -- A new tyre starts at its JBeam fill. Normal rolling pressure is
+    -- subsequently adjusted by the gas temperature, only on this corner.
+    obj:setGroupPressure(tire.group, tire.cold)
+  end
+  rubber.replace(state,tire,compound,trim)
   return true
 end
 
@@ -208,7 +169,8 @@ local function swap(p, data)
     if data.selected and not data.selected[index] then
       p.changed[index]=true
     elseif not p.changed[index] and (data.changed[index] or data.tireProgress >= 1) then
-      local ok,reason=changeTire(tire, data.compound)
+      local trim=index<=2 and data.trimFront or data.trimRear
+      local ok,reason=changeTire(tire,data.compound,trim)
       if ok then
         p.changed[index] = true
         p.fitted = p.fitted + 2^(index - 1)
@@ -533,6 +495,7 @@ local function publish()
     wingSupported = state.wingSupported, wingDamaged = state.wingDamaged, wingBroken = state.wingBroken,
     canFullRepair = canRestore(list,unsupported), warnings = {}
   }
+  rubber.describe(state,status)
   for index, tire in ipairs(state.tires) do
     local w = wheels.wheels[tire.id]
     if state.external then externalReading(state.external,tire) end
@@ -540,7 +503,7 @@ local function publish()
     if tire.fitted then status.mounted = true end
     if damage then status.damagedTires = status.damagedTires + 1 end
     if not w or w.isBroken or w.isTireDeflated then status.canTires = false end
-    status.tires[index] = {wear = tire.wear, compound = tire.compound, damaged = damage, fitted=tire.fitted, celsius=tire.celsius}
+    status.tires[index] = rubber.snapshot(state,tire,damage)
     status.wear = max(status.wear, tire.wear)
     if index==1 then status.compound=tire.compound
     elseif status.compound~=tire.compound then status.compound='Разные' end
@@ -556,7 +519,7 @@ local function publish()
     if p.resetPending and not p.cancelled then status.requestReset = p.id end
   end
   sendStatus(status)
-  state.publishIn = p and 0.15 or 0.5
+  state.publishIn = p and .15 or (state.racing and .23 or .5)
 end
 
 local function requestFullRepair(p, data)
@@ -599,7 +562,7 @@ end
 local function afterReset()
   local p = state.pit
   state.reset, state.publishIn, state.inspectIn = false, 0, 0
-  for _, tire in ipairs(state.tires) do tire.factor = nil end
+  rubber.reset(state)
   if not p then return end
   if not p.resetPending then
     abort(p, 'Обслуживание прервано сбросом машины')
@@ -688,7 +651,7 @@ function M.detach(token)
   if state.reset and state.pit and state.pit.resetPending then afterReset() end
   release()
   limitTo(nil)
-  for _, tire in ipairs(state.tires) do friction(tire, 1) end
+  rubber.restore(state)
   state = nil
 end
 
@@ -701,6 +664,7 @@ local function control(msg)
     M.detach()
     state = {token = msg.token, tires = discoverTires(), panels = discoverPanels(), publishIn = 0, inspectIn = 0}
     state.external=tireController(state.tires)
+    rubber.init(state,msg)
   end
   if state.reset then
     afterReset()
@@ -708,22 +672,8 @@ local function control(msg)
   end
   state.timeout = 2
   limitTo(msg.racing and msg.pitLimit or nil)
-  if state.wear and not msg.wear then
-    for _, tire in ipairs(state.tires) do friction(tire, 1) end
-  end
-  if state.racing and not msg.racing then
-    for _, tire in ipairs(state.tires) do tire.wear = 0 end
-    state.report = nil
-  end
-  -- A reconnect can recreate the vehicle Lua VM. Restore compounds from
-  -- the confirmed race state without refilling pressure or repairing damage.
-  if msg.fit then
-    for i, tire in ipairs(state.tires) do
-      if not tire.fitted and compounds[msg.fit[i]] then
-        tire.fitted, tire.compound = true, msg.fit[i]
-      end
-    end
-  end
+  if state.racing and not msg.racing then state.report=nil end
+  rubber.configure(state,msg)
   state.racing, state.wear = msg.racing, msg.wear
   local data = msg.pit
   if state.pit and (not data or state.pit.id ~= data.id) then
@@ -761,7 +711,7 @@ local function update(dt)
   state.inspectIn = state.inspectIn - dt
   state.publishIn = state.publishIn - dt
   if state.inspectIn <= 0 then inspectPanels() end
-  if state.wear and not state.external then updateWear(dt) end
+  rubber.update(state,dt)
   runService(dt)
   if state.publishIn <= 0 then publish() end
 end
@@ -775,7 +725,7 @@ local function unsupported(token, pit, err)
   if state then
     pcall(release)
     pcall(limitTo,nil)
-    for _, tire in ipairs(state.tires) do pcall(friction, tire, 1) end
+    pcall(rubber.restore,state)
   end
   state = {token = token, tires = {}, failed = true}
   sendStatus({ready = false, held = false, warnings = {message},

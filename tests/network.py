@@ -134,7 +134,7 @@ package.loaded[base..'crew']={beginFrame=function() rendered={};waiting={};rims=
     for i,w in ipairs(d.pit.wheels) do
       if now>=w.start and now<w.finish then idx=i end
     end
-    rendered[d.id]={d.pit.id,idx,d.pit.start,d.pit.finish,d.pit.fuelEnd,d.pit.wheels,d.pit.stopXY}
+    rendered[d.id]={d.pit.id,idx,d.pit.start,d.pit.finish,d.pit.fuelEnd,d.pit.wheels,d.pit.stopXY,d.pit.order.trimFront,d.pit.order.trimRear}
   end}
 package.loaded[base..'director']={grid=noop,camera=noop,safety=noop,clear=noop}
 package.loaded[base..'bots']={clear=noop}
@@ -185,16 +185,23 @@ sv.events.onConsoleInput('gridcrew admin 0')
 deliver()
 tick(4)
 ui(0,'load',file='@demo',apply=True)
-ui(0,'config',tireTime=11,lift=True)
+ui(0,'config',tireTime=11,lift=True,wearRate=1.75,blankets=True,trackHeat=-3)
 for i,b in enumerate(demo['boxes']):ui(i,'join',team=b['team'])
 ui(0,'session',phase='practice')
-for i in range(12):ui(i,'order',tires=True,compound='Hard',fuel=i+1)
+for i in range(12):
+    ui(i,'order',tires=True,compound='Hard',fuel=i+1,trimFront=-5*(1+i%4),trimRear=5*(1+i%3))
 tick(67)
 connect(12)
 deliver()
 tick(6)
 frames=[plain(g.rendered) for vm,g in clients.values()]
 assert len(frames[0])==12 and all(f==frames[0] for f in frames),[len(f) for f in frames]
+for _,g in clients.values():
+    rules=g.view.state.config
+    assert rules.wearRate==1.75 and rules.blankets and rules.trackHeat==-3
+for id,work in frames[-1].items():
+    i=int(id.split('-')[0])
+    assert work[7:]==[-5*(1+i%4),5*(1+i%3)]
 # Drivers booked from rest: all twelve crews must still be preparing
 # before the first nut, including on the late observer's first snapshot.
 assert all(d[1]==0 and d[5][0]['start']>sv.time for d in frames[0].values())

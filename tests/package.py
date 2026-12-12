@@ -26,7 +26,7 @@ for name in ('GridCrew.local.example.json', 'Start-GridCrewLocal.ps1', 'GridCrew
              'DAYTONA_RU.md', 'art_source/portable.py', 'art_source/collect_textures.py'):
     assert sources[name] == (root / name).read_bytes()
 assert b'File\x00' not in sources['art_source/crew_preview.png']
-assert json.loads(client['ui/modules/apps/GridCrew/app.json'])['version']=='0.5.1'
+assert json.loads(client['ui/modules/apps/GridCrew/app.json'])['version']=='0.6.0'
 assert bundle['RESULTS.md']==sources['tests/RESULTS.md']
 assert bundle['README_RU.md']==sources['README_RU.md']
 assert bundle['Resources/Client/GridCrew.zip'] == (dist/'GridCrew.zip').read_bytes()
@@ -35,12 +35,13 @@ for path,data in plugin.items():
 assert json.loads(plugin['GridCrewServer/config.json']) == {'admins':[], 'autoTrack':True, 'autoPractice':True, 'fullRepair':False}
 for name in ['race.lua','service.lua']:
     assert client['lua/ge/extensions/gridcrew/'+name] == plugin['GridCrewServer/shared/'+name] == sources['shared/'+name]
-for n in ['GridCrew.blend','GridCrew_Animation.blend','build_animation.py','build_crew.py','build_sound.py','surfaces.py','tailoring.py']:
+for n in ['GridCrew.blend','GridCrew_Animation.blend','build_animation.py','build_crew.py','build_sound.py','surfaces.py','tailoring.py','slicks.py']:
     assert sources['art_source/'+n] == (root/'art_source'/n).read_bytes()
 for contents in [client,plugin]:
     for path,b in contents.items():
         assert not path.endswith(('.inc','.blend','.py','.log','dentProbe.lua'))
         if path.endswith('.lua'):
+            assert b'gcHeat' not in b and b'thermalClip' not in b
             assert all(x not in b for x in [b'gcLab',b'gcRoad',b'gcLane',b'gcWidget',b'gcField',b'gcJacks',b'gcOval',b'gcWeekend',b'gcRepair',b'gcFilm',b'gcMix',b'gcDaytona',b'gcLive',b'gcLocal',b'M.clip',b'M.probe',b'M.liftCount',b'shutdown(',b'screenshot.doScreenshot'])
 assert client['lua/ge/extensions/gridcrew/main.lua'] == sources['client/lua/ge/extensions/gridcrew/main.lua']
 assert not any(n.endswith('/wing.dae') for n in client)
@@ -48,6 +49,13 @@ assert 'антикрыл' not in client['ui/modules/apps/GridCrew/app.html'].dec
 assert client['gridcrew/daytona.json']==plugin['GridCrewServer/tracks/daytona.json']==sources['client/gridcrew/daytona.json']
 assert 'lua/ge/extensions/gridcrew/spacing.lua' in client
 assert 'lua/ge/extensions/gridcrew/rolling.lua' in client
+for name in ['thermal','tyres']:
+    n='lua/vehicle/gridcrew/'+name+'.lua'
+    assert client[n]==sources['client/'+n]
+for name in ['treadBand','treadSide','treadWear']:
+    mesh=[n for n in client if n.startswith('art/gridcrew/mesh_') and n.endswith('/'+name+'.dae')]
+    assert len(mesh)==1 and client[mesh[0]]==sources['client/art/gridcrew/'+name+'.dae']
+assert json.loads(sources['tests/evidence/thermal060.json'])['etkc']['after']['stops']==1
 assert len([n for n in client if n.endswith('.dae')]) >= 35
 assert any(n.endswith('/fuelVest.dae') for n in client)
 assert any(n.endswith('/wheelRoad.dae') for n in client)

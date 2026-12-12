@@ -2,7 +2,7 @@
 
 Гоночный мод для **BeamNG.drive и BeamMP**. Запишите трассу, выберите команду и проведите уик-энд с практикой, квалификацией и гонкой. Закажите шины и топливо до въезда на пит-лейн, остановитесь у своей отметки и дождитесь сигнала механика.
 
-**0.5.1 · альфа** &nbsp; [Скачать сборку](https://github.com/frd21313123123/GridCrew/releases/tag/v0.5.1) · [Инструкция](README_RU.md) · [Видео пит-стопа на ETK](https://github.com/frd21313123123/GridCrew/releases/download/v0.5.1/GridCrew.mp4) · [Результаты испытаний](tests/RESULTS.md) · [Что осталось до завершения](STATUS_RU.md)
+**0.6.0 · альфа** &nbsp; [Скачать сборку](https://github.com/frd21313123123/GridCrew/releases/tag/v0.6.0) · [Инструкция](README_RU.md) · [Видео шин на ETK](https://github.com/frd21313123123/GridCrew/releases/download/v0.6.0/GridCrew_Tyres.mp4) · [Результаты испытаний](tests/RESULTS.md) · [Что осталось до завершения](STATUS_RU.md)
 
 ![Две бригады одновременно обслуживают машины в BeamMP на Daytona Speedway](previews/beammp-daytona-pits.jpg)
 
@@ -10,8 +10,8 @@
 
 | Режим | Что скачать | Как запустить |
 |---|---|---|
-| Одиночная игра | [GridCrew.zip](https://github.com/frd21313123123/GridCrew/releases/download/v0.5.1/GridCrew.zip) | Поместите архив целиком в `mods` активного профиля BeamNG.drive. Откройте свободную езду и добавьте приложение **GridCrew • Гонки**. |
-| Свой сервер BeamMP | [GridCrew_BeamMP.zip](https://github.com/frd21313123123/GridCrew/releases/download/v0.5.1/GridCrew_BeamMP.zip) | Остановите сервер, сохраните копию настроек плагина и распакуйте папку `Resources` в корень сервера. Клиенты получат мод при подключении. |
+| Одиночная игра | [GridCrew.zip](https://github.com/frd21313123123/GridCrew/releases/download/v0.6.0/GridCrew.zip) | Поместите архив целиком в `mods` активного профиля BeamNG.drive. Откройте свободную езду и добавьте приложение **GridCrew • Гонки**. |
+| Свой сервер BeamMP | [GridCrew_BeamMP.zip](https://github.com/frd21313123123/GridCrew/releases/download/v0.6.0/GridCrew_BeamMP.zip) | Остановите сервер, сохраните копию настроек плагина и распакуйте папку `Resources` в корень сервера. Клиенты получат мод при подключении. |
 | Участник гонки BeamMP | Мод выдаёт сервер | Подключитесь через BeamMP Launcher. Если панель не появилась, добавьте **GridCrew • Гонки** в раскладку BeamMP. |
 
 Архив **Source code**, который создаёт GitHub, предназначен для разработки. Игра, BeamMP, модифицированные автомобили и сторонние карты в сборку не входят.
@@ -27,6 +27,16 @@
 | Подъём автомобиля | Пит-стоп GT | Очередь в общий бокс |
 |---|---|---|
 | ![Боковой домкрат](previews/beammp-daytona-sidejack.jpg) | ![Механики у Scintilla](previews/newgt-work.jpg) | ![Ожидание напарника](previews/beammp-daytona-queue.jpg) |
+
+## Температура шин
+
+Во вкладке **Шины** видны внутренняя кромка, центр и наружная кромка каждого колеса. Выберите шину для просмотра графика прогрева и износа. Включите **3D**, чтобы вывести эти же цвета прямо на колёса. В **Боксе** можно задать поправку холодного давления по осям и заказать только нужную сторону.
+
+| Нагрузка в повороте | Три зоны протектора |
+|---|---|
+| ![ETK в правом повороте](previews/tyres-turn.jpg) | ![Температура Scintilla после торможения](previews/tyres-heat.jpg) |
+
+Окна сликов настроены для игры. Нагрев каждой полосы, каркаса и воздуха внутри колеса рассчитывается по физике машины. На износ и сцепление влияют нагрузка, скорость, скольжение, температура, давление, гранулирование, пузыри и блокировки. [Как читать показания и настроить шины](README_RU.md#температура-износ-и-давление).
 
 ## Как посмотреть смену колёс
 
@@ -56,6 +66,8 @@ python build.py
 python -m pip install lupa
 python tests/run.py
 python tests/network.py
+python tests/check_thermal.py
+python tests/check_thermal_online.py
 python tests/check_live.py
 python tests/acceptance.py
 python tests/check_repair.py

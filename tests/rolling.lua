@@ -101,3 +101,35 @@ alpha.wheel_testD=.73
 draw(7);alpha.tire_testD=.55
 rolling.finish(n+1)
 assert(alpha.tire_testD==.55 and alpha.wheel_testD==.73)
+rolling.clear()
+alpha.tire_testD=.73
+-- Unmodified rims stay visible in diagnostic mode. Left and right outer
+-- shoulders have opposite axle offsets, despite scrambled wheel IDs.
+local diag={tires={}}
+local rings={['3889ff']=1,['31df87']=2,['ff382d']=3}
+for i=1,4 do diag.tires[i]={bands={1,3,5},zoneWear={0,0,0}} end
+local bands,sides=0,0
+local function inspect(c,name,p,q,col,scale)
+  local i,k=c.corner,assert(rings[col])
+  local sign=i%2==1 and -1 or 1
+  local delta=p-(offset+ax[i])
+  if name=='treadBand' then
+    bands=bands+1
+    assert(math.abs(delta.x-sign*(k-2)*.069)<1e-6 and math.abs(delta.y)<1e-6)
+  else
+    assert(name=='treadSide')
+    local face=i==1 and .162 or .154
+    assert(math.abs(delta.x-sign*face)<1e-6)
+    assert(math.abs(scale.y-(.269+.020*(k-1))/.3005)<1e-6)
+    sides=sides+1
+  end
+end
+data.wheels[3].hubWidth=.300
+assert(rolling.draw(obj,{},1,diag,{heatMap=true},inspect,colours,n+2,offset))
+assert(bands==12 and sides==12)
+mask('0000')
+diag.tires[1].damaged=true
+bands,sides=0,0
+rolling.draw(obj,{},2,diag,{heatMap=true},inspect,colours,n+3,offset)
+assert(bands==9 and sides==9)
+rolling.clear()

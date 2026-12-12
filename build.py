@@ -67,7 +67,7 @@ def build(lab=False):
         key='lua/ge/extensions/gridcrew/main.lua'
         body=c[key].decode().rstrip()
         assert body.endswith('return M')
-        harness=next(('tests/'+name+'.inc' for name in ('inspect','widget','road','approach','field','weekend','jacks','oval','repairs','daytona','dent') if '--'+name in sys.argv),'tests/lab.inc')
+        harness=next(('tests/'+name+'.inc' for name in ('inspect','widget','road','approach','field','weekend','jacks','oval','repairs','daytona','dent','thermal') if '--'+name in sys.argv),'tests/lab.inc')
         # A lab sampler must be installed inside shape(), never during
         # preloading. Reject ambiguous replacements before starting a run.
         assert c['lua/ge/extensions/gridcrew/crew.lua'].count(b'local p=pool[name]')==1
@@ -103,6 +103,8 @@ def build(lab=False):
                 body=body[:-8]+'M.clip=true\nreturn M'
                 marker=b'c.s.heard[key]=true'
                 c[geom]=c[geom].replace(marker,marker+b'\n  if M.sfx then M.sfx(c.t-(c.pit.ready or c.t),name,volume or .6,pitch or 1,pos) end')
+        if '--thermal' in sys.argv and '--clip' in sys.argv:
+            body=body[:-8]+'M.thermalClip=true\nreturn M'
         if '--road' in sys.argv:
             geom='lua/ge/extensions/gridcrew/crew.lua'
             if '--low' in sys.argv: body=body[:-8]+'M.kmh=30\nreturn M'

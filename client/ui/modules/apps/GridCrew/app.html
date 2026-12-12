@@ -68,8 +68,80 @@
 .gc-app th{color:#91a9bd;font-size:11px}.gc-app tr.me{background:#ff74321c}
 .gc-app .badge{color:#08151f;font-weight:800;font-size:12px;padding:3px 6px;border-radius:3px;background:#f6733f}
 .gc-app .route{font-size:16px;font-weight:600;margin:7px 0}
+.gc-app button:focus-visible,.gc-app input:focus-visible,.gc-app select:focus-visible{outline:2px solid #ffc09d;outline-offset:-2px}
+.gc-app .heat-head,.gc-app .heat-line,.gc-app .heat-meta,.gc-app .trace-key,.gc-app .gc-detail,.gc-app .psi-step,.gc-app .pit-heat,.gc-app .mini{display:flex;align-items:center;gap:6px}
+.gc-app .heat-head{padding:9px 0 7px;font-size:12px;color:#b1c8d9}
+.gc-app .heat-head strong{color:#f3f6fa;font-size:14px}
+.gc-app .heat-head button{padding:4px 7px;font-size:11px;border:1px solid #476073;border-radius:4px}
+.gc-app .heat-mode{color:#ffd2a9;font-size:12px;padding-bottom:7px}
+.gc-app .heat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.gc-app .tyre-card{position:relative;text-align:left;background:#182530;border:1px solid #2e404e;border-radius:6px;padding:7px 8px;display:block;font-weight:400;line-height:1.2;font-variant-numeric:tabular-nums}
+.gc-app .tyre-card:hover{background:#20323f}
+.gc-app .tyre-card.focus{border-color:#ff8456;box-shadow:inset 0 0 0 1px #ff845648;background:#202e3a}
+.gc-app .heat-line{font-size:12px;color:#acc3d4;white-space:nowrap;gap:4px}
+.gc-app .heat-line b{color:#f3f7fa;font-size:13px}
+.gc-app .heat-line .shoe{margin:0 1px 0 2px}
+.gc-app .heat-line .sp{font-family:Consolas,monospace;font-size:13px;color:#e3edf6}
+.gc-app .thermo{display:flex;gap:3px;margin:6px 0;border-radius:9px;overflow:hidden;padding:0;background:#0a1219}
+.gc-app .strip{display:flex;flex-flow:column;align-items:center;gap:1px;flex:1;min-width:0;background:linear-gradient(180deg,#ffffff06,#0001);padding:4px 0 3px;border-top:4px solid currentColor}
+.gc-app .strip b{font:700 16px/1.1 Consolas,monospace}
+.gc-app .strip span{font-size:10px;letter-spacing:.25px;color:#afc3d2;text-transform:uppercase}
+.gc-app .heat-meta{justify-content:space-between;font-size:11px;color:#aec1cf;gap:3px;white-space:nowrap}
+.gc-app .heat-meta b{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.gc-app .duty{height:3px;background:#3c4b57;border-radius:2px;margin-top:5px;overflow:hidden}
+.gc-app .duty i{height:100%;display:block;background:#9bb2c4}
+.gc-app .heat-legend{display:flex;gap:4px;justify-content:space-between;padding:8px 0;font-size:11px}
+.gc-app .heat-legend span{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.gc-app .heat-legend i,.gc-app .trace-key i{display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor}
+.gc-app .gc-detail{gap:4px;flex-wrap:wrap;border-top:1px solid #334453;padding-top:8px}
+.gc-app .gc-detail b{font-size:13px}
+.gc-app .gc-detail .sp{color:#87e8b6;font-size:12px}
+.gc-app .readings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 4px;margin:8px 0 5px}
+.gc-app .readings div{font-weight:600;font-size:14px}
+.gc-app .readings small{display:block;color:#9eb3c4;font-weight:400;font-size:11px}
+.gc-app .trace-key{color:#acc3d4;gap:5px;font-size:11px;margin:9px 0 4px}
+.gc-app .trace-key span{display:flex;gap:3px;align-items:center}
+.gc-app .trace{display:block;width:100%;height:49px;border-radius:4px;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(25% - 1px),#b0c1d018 calc(25% - 1px),#b0c1d018 25%),#0c161e}
+.gc-app .trace polyline{fill:none;stroke-width:1.8;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.gc-app .hot-note{font-size:12px;color:#efc08b;line-height:1.35;margin:5px 0}
+.gc-app .psi-step{justify-content:space-between;gap:3px;background:#13212c;border-radius:5px;padding:3px 4px}
+.gc-app .psi-step button{padding:4px 9px;font-size:15px}
+.gc-app .psi-step strong{font:600 13px Consolas,monospace}
+.gc-app .pit-heat{padding:3px 0 6px;gap:3px}
+.gc-app .pit-heat .corner{flex:1;min-width:0}
+.gc-app .pit-heat label{gap:1px;justify-content:center;min-height:21px}
+.gc-app .pit-heat label small{white-space:nowrap;color:#c1d0dd;font-size:11px}
+.gc-app .pit-heat input{margin:0 3px 0 0;width:13px!important;height:13px!important}
+.gc-app .pit-heat button,.gc-app .mini button{display:flex;align-items:center;flex-direction:column;gap:2px;border-radius:4px;font-size:12px;padding:4px;background:#182732;width:100%}
+.gc-app .pit-heat button:hover,.gc-app .mini button:hover{background:#2c4457}
+.gc-app .zone-line{display:flex;width:100%;gap:2px;border-radius:2px;overflow:hidden;height:4px}
+.gc-app .zone-line i{flex:1}
+.gc-app .mini{padding:4px 9px 7px;background:#111b23;gap:4px}
+.gc-app .mini b{font:600 13px Consolas,monospace}
+.gc-app .mini em{font:600 11px 'Segoe UI',sans-serif;color:#c0cfdb}
+.gc-app .mini button{flex:1;min-width:0}
+.gc-app .gc-temp{font-variant-numeric:tabular-nums}
+.gc-app .gc-temp label{font-size:12px;color:#b6cadb}
+.gc-app .heat-foot{display:flex;align-items:center;justify-content:space-between;margin-top:6px;gap:6px}
+.gc-app .heat-foot button{white-space:nowrap}
+.gc-app .gc-shell.gc-narrow .tyre-card{padding:6px 5px}
+.gc-app .gc-shell.gc-narrow .heat-legend{font-size:10px}
+.gc-app .gc-shell.gc-narrow .heat-legend i{display:none}
+.gc-app .gc-shell.gc-narrow nav button{font-size:12px;padding-left:1px;padding-right:1px}
+.gc-app .gc-shell.gc-narrow .strip b{font-size:14px}
+.gc-app .gc-shell.gc-narrow .heat-head{gap:4px;font-size:11px}
+.gc-app .gc-shell.gc-narrow .heat-meta{font-size:10px}
+.gc-app .gc-shell.gc-narrow .psi-step{flex-wrap:wrap}
+.gc-app .gc-shell.gc-narrow .heat-line{font-size:11px;gap:3px}
+.gc-app .gc-shell.gc-narrow .readings small{font-size:10px}
+.gc-app .gc-shell.gc-narrow .gc-detail b{font-size:12px}
+.gc-app .gc-shell.gc-narrow .trace-key{font-size:10px}
+.gc-app .gc-shell.gc-narrow .tiles button{padding:7px 4px;font-size:12px}
+.gc-app .gc-shell.gc-narrow .corner small{font-size:10px}
+.gc-app .gc-shell.gc-narrow .corner .shoe{display:none}
+.gc-app .gc-temp .heat-head button.heat-switch.active{border-color:#ff8456}
 </style>
-<div class="gc-shell">
+<div class="gc-shell" ng-class="{'gc-narrow':narrow}">
 <header><div class="logo">GRID<span>CREW</span></div><div class="tag">{{d.mp?'BeamMP':'Соло'}} · {{a.config.series}}</div><button ng-click="fold()" title="Свернуть или открыть">{{closed?'＋':'−'}}</button></header>
 <div class="status">
   <span ng-if="prestart" class="lights"><i ng-repeat="n in [1,2,3,4,5]" ng-class="{lit:n<=lamps}"></i></span>
@@ -98,6 +170,12 @@
   <span ng-if="me.inPit && !v.limiter && !live">Пит-лейн · лимит {{d.limit}} км/ч</span>
 </div>
 <div class="row net-queue" ng-if="!closed && d.queue && d.online"><span class="grow">Машин в очереди · {{d.queue}}</span><button ng-click="send('syncCars')" ng-disabled="live || d.speed>1" title="Остановитесь для загрузки">Загрузить машины</button></div>
+<div class="mini" ng-if="closed && !live && heatPrefs.pin && heat.length && me.id">
+  <button ng-repeat="h in heat track by $index" ng-click="selectTyre($index)" title="{{h.text}} · {{h.header}}">
+    <span><em>{{h.name}}</em> <b ng-style="{color:h.ink}">{{h.t.damaged?'!':h.avg}}</b></span>
+    <span class="zone-line"><i ng-repeat="z in h.parts track by z.key" ng-style="{background:z.ink}"></i></span>
+  </button>
+</div>
 <nav ng-hide="closed"><button ng-repeat="n in sections" ng-class="{cur:tab===n[0]}" ng-click="selectTab(n[0])">{{n[1]}}</button></nav>
 <div class="gc-main" ng-hide="closed">
 <section ng-show="tab==='race'">
@@ -124,19 +202,99 @@
   <label><input type="checkbox" ng-model="d.cinema" ng-change="send('settings',{cinema:d.cinema,gates:d.gates})">Камера пит-стопа</label>
   <label><input type="checkbox" ng-model="d.gates" ng-change="send('settings',{cinema:d.cinema,gates:d.gates})">Показывать следующие ворота</label>
 </section>
+<section class="gc-temp" ng-if="tab==='heat'">
+  <div class="heat-head">
+    <span>Воздух <strong>{{v.air!=null?(v.air|number:0)+'°':'—'}}</strong></span>
+    <span class="sp" title="Оценка по температуре воздуха и настройке организатора">Трасса ≈ <strong>{{v.trackTemp!=null?(v.trackTemp|number:0)+'°':'—'}}</strong></span>
+    <button class="sp heat-switch" ng-click="send('heatMap',{on:!d.heatMap})" ng-class="{active:d.heatMap}" ng-attr-aria-pressed="{{!!d.heatMap}}" ng-disabled="!d.online||!me.id||!heat.length" title="Окрасить зоны на колёсах моей машины">3D</button>
+    <button ng-click="unitSwap()" title="Сменить единицу давления" aria-label="Сменить единицу давления">°C · {{units}} ⇄</button>
+  </div>
+  <div ng-if="!heat.length" class="heat-mode">{{!d.online?'Нет связи с сервером':!d.model?'Сядьте за руль своей машины':v.ready?'Не удалось определить четыре шины':'Ожидание данных колёс'}}</div>
+  <div ng-if="heat.length">
+    <div ng-if="d.heatMap && d.wheelVisual===false" class="heat-mode">На этой машине не удалось привязать термокарту к ступицам.</div>
+    <div ng-if="d.heatMap && d.wheelVisual!==false" class="heat-mode">Кольца от диска к краю · внутренняя зона, центр, наружная зона</div>
+    <div class="heat-mode" ng-if="v.thermalMode==='node'">Node Based Tire Wear управляет шинами. Зоны рассчитаны по средней температуре.</div>
+    <div class="heat-mode" ng-if="v.thermalMode==='other'">Активен сторонний мод шин. Здесь показана оценка нагрева. GridCrew не меняет сцепление.</div>
+    <div class="heat-mode" ng-if="v.thermalMode==='standby'">Предпросмотр. Для включения модели заявитесь в заезд.</div>
+    <div class="heat-mode" ng-if="v.thermalMode==='off'">Износ и влияние температуры отключены. Показан расчётный нагрев.</div>
+    <div class="heat-grid">
+      <button class="tyre-card" ng-repeat="h in heat track by $index" ng-class="{focus:$index===tyreIndex}" ng-click="selectTyre($index)" ng-attr-aria-pressed="{{tyreIndex===$index}}" ng-attr-aria-label="{{h.text}}. {{h.avg}}. {{h.header}}">
+        <span class="heat-line"><b>{{h.name}}</b><i class="shoe" ng-class="h.t.compound"></i>{{h.t.compound}}<span class="sp">{{pressureText(h.t.kPa)}}</span></span>
+        <span class="thermo">
+          <span class="strip" ng-repeat="z in h.parts track by z.key" ng-style="{color:z.ink}" title="{{z.zone}} · {{bands[z.stage]}} · износ {{z.wear}}">
+            <b>{{z.degrees}}</b><span>{{['Внут','Центр','Нар'][z.key]}}</span>
+          </span>
+        </span>
+        <span class="heat-meta"><b ng-style="{color:h.ink}">{{h.header}}</b><span>{{v.thermalMode==='active'||v.externalTires?'Износ '+h.wear+'%':h.avg}}</span></span>
+        <span class="duty" ng-if="v.thermalMode==='active'||v.externalTires" style="display:block"><i ng-style="{width:(100-h.wear)+'%',background:h.wear>85?'#ff8b67':'#758fa2'}"></i></span>
+      </button>
+    </div>
+    <div class="heat-legend"><span ng-repeat="n in [1,2,3,4,5]" ng-style="{color:inks[n]}"><i></i>{{['','Холод','Прогрев','В окне','Горячо','Перегрев'][n]}}</span></div>
+    <div class="gc-detail"><b>{{pick.text}} · {{pick.avg}}</b><span class="sp">Окно {{pick.range}}</span></div>
+    <div class="readings">
+      <div><small>Каркас</small>{{pick.core}}</div>
+      <div><small>В шине</small>{{pick.gas}}</div>
+      <div><small>Сцепление</small>{{pick.gain}}</div>
+      <div><small>Нагрузка</small>{{pick.load}}</div>
+    </div>
+    <div class="trace-key"><span ng-style="{color:pick.ink}"><i></i>Протектор</span><span style="color:#e2eef7"><i></i>Каркас</span><span class="sp">−{{plot.age||0}} с → сейчас</span></div>
+    <svg ng-if="plot" viewBox="0 0 300 48" preserveAspectRatio="none" class="trace" role="img" aria-label="Изменение температуры протектора и каркаса. Зелёная полоса обозначает рабочий диапазон">
+      <rect x="0" ng-attr-y="{{plot.top}}" width="300" ng-attr-height="{{plot.height}}" fill="#55df9b" fill-opacity="0.18"></rect>
+      <polyline stroke="#e2eef7" stroke-dasharray="3,3" ng-attr-points="{{plot.core}}"></polyline>
+      <polyline ng-attr-stroke="{{pick.ink}}" ng-attr-points="{{plot.surface}}"></polyline>
+    </svg>
+    <p ng-if="!plot">Набираем историю температуры…</p>
+    <div class="readings">
+      <div><small>Тормоз</small>{{pick.brake}}</div>
+      <div><small>Развал</small>{{pick.t.bias|number:1}}°</div>
+      <div><small>Пробег, км</small>{{v.thermalMode==='active'?(pick.t.km|number:1):'—'}}</div>
+      <div><small>Пик</small>{{v.externalTires?'—':pick.t.peak+'°'}}</div>
+    </div>
+    <p class="hot-note" ng-if="pick.t.damaged">Колесо повреждено. Показания сцепления недоступны.</p>
+    <p class="hot-note" ng-if="pick.t.override">Давление изменилось вне модели. Автокоррекция остановлена.</p>
+    <p class="hot-note" ng-if="pick.t.native">Температурой сцепления управляет сама машина.</p>
+    <div ng-if="v.thermalMode==='active'">
+      <p>Износ зон <span ng-repeat="z in pick.parts track by z.key">{{['внутр.','центр','наруж.'][z.key]}} {{z.wear}}{{$last?'':' · '}}</span></p>
+      <div class="hot-note" ng-if="pick.t.flat>=.05">Плоское пятно после блокировки · {{100*pick.t.flat|number:0}}%</div>
+      <div class="hot-note" ng-if="pick.t.grain>=.05">Гранулирование · {{100*pick.t.grain|number:0}}%</div>
+      <div class="hot-note" ng-if="pick.t.blister>=.05">Пузыри от перегрева · {{100*pick.t.blister|number:0}}%</div>
+    </div>
+    <p>Температуры зон расчётные. Нажмите 3D, чтобы увидеть их на колёсах. Сцепление указано относительно исходного значения машины.</p>
+    <div class="heat-foot"><label><input type="checkbox" ng-model="heatPrefs.pin">Показывать при сворачивании</label><button ng-click="selectTab('pit')">В бокс</button></div>
+  </div>
+</section>
 <section ng-show="tab==='pit'">
   <div class="row action"><h4 class="grow">{{d.model||'Машина'}} · T{{me.team||'–'}}</h4>
     <button class="primary" ng-click="submitOrder()" ng-disabled="!d.online||!me.id||live||!v.ready||!canOrder()">{{me.order?'Обновить заказ':'Вызвать бригаду'}}</button>
     <button ng-if="me.order" ng-click="send('order',{cancel:true})">Отмена</button>
   </div>
   <div class="row"><b class="grow">{{v.fuel|number:1}} / {{v.capacity|number:0}} л</b><span>{{v.compound}} · износ {{100*(v.wear||0)|number:0}}%</span></div>
-  <div class="tiles"><div ng-repeat="t in v.tires track by $index"><label><input type="checkbox" ng-model="corners[$index]" ng-disabled="!order.tires"><small>{{['ПЛ','ПП','ЗЛ','ЗП'][$index]}} · {{t.compound}}<i class="shoe" ng-class="t.compound" ng-if="t.fitted && !t.damaged" title="Колесо GridCrew установлено"></i> · {{t.damaged?'⚠':(100*t.wear|number:0)+'%'}} <span ng-if="t.celsius">{{t.celsius|number:0}}°</span></small></label><div class="bar"><div ng-style="{width:100*(1-t.wear)+'%'}"></div></div></div></div>
+  <div class="pit-heat">
+    <div class="corner" ng-repeat="h in heat track by $index">
+      <label><input type="checkbox" ng-model="corners[$index]" ng-disabled="!order.tires"><small>{{h.name}} · {{h.t.compound}}<i class="shoe" ng-class="h.t.compound" ng-if="h.t.fitted && !h.t.damaged" title="Колесо GridCrew установлено"></i></small></label>
+      <button ng-click="selectTyre($index)" title="{{h.text}} · {{h.header}} · {{pressureText(h.t.kPa)}} {{units}}">
+        <span><b ng-style="{color:h.ink}">{{h.t.damaged?'⚠':h.avg}}</b> · {{h.wear}}%</span>
+        <span class="zone-line"><i ng-repeat="z in h.parts track by z.key" ng-style="{background:z.ink}"></i></span>
+      </button>
+    </div>
+  </div>
   <p ng-if="v.externalTires">Износом и сцеплением управляет Node Based Tire Wear.</p>
   <p ng-if="d.wheelVisual===false">Для части колёс доступен только штатный внешний вид.</p>
   <p ng-repeat="w in v.warnings track by $index">{{w}}</p>
   <label><input type="checkbox" ng-model="order.tires" ng-disabled="!order.tires && !v.canTires && order.repair!=='full'">Сменить отмеченные шины</label>
   <p ng-if="order.tires && !selection()">Отметьте хотя бы одно колесо.</p>
-  <div class="tiles"><button ng-repeat="type in ['Soft','Medium','Hard']" ng-class="{active:order.compound===type}" ng-click="order.compound=type;order.tires=true" ng-disabled="!v.canTires">{{type}}</button></div>
+  <div class="tiles"><button ng-repeat="type in ['Soft','Medium','Hard']" ng-class="{active:order.compound===type}" ng-click="order.compound=type;order.tires=true" ng-disabled="!v.canTires">{{type}}<small ng-if="v.thermalWindows[type]" style="display:block;color:#cad9e5;font-size:11px">{{v.thermalWindows[type].join('–')}} °C</small></button></div>
+  <div ng-if="order.tires && v.canPressure && a.config.wear">
+    <div class="row"><small class="grow">Поправка к холодному давлению, {{units}}</small><button ng-click="expand.trim=!expand.trim">{{expand.trim?'Скрыть':'Настроить'}}</button></div>
+    <div class="pair" ng-if="expand.trim">
+      <div class="psi-step" ng-repeat="k in ['front','rear']"><small>{{k==='front'?'Перед':'Зад'}}</small>
+        <button ng-click="adj(k,-5)" ng-disabled="trims[k]<=-20" aria-label="Уменьшить давление">−</button>
+        <strong>{{pressureText(trims[k],true)}}</strong>
+        <button ng-click="adj(k,5)" ng-disabled="trims[k]>=20" aria-label="Увеличить давление">+</button>
+      </div>
+    </div>
+    <p ng-if="!expand.trim && (trims.front || trims.rear)">Перед {{pressureText(trims.front,true)}} · Зад {{pressureText(trims.rear,true)}} {{units}}</p>
+  </div>
   <div class="row" ng-if="a.config.refuel && v.canFuel">Добавить, л <input type="number" min="0" max="500" ng-model="order.fuel" ng-disabled="topUp"><label><input type="checkbox" ng-model="$parent.topUp">До полного</label></div>
   <p ng-if="!a.config.refuel">Регламент запрещает дозаправку.</p>
   <h4>Ремонт <span ng-if="v.dented>0">· панелей с вмятинами {{v.dented}}</span></h4>
@@ -224,7 +382,10 @@
     </div>
     <p>Для гонки по кругам укажите 0 минут.</p>
     <label><input type="checkbox" ng-model="cfg.rolling">Старт с хода</label>
-    <label><input type="checkbox" ng-model="cfg.wear">Износ шин и изменение сцепления</label>
+    <label><input type="checkbox" ng-model="cfg.wear">Сцепление, износ и давление шин</label>
+    <label ng-if="cfg.wear"><input type="checkbox" ng-model="cfg.blankets">Термочехлы · прогрев до 70 °C</label>
+    <label ng-if="cfg.wear">Скорость износа, ×<input type="number" step="0.25" min="0.25" max="4" ng-model="cfg.wearRate"></label>
+    <label ng-if="cfg.wear">Трасса относительно воздуха, °C<input type="number" step="1" min="-15" max="40" ng-model="cfg.trackHeat"></label>
     <label><input type="checkbox" ng-model="cfg.lift">Подъём машины на домкрате · эксперимент</label>
     <label><input type="checkbox" ng-model="cfg.refuel">Разрешить дозаправку</label>
     <label><input type="checkbox" ng-model="cfg.parallel">Заправка одновременно со сменой шин</label>

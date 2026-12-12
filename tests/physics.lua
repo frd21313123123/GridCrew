@@ -155,7 +155,13 @@ untilTime(pit.wheels[1].finish+0.3)
 assert(status().tires[2].compound=='Soft' and status().tires[1].compound=='Medium')
 assert(restored==1 and not wheels.wheels[1].isPunctured)
 finish(pit,true)
-for i=0,3 do near(pressure[i],30*6894.76+101325) near(grip[i+21],1.2*1.045) end
+for i=0,3 do
+  near(pressure[i],30*6894.76+101325)
+  -- Cold Soft tyres do not start at peak grip. Verify the multiplier
+  -- that was actually applied to the JBeam and published to the driver.
+  assert(math.abs(grip[i+21]-1.2*status().tires[1].gain)<.002)
+  assert(grip[i+21]<1.2 and grip[i+21]>.97)
+end
 wheels.wheels[2].angularVelocity=90
 wheels.wheels[2].lastSlip=8
 advance(10)
@@ -168,7 +174,7 @@ advance(0.6)
 near(grip[23],1.2)
 config.wear=true
 advance(0.6)
-assert(grip[23]>1.2)
+assert(math.abs(grip[23]-1.2*status().tires[1].gain)<.002)
 
 -- Straightening leaves preloaded, structural and broken members alone.
 pit=plan({repair='body',wing=true})

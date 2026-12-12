@@ -242,10 +242,8 @@ def tyre_print(b,side,text,center,radius,h,w,ink):
 
 b=Shape()
 ax=R(0,90,0)
-b.loft('tire',[(-.061,.227,.227),(-.116,.233,.233),(-.139,.249,.249),(-.143,.286,.286),(-.138,.317,.317),
-               (-.124,.334,.334),(-.105,.34,.34),(.105,.34,.34),
-               (.124,.334,.334),(.136,.316,.316),(.142,.278,.278),(.135,.249,.249),
-               (.116,.233,.233),(.061,.227,.227)],72,rot=ax,caps=False)
+import slicks
+slicks.build(b,R)
 b.loft('gunmetal',[(-.139,.232,.232),(-.13,.221,.221),(-.105,.218,.218),
        (.105,.218,.218),(.13,.221,.221),(.139,.232,.232)],60,rot=ax,caps=False)
 for s in (-1,1):
@@ -298,6 +296,7 @@ for s in (-1,1):
         faces=[(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)]
         b.add(spoke,faces if s>0 else [t[::-1] for t in faces],'gunmetal',False,rot=R(i*36,0,0))
 road=b.finish('wheelRoad')
+slicks.overlays(Shape,R)
 road.hide_render=True
 road.hide_set(True)
 

@@ -34,6 +34,7 @@ local function service(pit, now, config)
   local lift,side=stroke(pit,now,config)
   local p = {
     id = tostring(pit.id), tires = order.tires == true, compound = order.compound,
+    trimFront=order.trimFront or 0, trimRear=order.trimRear or 0,
     fuel = tonumber(order.fuel) or 0, repair = order.repair or 'none',
     allowFuel = config.refuel == true, allowReset = config.fullRepair == true and order.consent == true,
     lift=lift, liftSide=side,
@@ -71,11 +72,14 @@ function M.update(car, driver, now, config, laneLimit)
   local wear = racing and config.wear == true
   local limit = racing and laneLimit or nil
   if s.pitId == pitId and s.wear == wear and s.racing == racing and s.limit == limit and s.last and
+      s.blankets==config.blankets and s.trackHeat==config.trackHeat and s.wearRate==config.wearRate and
       now >= s.last and now < s.last + (pit and (config.lift and .025 or .075) or 0.5) then return end
   if pitId and s.pitId ~= pitId then s.status.report = nil end
   s.pitId, s.last, s.wear, s.racing, s.limit = pitId, now, wear, racing, limit
   s.pit = pit and service(pit, now, config)
-  send(car, {token = s.token, wear = wear, racing = racing, pitLimit = limit, fit = driver and driver.fit, pit = s.pit})
+  s.blankets,s.trackHeat,s.wearRate=config.blankets,config.trackHeat,config.wearRate
+  send(car, {token = s.token, wear = wear, racing = racing, pitLimit = limit,
+    blankets=s.blankets,trackHeat=s.trackHeat,wearRate=s.wearRate,fit = driver and driver.fit, pit = s.pit})
 end
 
 function M.receiveVehicle(id, token, status)
