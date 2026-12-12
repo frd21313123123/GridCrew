@@ -4,7 +4,7 @@
 
 Обычная установка для игры с друзьями описана в [руководстве](README_RU.md). Следующие шаги нужны только для автоматического запуска локальной практики с подготовленным автомобилем.
 
-1. Установите PowerShell 7, настройте BeamMP Server с собственным ключом в `ServerConfig.toml` и распакуйте в его папку каталог `Resources` из [комплекта для BeamMP](https://github.com/frd21313123123/GridCrew/releases/download/v0.6.0/GridCrew_BeamMP.zip). В папку `Resources/Client` добавьте свою карту Daytona Speedway. Для запуска по умолчанию нужен Cup Gen 7 с конфигурацией `superspeedway_chevy.pc`. Для запуска с ETK он не требуется. Эти сторонние моды в комплект не входят.
+1. Установите PowerShell 7, настройте BeamMP Server с собственным ключом в `ServerConfig.toml` и распакуйте в его папку каталог `Resources` из [комплекта для BeamMP](https://github.com/frd21313123123/GridCrew/releases/download/v0.6.1/GridCrew_BeamMP.zip). В папку `Resources/Client` добавьте свою карту Daytona Speedway. Для запуска по умолчанию нужен Cup Gen 7 с конфигурацией `superspeedway_chevy.pc`. Для запуска с ETK он не требуется. Эти сторонние моды в комплект не входят.
 2. Скопируйте [пример](GridCrew.local.example.json) в `GridCrew.local.json` рядом со скриптом. Укажите три пути. `Profile` — отдельная папка теста без пробелов в пути, `Server` — каталог с `BeamMP-Server.exe`, `Game` — папка BeamNG.drive, содержащая `Bin64`. Обратные слеши в JSON удваиваются. Не вписывайте туда ключ или пароль.
 3. Внутри профиля поместите свою отдельную копию лаунчера в `Launcher/BeamMP-Launcher.exe`, а [gridcrewLocal.lua](launch/gridcrewLocal.lua) в `current/lua/ge/extensions/gridcrewLocal.lua`. В отдельном профиле должна быть установлена клиентская часть BeamMP в `current/mods/multiplayer/BeamMP.zip`. Укажите числовой параметр `"launcherPort": 4456` в существующем объекте `current/settings/settings.json`. Для связи с лаунчером нужны свободные порты 4456 и 4457. Оставьте основной профиль игры без изменений.
 4. В папке проекта выполните `.\GridCrew-Daytona.cmd -CheckOnly`. Сообщение `Files ready.` подтверждает наличие основных файлов. Для запуска закройте другие экземпляры игры и сервера и запустите `GridCrew-Daytona.cmd` без параметров.
@@ -58,7 +58,7 @@
 
 ## Файлы
 
-- [Архивы для сервера, игры и разработки](https://github.com/frd21313123123/GridCrew/releases/tag/v0.6.0)
+- [Архивы для сервера, игры и разработки](https://github.com/frd21313123123/GridCrew/releases/tag/v0.6.1)
 - [Подробная инструкция](README_RU.md) · [результаты проверок](tests/RESULTS.md)
 - [Две бригады](previews/beammp-daytona-pits.jpg) · [один бокс на двоих](previews/beammp-daytona-queue.jpg) · [результат гонки](previews/beammp-daytona-finish.jpg)
 

@@ -72,6 +72,15 @@ end
 local seen=draw(0)
 assert(not seen[1] and seen[2].col=='white' and not seen[3] and seen[4].col=='red')
 mask('0101')
+d.burstMask=2
+seen=draw(.01)
+assert(not seen[2] and seen[4] and seen[4].col=='red')
+mask('0001')
+-- Owner's new tyre must show immediately even before the server echo.
+seen=draw(.02,{tires={{},{fitted=true,compound='Soft'}}})
+assert(seen[2].col=='red')
+mask('0101')
+d.burstMask=nil
 pos[23]=ax[2]+vec3(0,.2,0)
 assert(draw(.1)[2].q.z.y>.99,'rim spin')
 -- An observer joining mid-change sees a bare axle, then a mounted wheel.

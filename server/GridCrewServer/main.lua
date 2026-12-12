@@ -184,7 +184,7 @@ function GridCrewConsole(input)
   return "GridCrew: "..MP.GetPlayerName(pid)..(overrides[pid] and " — организатор" or " — участник")
 end
 
-local pilotCommands={join=true,leave=true,order=true,abort=true,report=true}
+local pilotCommands={join=true,leave=true,order=true,abort=true,report=true,burst=true}
 function GridCrewCommand(pid,raw)
   if type(pid)~="number" or type(raw)~="string" then return end
   if not connections[pid] then

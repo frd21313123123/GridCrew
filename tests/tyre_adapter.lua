@@ -134,3 +134,120 @@ tick(s,200)
 T.restore(s)
 assert(fills[t.id]==old and p[t.id]==111000)
 print('Wheel rows, native controllers, slow leaks, partial fits, reset, pressure and grip ownership OK')
+
+-- Do not pop a tyre when its *display* rounds up or the incoming row is stale.
+local function setWear(t,k,value)
+  t.sim.zones[k].wear=value
+end
+local function expire(s,index,strip)
+  local t=s.tires[index]
+  setWear(t,strip,1-1e-10)
+  tick(s)
+  assert(t.burst and t.wear==1 and T.snapshot(s,t,true).burst)
+  return t
+end
+for corner=1,4 do
+  for strip=1,3 do
+    s=start()
+    local t=s.tires[corner]
+    travel=0
+    local wheel=wheels.wheels[t.id]
+    wheel.angularVelocity,wheel.lastSlip,wheel.slipEnergy=0,0,0
+    setWear(t,strip,.999999)
+    tick(s,25)
+    local telemetry=T.snapshot(s,t,false)
+    assert(not t.burst and not wheel.isTireDeflated and p[t.id]>290000)
+    assert(telemetry.wear<1 and telemetry.zoneWear[strip]==99.9)
+    wheel.angularVelocity=120
+    wheel.downForceRaw=0
+    tick(s,10)
+    assert(not t.burst,'an airborne tyre cannot cross the wear limit')
+    wheel.downForceRaw=3700
+    s.wear=false
+    tick(s,10)
+    assert(not t.burst and t.wear<1)
+    s.wear=true
+    expire(s,corner,strip)
+    assert(wheel.isTireDeflated and p[t.id]==s.atm)
+    for _,other in ipairs(s.tires) do
+      if other~=t then assert(not other.burst and p[other.id]>290000) end
+    end
+    local count=fills[t.id]
+    tick(s,50)
+    assert(fills[t.id]==count,'a failed tyre was filled or burst again')
+    p[t.id]=s.atm+4100
+    tick(s,8)
+    assert(p[t.id]==s.atm)
+    T.configure(s,{racing=true,wear=false})
+    s.wear=false
+    tick(s,10)
+    assert(wheel.isTireDeflated and p[t.id]==s.atm and t.wear==1)
+    assert(T.replace(s,t,'Hard',0))
+    assert(not wheel.isTireDeflated and not t.burst and t.wear==0 and t.compound=='Hard')
+    near(p[t.id],nominal)
+    near(grip[10*corner+1],1)
+  end
+end
+-- Vehicle-managed and shared chambers never receive our pressure writes.
+for _,opts in ipairs({{ctrl=true},{shared=true},{native=true}}) do
+  s=start(opts)
+  local t=expire(s,1,1)
+  local g=t.group
+  assert(not fills[g] and p[g]==nominal and T.snapshot(s,t,true).sharedPressure)
+  near(grip[11],.32)
+  assert(T.replace(s,t,'Soft',0))
+  assert(not fills[g] and p[g]==nominal)
+end
+for _,opts in ipairs({{other=true},{external={}}}) do
+  s=start(opts)
+  setWear(s.tires[2],2,1)
+  tick(s,40)
+  assert(not s.tires[2].burst and not next(fills) and not next(grip))
+end
+-- Test a full reinitialisation and simultaneous failures with non-sequential IDs.
+s=start()
+local alarms={}
+beamstate={lowpressure=true}
+obj.playSFXOnceCT=function(_,_,node) alarms[#alarms+1]=node end
+for i,t in ipairs(s.tires) do setWear(t,i%3+1,1-1e-9) end
+tick(s)
+assert(#alarms==4)
+for i,t in ipairs(s.tires) do
+  assert(alarms[i]==t.wd.node1 and wheels.wheels[t.id].isTireDeflated)
+  wheels.wheels[t.id].isTireDeflated=false
+  p[t.group]=nominal
+end
+T.reset(s)
+tick(s,8)
+assert(#alarms==4)
+T.restore(s,true)
+assert(beamstate.lowpressure,'cleared someone else’s warning lamp')
+for i,t in ipairs(s.tires) do
+  near(p[t.id],nominal)
+  assert(not wheels.wheels[t.id].isTireDeflated)
+end
+beamstate=nil
+-- A failure already handled by BeamNG is never mislabelled as wear.
+s=start()
+t=s.tires[4]
+w=wheels.wheels[t.id]
+w.isTireDeflated=true
+setWear(t,2,1)
+tick(s,5)
+assert(not t.burst and not T.canFit(t) and not fills[t.group])
+-- If the casing tears after the initial burst, no local fix can inflate it.
+s=start()
+t=s.tires[3]
+t.wd.reinfBeams={21}
+v.data.beams={[21]={beamSpring=400,beamDamp=25,springExpansion=35,dampExpansion=4}}
+local broken=false
+obj.beamIsBroken=function()return broken end
+obj.setBeamSpringDamp=function(_,id,k,d,ke,de)
+  assert(id==21 and k==20 and d<25 and ke<35 and de<4)
+end
+expire(s,3,2)
+assert(T.canFit(t))
+broken=true
+assert(not T.canFit(t) and not T.replace(s,t,'Soft',0))
+assert(t.burst and p[t.group]==s.atm and t.wear==1)
+print('All 12 wear thresholds, simultaneous failures, lamp, physical damage and pressure isolation OK')

@@ -11,6 +11,7 @@ local bots=require(base..'bots')
 local state,track,engine,level
 local connected,registered,lastPacket,clock,now,helloAt,elapsed
 local soloID,myID,seen,reported=nil,nil,{},{}
+local nextBurstReport=0
 local visible,edit,showGates,cinema,heatMap=false,false,true,false,false
 local message,expires,guide,problem,wheelVisual,hinted
 local function tell(s)
@@ -89,6 +90,7 @@ local function stop()
   level,engine,track,soloID,myID,guide,lastPacket=nil,nil,nil,nil,nil,nil,nil
   connected,edit,problem,hinted=false,false,nil,nil
   reported,seen={},{}
+  nextBurstReport=0
 end
 local function begin(key,mp)
   stop()
@@ -327,9 +329,17 @@ function M.ui(a)
 end
 
 local function report(car,d)
+  local v=physics.status(car:getID())
+  -- Send only a change of state. Drivers, including solo AI, never run
+  -- another vehicle's blowout physics in response to a network message.
+  if d and d.status=='active' and v.ready then
+    local mask=v.burstMask or 0
+    if mask~=(d.burstMask or 0) and (not connected or clock>=nextBurstReport) then
+      if command('burst',{mask=mask,raceId=state.raceId},d.id) then nextBurstReport=clock+.5 end
+    end
+  end
   local pit=d and d.pit
   if not pit or pit.preview or reported[d.id]==pit.id then return end
-  local v=physics.status(car:getID())
   if now<pit.finish then
     local work=v.work
     if work and work.pitId==pit.id then

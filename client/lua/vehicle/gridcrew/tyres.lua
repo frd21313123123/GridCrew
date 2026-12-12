@@ -1,7 +1,8 @@
 -- BeamNG wheel adapter. Only loaded by gridcrewService on the owning vehicle.
 -- Thermal calculations are independent of this VM and unit tested separately.
 local model=require('vehicle/gridcrew/thermal')
-local M={compounds=model.compounds}
+local blowout=require('vehicle/gridcrew/blowout')
+local M={compounds=model.compounds,canFit=blowout.canFit}
 local abs,min,max,sqrt=math.abs,math.min,math.max,math.sqrt
 local function number(n) return type(n)=='number' and n>-math.huge and n<math.huge end
 local function clamp(n,a,b) return max(a,min(b,n)) end
@@ -173,11 +174,12 @@ local function applyPressure(state,t,restore)
   end
 end
 
-function M.restore(state)
+function M.restore(state,detach)
   if not state.air then return end
   for _,t in ipairs(state.tires) do
     friction(state,t,true)
     applyPressure(state,t,true)
+    if detach and t.burst then blowout.remove(state,t) end
   end
 end
 
@@ -187,6 +189,11 @@ function M.reset(state)
   for _,t in ipairs(state.tires) do
     t.factor,t.applied,t.blocked,t.nextPressure={},1,nil,0
     t.sectorDirty=t.sector~=nil
+    -- A full repair without a tyre order is not a free fresh set.
+    if t.burst then
+      t.burst=nil
+      blowout.fail(state,t,true)
+    end
   end
 end
 
@@ -196,14 +203,17 @@ function M.configure(state,msg)
   state.wearRate=number(msg.wearRate) and clamp(msg.wearRate,.25,4) or 1
   state.blankets=msg.blankets==true
   for i,t in ipairs(state.tires) do
-    if state.racing and not msg.racing then
-      fresh(state,t,t.compound,0,false)
-    elseif not state.racing and msg.racing and state.racing~=nil and not t.fitted then
-      fresh(state,t,t.compound,0,msg.wear and state.blankets)
-    end
-    if msg.fit and not t.fitted and model.compounds[msg.fit[i]] then
-      fresh(state,t,msg.fit[i],0,false)
-      t.fitted=true
+    -- Pausing wear or changing phase cannot inflate a failed tyre.
+    if not t.burst then
+      if state.racing and not msg.racing then
+        fresh(state,t,t.compound,0,false)
+      elseif not state.racing and msg.racing and state.racing~=nil and not t.fitted then
+        fresh(state,t,t.compound,0,msg.wear and state.blankets)
+      end
+      if msg.fit and not t.fitted and model.compounds[msg.fit[i]] then
+        fresh(state,t,msg.fit[i],0,false)
+        t.fitted=true
+      end
     end
   end
 end
@@ -211,6 +221,7 @@ end
 function M.replace(state,t,compound,trim)
   -- Only called at the physical fit event. Nothing changes on booking,
   -- preview, removal of an old wheel, or an abort before the fit.
+  if not blowout.remove(state,t) then return false end
   local warm=state.wear and state.blankets and not state.overlay
   t.sectorDirty=t.sector~=nil
   fresh(state,t,compound,trim,warm)
@@ -218,6 +229,7 @@ function M.replace(state,t,compound,trim)
   if state.wear and not state.external and not state.overlay then
     applyPressure(state,t,false)
   end
+  return true
 end
 
 local function camber(t)
@@ -237,7 +249,7 @@ function M.update(state,dt)
   if #state.tires~=4 then return end
   environment(state)
   local speed=obj:getVelocity():length()
-  local active=state.wear and not state.external and not state.overlay
+  local active=state.racing and state.wear and not state.external and not state.overlay
   for i,t in ipairs(state.tires) do
     local w=wheels.wheels[t.id]
     local x=t.signal
@@ -247,7 +259,7 @@ function M.update(state,dt)
       local peer=wheels.wheels[state.tires[mate[i]].id]
       local a=max(0,w.downForce or w.downForceRaw or 0)
       local b=peer and max(0,peer.downForce or peer.downForceRaw or 0) or a
-      local contact=(w.downForceRaw or a)>0 and not failed(w)
+      local contact=(w.downForceRaw or a)>0 and not t.burst and not failed(w)
       local side=w.lastSideSlip or 0
       x.air,x.track,x.speed=state.air,state.track,speed
       x.brake=w.brakeCoreTemperature or w.brakeSurfaceTemperature
@@ -275,7 +287,12 @@ function M.update(state,dt)
       if not state.external then
         t.wear,t.celsius=s.wear,s.surface
       end
-      if active and not failed(w) then
+      if t.burst then
+        blowout.update(state,t,p,dt)
+      elseif active and s.wear>=1 and not failed(w) then
+        -- Use the unsmoothed maximum of all three strips, never the rounded HUD.
+        blowout.fail(state,t,false)
+      elseif active and not failed(w) then
         if s.locked and w.lastTreadContactNode and (not t.sector or t.sector==w.lastTreadContactNode) then
           t.sector=w.lastTreadContactNode
           if s.flat-t.sectorWear>.01 then t.sectorWear=s.flat; t.sectorDirty=true end
@@ -310,6 +327,7 @@ function M.snapshot(state,t,damage)
   local offset=state.external and number(t.celsius) and t.celsius-s.surface or 0
   local avg=round(s.surface+offset,10)
   local row={wear=t.wear,compound=t.compound,damaged=damage,fitted=t.fitted,celsius=avg,
+    burst=t.burst and true or nil, sharedPressure=t.burst and not t.burst.vent or nil,
     surface={},zoneWear={},bands={},band=model.band(round(avg,1),t.compound),core=round(t.externalCore or s.core,10),
     air=round(t.externalGas or s.gas,10),brake=round(t.brake,1),kPa=round(t.kPa,10),
     gain=active and not damage and not t.nativeFriction and round(s.grip,1000) or nil,
@@ -324,7 +342,7 @@ function M.snapshot(state,t,damage)
     -- Match the driver's whole-degree labels, including at a window edge.
     -- Grip itself is continuous and never uses rounded display temperatures.
     row.bands[i]=model.band(round(row.surface[i],1),t.compound)
-    if active then row.zoneWear[i]=round(z.wear*100,10) end
+    if active then row.zoneWear[i]=z.wear>=1 and 100 or min(99.9,round(z.wear*100,10)) end
   end
   return row
 end

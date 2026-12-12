@@ -326,6 +326,99 @@ controller.mainController.isArcadeSwitched=false
 driver.limit=nil
 speed=0
 GE.clear()
+-- Drive one actual thermal model all the way to failure through the queued
+-- GE/vehicle bridge. The site's FL wheel has engine ID 2, not ID 0 or 1.
+do
+  local nominal=30*6894.76+101325
+  local springs,sounds,messages,tracker={},{},{},{}
+  local origSpring=obj.setBeamSpringDamp
+  for i=0,3 do pressure[i]=nominal end
+  beamstate={lowpressure=false,deflateTire=function() error('structural damage on wear') end}
+  damageTracker={setDamage=function(group,key,value)
+    assert(group=='wheels')
+    tracker[key]=value
+  end}
+  guihooks={messageForSeatedPlayers=function(note) messages[#messages+1]=note.context.wheelName end}
+  obj.getGroupPressure=function(_,id) return pressure[id] end
+  obj.playSFXOnceCT=function(_,event,id,volume)
+    assert(event=='event:>Vehicle>Failures>tire_burst' and volume>0 and volume<=1)
+    sounds[#sounds+1]=id
+  end
+  obj.setBeamSpringDamp=function(_,id,k,d) springs[id]={k,d} end
+  config.wearRate=4
+  lengths[1]=.981
+  advance(.7)
+  local function wearOut(index,id)
+    local w=wheels.wheels[id]
+    local first=#sounds
+    w.lastSlip,w.slipEnergy,w.angularVelocity,w.downForceRaw=75,165000,290,6200
+    local before=status().tires[index].wear
+    for _=1,1700 do
+      tick()
+      if status().tires[index].burst then break end
+      before=status().tires[index].wear
+      assert(before<1 and #sounds==first)
+    end
+    w.lastSlip,w.slipEnergy,w.angularVelocity,w.downForceRaw=0,0,0,1000
+    local r=status().tires[index]
+    assert(before>.9 and before<1 and r.burst and r.damaged and r.wear==1 and r.kPa==0)
+    assert(math.max(r.zoneWear[1],r.zoneWear[2],r.zoneWear[3])==100)
+    assert(beamstate.lowpressure and w.isTireDeflated and tracker['tire'..w.name])
+    assert(springs[21+id][1]<100 and grip[21+id]<.45 and pressure[id]==101325)
+    assert(#sounds==first+1 and sounds[#sounds]==id+11 and #messages==#sounds and messages[#sounds]==w.name)
+  end
+  wearOut(1,2)
+  advance(1)
+  assert(#sounds==1 and status().damagedTires==1 and status().burstMask==1 and status().canTires)
+  for _,id in ipairs({0,1,3}) do
+    assert(not wheels.wheels[id].isTireDeflated and not springs[id+21] and pressure[id]>290000)
+  end
+  -- Booking a stop or cancelling before the nut is tightened cannot repair it.
+  pit=plan({tires=true,compound='Soft',wheelMask=1})
+  untilTime(pit.wheels[1].fitAt-.35)
+  assert(status().held and status().burstMask==1)
+  driver.pit=nil
+  advance(.8)
+  assert(not lock and status().burstMask==1 and #sounds==1 and pressure[2]==101325)
+  -- A different corner must stay flat after the selected one is fitted.
+  wearOut(4,0)
+  assert(status().burstMask==9)
+  local oldRR=status().tires[4].serial
+  local noReset=resets
+  finish(plan({tires=true,compound='Soft',wheelMask=1,trimFront=-10}),true)
+  local r=status()
+  assert(r.burstMask==8 and r.canTires and r.damagedTires==1 and r.work==nil)
+  assert(r.tires[1].compound=='Soft' and r.tires[1].wear==0 and not r.tires[1].damaged)
+  assert(r.tires[1].kPa>185 and r.tires[1].trim==-10 and not tracker.tireFL)
+  assert(springs[23][1]==400 and springs[23][2]==20 and grip[23]>.9)
+  assert(beamstate.lowpressure and r.tires[4].burst and r.tires[4].serial==oldRR and pressure[0]==101325)
+  assert(resets==noReset and lengths[1]==.981 and status().fuel==60 and not lock)
+  -- A fresh set can fail again on the same wheel. A reset without ordering
+  -- fresh rubber re-applies both flats silently, including in full repair.
+  wearOut(1,2)
+  assert(#sounds==3 and status().burstMask==9)
+  finish(plan({repair='full',consent=true}),true)
+  assert(resets==noReset+1 and status().burstMask==9 and #sounds==3 and not lock)
+  assert(pressure[0]==101325 and pressure[2]==101325)
+  finish(plan({tires=true,compound='Hard',wheelMask=9}),true)
+  assert(not status().burstMask and status().damagedTires==0 and status().wear==0)
+  assert(not beamstate.lowpressure and not tracker.tireFL and not tracker.tireRR and #sounds==3)
+  -- Hitting a kerb after a wear failure can cause real damage as well.
+  wearOut(2,1)
+  V.onTireDeflated(1)
+  advance(.35)
+  assert(not status().canTires)
+  finish(plan({tires=true,compound='Soft',wheelMask=2}),false)
+  assert(pressure[1]==101325 and status().tires[2].burst)
+  finish(plan({repair='full',consent=true,tires=true,compound='Soft',wheelMask=2}),true)
+  assert(not status().burstMask and status().canTires and #sounds==4)
+  GE.clear()
+  config.wearRate=1
+  obj.getGroupPressure,obj.playSFXOnceCT,obj.setBeamSpringDamp=nil,nil,origSpring
+  beamstate,damageTracker,guihooks=nil,nil,nil
+  print('Blowout at full wear, ownership, abort, refit, simultaneous flats, real damage and reset OK')
+end
+
 -- Optional wear controller. Four wheel IDs are deliberately in a different
 -- order to the pit menu. Only the two right tyres should be replaced.
 local changed,damage,heat={},{},{}

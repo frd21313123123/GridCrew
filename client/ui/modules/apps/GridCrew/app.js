@@ -36,6 +36,21 @@ angular.module('beamng.apps').directive('gridCrew', function() {
       // Build the display once per telemetry sample. Simulation and pressure
       // belong to the owning vehicle, never to the browser or a remote client.
       var labels=['ПЛ','ПП','ЗЛ','ЗП'], wheelNames=['Передняя левая','Передняя правая','Задняя левая','Задняя правая']
+      s.burstCorners=function(mask){
+        return labels.filter(function(_,i){return mask & (1<<i)}).join(' · ')
+      }
+      s.burstOrder=function(){
+        if(!s.v.burstMask || s.live) return
+        s.closed=false
+        s.selectTab('pit')
+        s.order.tires=true
+        s.corners=labels.map(function(_,i){return !!(s.v.burstMask & (1<<i))})
+      }
+      s.wearPercent=function(wear){
+        if(!valid(wear)) return 0
+        // A 99.5% tyre can still complete a corner. Reserve 100 for failure.
+        return wear>=1?100:Math.min(99,Math.round(wear*100))
+      }
       var zoneNames=['Внутренняя','Центр','Внешняя']
       var bands=['Нет данных','Холодная','Прогрев','В окне','Горячая','Перегрев']
       var colours=['#7b8fa0','#79b6ff','#55d6e1','#60e4a4','#ffb54e','#ff7369']
@@ -77,17 +92,17 @@ angular.module('beamng.apps').directive('gridCrew', function() {
             wear:valid(wear)?fixed(wear,1)+'%':'—'}
         })
         var high=parts.reduce(function(k,p){return Math.max(k,p.stage)},level)
-        var condition=t.damaged?'Повреждение':t.override?'Давление':t.locked?'Блокировка':
+        var condition=t.burst?'Лопнула':t.damaged?'Повреждение':t.override?'Давление':t.locked?'Блокировка':
           t.spinning?'Пробуксовка':high===5?'Перегрев':t.wear>=.92?'Заменить':
           t.flat>=.14?'Плоское пятно':t.blister>.15?'Пузыри':t.grain>.19?'Гранулирование':''
         var header=condition || bands[level]
         var ink=t.damaged || high===5 || t.wear>=.92?colours[5]:condition?colours[4]:colours[level]
         return {name:labels[i],text:wheelNames[i],range:limits?limits.join('–')+' °C':'—',
           parts:parts,t:t,ink:ink,avg:degrees(t.celsius),header:header,condition:condition,level:level,
-          wear:valid(t.wear)?Math.round(t.wear*100):0,
+          wear:s.wearPercent(t.wear),
           gain:valid(t.gain)?Math.round(t.gain*100)+'%':'—',
           load:valid(t.load)?fixed(t.load*.001,1)+' кН':'—',
-          core:degrees(t.core),gas:degrees(t.air),brake:degrees(t.brake)}
+          core:degrees(t.core),gas:t.burst?'—':degrees(t.air),brake:degrees(t.brake)}
       }
       function focus(){
         var i=s.tyreIndex, selected=s.heat[i], points=history[i]

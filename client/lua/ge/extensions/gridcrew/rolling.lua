@@ -213,7 +213,10 @@ function M.draw(car,d,now,status,ctx,shape,colours,frame,camera)
     end
     local colour=colours[compound]
     local shown=false
-    if (away or colour) and not (tire and tire.damaged and not away) then
+    -- Never cover a failed tyre with an intact rigid slick. The owner has
+    -- live diagnosis, observers (including late joins) have the corner mask.
+    local damaged=tire and tire.damaged or (not status and d.burstMask and math.floor(d.burstMask/2^(i-1))%2==1)
+    if (away or colour) and (away or not damaged) then
       local p,q,axis=transform(car,h,origin,fit)
       if p and hide(h,car) then
         if not away then

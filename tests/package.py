@@ -26,7 +26,7 @@ for name in ('GridCrew.local.example.json', 'Start-GridCrewLocal.ps1', 'GridCrew
              'DAYTONA_RU.md', 'art_source/portable.py', 'art_source/collect_textures.py'):
     assert sources[name] == (root / name).read_bytes()
 assert b'File\x00' not in sources['art_source/crew_preview.png']
-assert json.loads(client['ui/modules/apps/GridCrew/app.json'])['version']=='0.6.0'
+assert json.loads(client['ui/modules/apps/GridCrew/app.json'])['version']=='0.6.1'
 assert bundle['RESULTS.md']==sources['tests/RESULTS.md']
 assert bundle['README_RU.md']==sources['README_RU.md']
 assert bundle['Resources/Client/GridCrew.zip'] == (dist/'GridCrew.zip').read_bytes()
@@ -49,7 +49,7 @@ assert 'антикрыл' not in client['ui/modules/apps/GridCrew/app.html'].dec
 assert client['gridcrew/daytona.json']==plugin['GridCrewServer/tracks/daytona.json']==sources['client/gridcrew/daytona.json']
 assert 'lua/ge/extensions/gridcrew/spacing.lua' in client
 assert 'lua/ge/extensions/gridcrew/rolling.lua' in client
-for name in ['thermal','tyres']:
+for name in ['thermal','tyres','blowout']:
     n='lua/vehicle/gridcrew/'+name+'.lua'
     assert client[n]==sources['client/'+n]
 for name in ['treadBand','treadSide','treadWear']:

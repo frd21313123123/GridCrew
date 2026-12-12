@@ -101,6 +101,7 @@ function AddEventHandler(k,fn) assert(k=='GridCrewState');receive=fn end
 function log(level,tag,msg) if level=='E' then error(msg) end end
 guihooks={trigger=function(k,p) if k=='GridCrewView' then view=p end end}
 local actual={ready=true,canTires=true,canFuel=true,capacity=60,fuel=22}
+function setFailures(mask) actual.burstMask=mask end
 package.loaded[base..'physics']={update=function(v,d,now,cfg,limit)
     limiter=limit
     assert(v:getID()==localId(pid))
@@ -109,7 +110,13 @@ package.loaded[base..'physics']={update=function(v,d,now,cfg,limit)
       if d.pit and not d.pit.preview then
         local mask=0
         for _,w in ipairs(d.pit.wheels) do
-          if now>=w.fitAt then mask=mask+2^(w.index-1) end
+          if now>=w.fitAt then
+            local bit=2^(w.index-1)
+            mask=mask+bit
+            if actual.burstMask and math.floor(actual.burstMask/bit)%2==1 then
+              actual.burstMask=actual.burstMask-bit
+            end
+          end
         end
         if mask>0 then actual.work={pitId=d.pit.id,fitted=mask} end
         if now>=d.pit.finish-.2 then
@@ -188,6 +195,7 @@ ui(0,'load',file='@demo',apply=True)
 ui(0,'config',tireTime=11,lift=True,wearRate=1.75,blankets=True,trackHeat=-3)
 for i,b in enumerate(demo['boxes']):ui(i,'join',team=b['team'])
 ui(0,'session',phase='practice')
+clients[6][1].setFailures(9)  # left front and right rear on the same car
 for i in range(12):
     ui(i,'order',tires=True,compound='Hard',fuel=i+1,trimFront=-5*(1+i%4),trimRear=5*(1+i%3))
 tick(67)
@@ -205,6 +213,18 @@ for id,work in frames[-1].items():
 # Drivers booked from rest: all twelve crews must still be preparing
 # before the first nut, including on the late observer's first snapshot.
 assert all(d[1]==0 and d[5][0]['start']>sv.time for d in frames[0].values())
+def failures(mask):
+    for rows in standings():
+        assert len(rows)==12
+        assert all(d.get('burstMask',0)==(mask if d['id']=='6-0' else 0) for d in rows)
+failures(9)  # includes the observer who arrived after the punctures
+race_id=clients[6][1].view.state.raceId
+for src,who,mask,rid in [(5,6,0,race_id),(6,6,16,race_id),(6,6,3.5,race_id),
+                         (6,6,0,race_id-1),(6,6,'0',race_id)]:
+    sv.events.GridCrewCmd(src,json.dumps(dict(name='burst',id=f'{who}-0',payload=dict(mask=mask,raceId=rid))))
+    assert outgoing and json.loads(outgoing[-1][1])['error']
+    deliver()
+failures(9)
 tick(27)
 frames=[plain(g.rendered) for vm,g in clients.values()]
 assert len(frames[0])==12 and all(f==frames[0] for f in frames)
@@ -217,12 +237,15 @@ assert all(f==frames[0] for f in frames) and all(d[1]==3 for d in frames[0].valu
 partial=[plain(g.rims) for vm,g in clients.values()]
 assert len(partial[0])==12 and all(m==partial[0] for m in partial)
 assert all(f==['','Hard','','Hard'] for f in partial[0].values()),partial[0]
+failures(1)  # NASCAR's first wave fitted the right rear only
 assert all(clients[i][1].limiter==demo['limit'] for i in range(12))
 tick(161)
 views=standings()
 assert len(views[0])==12 and all(v==views[0] for v in views)
 assert all(d['stops']==1 and d['pitResult']['ok'] for d in views[0]),views[0][0]
 assert all(d['fit']==['Hard']*4 for d in views[0])
+failures(0)
+print('OK: owner-only burst telemetry, late observer, selected refits, no extra stop credit')
 for vm,g in clients.values():
     assert len(plain(g.waiting))==12
     assert len(plain(g.rims))==12

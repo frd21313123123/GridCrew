@@ -1,5 +1,5 @@
 -- Pure Lua. Times are seconds on the race clock, never local frame counters.
-local M = {version='0.6.0'}
+local M = {version='0.6.1'}
 local spec = {
   F1     = {22, 3.2, 0, false, false},
   GT     = { 7, 24,  3, true, true},

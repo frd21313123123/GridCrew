@@ -120,7 +120,7 @@ end
 
 local function changeTire(tire, compound, trim)
   local w, wd = wheels.wheels[tire.id], tire.wd
-  if not w or w.isBroken or w.isTireDeflated then return false end
+  if not rubber.canFit(tire) then return false end
   if w.isPunctured then
     if not tire.allowFill and not state.external then
       return false,'Нет независимого управления давлением повреждённой шины'
@@ -148,13 +148,12 @@ local function changeTire(tire, compound, trim)
   if state.external then
     local ok,result=pcall(state.external.replaceTire,tire.id)
     if not ok or result==false then return false,'Внешний контроллер не подтвердил смену шины' end
-  elseif tire.allowFill then
+  elseif tire.allowFill and not (tire.burst and tire.burst.vent) then
     -- A new tyre starts at its JBeam fill. Normal rolling pressure is
     -- subsequently adjusted by the gas temperature, only on this corner.
     obj:setGroupPressure(tire.group, tire.cold)
   end
-  rubber.replace(state,tire,compound,trim)
-  return true
+  return rubber.replace(state,tire,compound,trim)
 end
 
 local function swap(p, data)
@@ -499,10 +498,11 @@ local function publish()
   for index, tire in ipairs(state.tires) do
     local w = wheels.wheels[tire.id]
     if state.external then externalReading(state.external,tire) end
-    local damage = not w or w.isBroken or w.isTireDeflated or w.isPunctured or false
+    local damage = tire.burst~=nil or not w or w.isBroken or w.isTireDeflated or w.isPunctured or false
     if tire.fitted then status.mounted = true end
     if damage then status.damagedTires = status.damagedTires + 1 end
-    if not w or w.isBroken or w.isTireDeflated then status.canTires = false end
+    if not rubber.canFit(tire) then status.canTires = false end
+    if tire.burst then status.burstMask=(status.burstMask or 0)+2^(index-1) end
     status.tires[index] = rubber.snapshot(state,tire,damage)
     status.wear = max(status.wear, tire.wear)
     if index==1 then status.compound=tire.compound
@@ -557,6 +557,18 @@ end
 -- Reapply the captured state only on the following simulation frame.
 function M.onReset()
   if state then limitTo(nil); state.reset = true end
+end
+
+-- Only BeamNG emits this hook. If an impact also destroyed the pressure
+-- structure, the ordinary pit order must not repair that damage by accident.
+function M.onTireDeflated(id)
+  if not state then return end
+  for _,t in ipairs(state.tires) do
+    if t.id==id and t.burst then
+      t.burst.native=true
+      state.publishIn=0
+    end
+  end
 end
 
 local function afterReset()
@@ -651,7 +663,7 @@ function M.detach(token)
   if state.reset and state.pit and state.pit.resetPending then afterReset() end
   release()
   limitTo(nil)
-  rubber.restore(state)
+  rubber.restore(state,true)
   state = nil
 end
 
@@ -725,7 +737,7 @@ local function unsupported(token, pit, err)
   if state then
     pcall(release)
     pcall(limitTo,nil)
-    pcall(rubber.restore,state)
+    pcall(rubber.restore,state,true)
   end
   state = {token = token, tires = {}, failed = true}
   sendStatus({ready = false, held = false, warnings = {message},

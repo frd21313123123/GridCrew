@@ -299,7 +299,7 @@ local function start(self,phase,now)
   setFlag(self,"green",now)
   for i,d in ipairs(active) do
     local fresh=driver(d.id,d.name,d.team,i)
-    fresh.order,fresh.fit=d.order,d.fit
+    fresh.order,fresh.fit,fresh.burstMask=d.order,d.fit,d.burstMask
     self.drivers[d.id]=fresh
   end
   return true
@@ -337,17 +337,21 @@ end
 -- Replace the table instead of mutating the snapshot of the old set.
 local function fitted(d,mask,now)
   if not number(mask,0,15) or mask%1~=0 then return false end
-  local fit,applied={},0
+  local fit,applied,burst={},0,d.burstMask or 0
   for i=1,4 do fit[i]=d.fit and d.fit[i] or '' end
   for _,w in ipairs(d.pit.wheels) do
     local bit=2^(w.index-1)
     if math.floor(mask/bit)%2==1 and now>=(w.fitAt or w.finish)-.15 then
       fit[w.index]=d.pit.order.compound
       applied=applied+bit
+      if math.floor(burst/bit)%2==1 then burst=burst-bit end
     end
   end
   if applied~=mask then return false end
-  if mask>0 then d.fit=fit end
+  if mask>0 then
+    d.fit=fit
+    d.burstMask=burst>0 and burst or nil
+  end
   return true
 end
 
@@ -389,6 +393,13 @@ function Engine:command(id,name,p,now,isAdmin)
     if self.phase~="lobby" and self.phase~="practice" then return false,"Сменить машину можно до квалификации" end
     if d.pit and not d.pit.preview then return false,"Сначала прервите обслуживание" end
     self:remove(id,now)
+    return true
+  elseif name=="burst" then
+    -- This is only an owner's display state. It cannot change the car,
+    -- fitted compounds, elapsed service, penalties or pit-stop credit.
+    if not d or d.disconnected or d.status~="active" or p.raceId~=self.raceId or
+        not number(p.mask,0,15) or p.mask%1~=0 then return false,"Неверное состояние шин" end
+    d.burstMask=p.mask>0 and p.mask or nil
     return true
   elseif name=="order" or name=="report" or name=="abort" then
     if not d or d.status~="active" then return false,"Зарегистрируйтесь в заезде" end
@@ -947,7 +958,7 @@ function Engine:snapshot(now)
     s.drivers[i]={id=d.id,name=d.name,team=d.team,grid=d.grid,position=i,lap=d.lap,sector=d.sector,
       sectors=d.sectors,lastSectors=d.lastSectors,lastValid=d.lastValid,best=d.best,last=d.last,
       gap=gap,gapLaps=max(0,behind),penalty=d.penalty,points=points,time=elapsed,
-      inPit=d.inPit,fit=d.fit,flag=flag,pit=d.pit,order=d.order,pitResult=d.pitResult,waiting=d.waiting,
+      inPit=d.inPit,fit=d.fit,burstMask=d.burstMask,flag=flag,pit=d.pit,order=d.order,pitResult=d.pitResult,waiting=d.waiting,
       status=d.status,disconnected=d.disconnected,nextGate=d.nextGate,lapStart=d.lapStart,stops=d.stops,invalid=d.invalid,
       notice=d.noticeUntil and now<=d.noticeUntil and d.notice or nil}
     if not teams[d.team] then

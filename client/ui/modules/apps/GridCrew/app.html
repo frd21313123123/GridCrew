@@ -49,6 +49,10 @@
 .gc-app .msg{padding:7px 12px;background:#553621;color:#ffddbe;font-size:13px;overflow-wrap:anywhere;max-height:80px;overflow-y:auto}
 .gc-app .pitbar{padding:8px 12px;background:#1d443b;color:#b4ffda}
 .gc-app .pitbar.block{background:#60272d;color:#ffd9d9}
+.gc-app .burst{display:flex;align-items:center;gap:6px;padding:5px 12px;color:#ffe9e7;background:#61252e;border-left:3px solid #ff7369;font-size:12px}
+.gc-app .burst button{flex-shrink:0;background:#ffe6df;color:#55212b;font-size:12px;padding:4px 8px}
+.gc-app .burst button:hover{background:#fff}
+.gc-app .burst-label{display:block;color:#ff948b;font-size:11px}
 .gc-app .governor{display:flex;align-items:center;gap:7px;line-height:20px;font-variant-numeric:tabular-nums}
 .gc-app .governor b{color:#f3fffb;font-size:13px;font-weight:600}
 .gc-app .governor b:before{content:'';display:inline-block;width:7px;height:7px;border-radius:4px;background:#67ffc2;margin:0 6px 1px 0}
@@ -159,6 +163,10 @@
   <div><small>Лучший</small>{{time(me.best)}}</div>
 </div>
 <div class="msg" ng-if="error || d.message || me.notice || formation || a.restarting">{{error || d.message || me.notice || (a.restarting?'Рестарт на линии':me.grid===1?'Ведите колонну до зелёного сигнала':'Следуйте за лидером до зелёного сигнала')}}</div>
+<div class="burst" role="alert" ng-if="v.burstMask && d.online && me.id">
+  <b>Разрыв шин · {{burstCorners(v.burstMask)}}</b>
+  <button class="sp" ng-if="!live" ng-click="burstOrder()" title="Отметить только лопнувшие шины. Подтвердите заказ в боксе">Выбрать в боксе</button>
+</div>
 <div class="pitbar" ng-class="{block:live || me.waiting}" ng-if="me.inPit || live || me.order || (d.online && v.limiter)">
   <div ng-if="live">{{work}} · {{(live.finish-d.now>0?live.finish-d.now:0)|number:1}} с <button class="danger" ng-click="send('abort',{pitId:live.id})">Прервать</button><div class="bar"><div ng-style="{width:100*(d.now-live.start)/(live.finish-live.start)+'%'}"></div></div></div>
   <span ng-if="!live && me.waiting">Бокс занят · ждите напарника</span>
@@ -250,7 +258,9 @@
       <div><small>Пробег, км</small>{{v.thermalMode==='active'?(pick.t.km|number:1):'—'}}</div>
       <div><small>Пик</small>{{v.externalTires?'—':pick.t.peak+'°'}}</div>
     </div>
-    <p class="hot-note" ng-if="pick.t.damaged">Колесо повреждено. Показания сцепления недоступны.</p>
+    <p class="hot-note" ng-if="pick.t.burst">Шина лопнула от износа. Закажите её замену в боксе.</p>
+    <p class="hot-note" ng-if="pick.t.burst && pick.t.sharedPressure">Нет отдельного управления давлением. Снижены жёсткость и сцепление этой шины.</p>
+    <p class="hot-note" ng-if="pick.t.damaged && !pick.t.burst">Колесо повреждено. Показания сцепления недоступны.</p>
     <p class="hot-note" ng-if="pick.t.override">Давление изменилось вне модели. Автокоррекция остановлена.</p>
     <p class="hot-note" ng-if="pick.t.native">Температурой сцепления управляет сама машина.</p>
     <div ng-if="v.thermalMode==='active'">
@@ -268,7 +278,7 @@
     <button class="primary" ng-click="submitOrder()" ng-disabled="!d.online||!me.id||live||!v.ready||!canOrder()">{{me.order?'Обновить заказ':'Вызвать бригаду'}}</button>
     <button ng-if="me.order" ng-click="send('order',{cancel:true})">Отмена</button>
   </div>
-  <div class="row"><b class="grow">{{v.fuel|number:1}} / {{v.capacity|number:0}} л</b><span>{{v.compound}} · износ {{100*(v.wear||0)|number:0}}%</span></div>
+  <div class="row"><b class="grow">{{v.fuel|number:1}} / {{v.capacity|number:0}} л</b><span>{{v.compound}} · износ {{wearPercent(v.wear)}}%</span></div>
   <div class="pit-heat">
     <div class="corner" ng-repeat="h in heat track by $index">
       <label><input type="checkbox" ng-model="corners[$index]" ng-disabled="!order.tires"><small>{{h.name}} · {{h.t.compound}}<i class="shoe" ng-class="h.t.compound" ng-if="h.t.fitted && !h.t.damaged" title="Колесо GridCrew установлено"></i></small></label>
@@ -323,7 +333,7 @@
   <p ng-if="!a.drivers.length">Зарегистрируйте пилотов на вкладке «Заезд».</p>
   <table><thead><tr><th>P</th><th>Пилот</th><th>Кр.</th><th>Отрыв</th><th>Лучший</th><th>+с</th><th>Очки</th></tr></thead>
   <tbody><tr ng-repeat="r in a.drivers track by r.id" ng-class="{me:r.id===me.id}"><td>{{r.position}}</td>
-    <td class="name" ng-style="{color:colours[r.team-1]}">{{r.name}}</td><td>{{r.lap}}</td>
+    <td class="name" ng-style="{color:colours[r.team-1]}">{{r.name}}<span ng-if="r.burstMask" class="burst-label" title="Разрыв шин">⚠ {{burstCorners(r.burstMask)}}</span></td><td>{{r.lap}}</td>
     <td>{{r.status==='dsq'?'DSQ':r.status==='dnf'?'DNF':r.gapLaps?'+'+r.gapLaps+' кр':r.inPit?'PIT':r.position===1||(!r.best&&a.session!=='race')||prestart?'—':'+'+(r.gap|number:2)}}</td>
     <td>{{time(r.best)}}</td><td>{{r.penalty}}</td><td>{{r.points}}</td></tr></tbody></table>
   <div ng-if="me.id">
