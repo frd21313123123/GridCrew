@@ -31,7 +31,7 @@ do
   local r=begin("race")
   cmd(r,"","flag",{flag="VSC"},6,true)
   for i=0,30 do tick(r,6+i/5,car(-4,0,30)) end
-  assert(r.drivers["1"].penalty==5)
+  assert(r.drivers["1"].penalty==0 and #r.logbook==1 and r.logbook[1].code=="vsc")
 end
 do
   local r=begin("practice",2)
@@ -170,15 +170,15 @@ do
   tick(r,2,car(-6,0))
   tick(r,3,car(-6,0))
   tick(r,4,car(-3,0))
-  assert(d.penalty==10)
+  assert(d.penalty==0 and r.logbook[1].code=="jump")
   tick(r,5,car(-3,0))
   tick(r,6,car(2,0))
   assert(d.nextGate==2 and d.lap==0)
   tick(r,7,car(38,40))
   tick(r,8,car(22,40))
-  assert(d.penalty==15 and d.lap==0 and d.invalid)
+  assert(d.penalty==0 and r.logbook[1].code=="gate" and d.lap==0 and d.invalid)
   r:reset("1",9)
-  assert(d.penalty==45 and d.nextGate==1)
+  assert(d.penalty==0 and r.logbook[1].code=="reset" and d.nextGate==1)
   tick(r,10,car(5,0))
   tick(r,11,car(-5,0))
   assert(d.nextGate==1,"backwards crossing")
@@ -206,14 +206,14 @@ end
 do
   local r=begin("race",1,{laps=1,mandatory=1,rolling=false})
   lap(r,5)
-  assert(r.drivers["1"].penalty==30)
+  assert(r.drivers["1"].penalty==0 and r.logbook[1].code=="mandatory")
   r=begin("race",1,{rolling=false,mandatory=1,laps=2})
   local d=r.drivers["1"]
   cmd(r,"1","order",{fuel=15},4)
   for i=1,6 do tick(r,4+i,car(path[i][1],path[i][2])) end
   tick(r,11,car(-20,-10))
   tick(r,12,car(-10,-10,20))
-  assert(d.pit and d.pit.preview and d.inPit and d.penalty==5)
+  assert(d.pit and d.pit.preview and d.inPit and d.penalty==0 and r.logbook[1].code=="speed")
   cmd(r,"1","order",{cancel=true},12)
   assert(not d.pit and not d.order)
   cmd(r,"1","order",{fuel=15},12.2)
@@ -230,7 +230,7 @@ do
   assert(not d.pit and d.stops==1 and d.pitResult.ok)
   assert(not r:command("1","report",{pitId=id,ok=true},done+0.3))
   tick(r,done+1,car(5,-10))
-  assert(d.lap==1 and d.nextGate==2 and d.penalty==5,"pit bypass")
+  assert(d.lap==1 and d.nextGate==2 and d.penalty==0,"pit bypass")
   tick(r,done+2,car(15,-10))
   assert(not d.inPit and d.lap==1 and d.nextGate==2)
 end
@@ -258,7 +258,7 @@ do
   r:reset("1",at)
   assert(a.penalty==0 and a.pit)
   r:reset("1",at+0.1)
-  assert(a.penalty==30 and not a.pit)
+  assert(a.penalty==0 and a.ruling.kind=="review" and not a.pit)
   tick(r,at+0.2,car(-5,-10,0),car(-5,-10,0))
   assert(not b.pit.preview and not b.waiting)
   cmd(r,"2","abort",{},at+1)

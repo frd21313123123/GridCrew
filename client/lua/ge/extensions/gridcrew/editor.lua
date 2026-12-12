@@ -2,7 +2,7 @@
 local E = {}
 local root='/settings/gridcrew/'
 local series={gates=true,grid=true,boxes=true,route=true,pitLine=true,safety=true}
-local simple={pitIn=true,pitOut=true,restart=true}
+local simple={pitIn=true,pitOut=true,restart=true,scBay=true}
 local lines={route=true,pitLine=true,safety=true}
 local function pack(p) return {p.x,p.y,p.z} end
 local function vec(p) return vec3(p[1],p[2],p[3]) end
@@ -55,7 +55,7 @@ function E.info()
   local t=E.track
   return {name=t.name,level=t.level,width=t.width,limit=t.limit,route=#t.route,gates=#t.gates,grid=#t.grid,
     boxes=#t.boxes,pitLine=#t.pitLine,safety=#t.safety,pitIn=t.pitIn~=nil,pitOut=t.pitOut~=nil,
-    restart=t.restart~=nil,recording=E.recording or '',camera=E.camera==true,files=E.all,undo=#E.history}
+    restart=t.restart~=nil,scBay=t.scBay~=nil,recording=E.recording or '',camera=E.camera==true,files=E.all,undo=#E.history}
 end
 function E.load(file)
   local t
@@ -224,7 +224,7 @@ local function gate(g,col,name,box)
   debugDrawer:drawSphere(p+fwd*3,0.12,col)
   label(p+up*1.7,name,col)
 end
-function E.draw(t,d,car,show,edit)
+function E.draw(t,d,car,show,edit,state)
   if E.recording and car then
     local arr=E.track[E.recording]
     local p=car:getPosition()
@@ -262,7 +262,7 @@ function E.draw(t,d,car,show,edit)
         end
       end
     end
-    for key in pairs(simple) do if draft[key] then gate(draft[key],orange,key) end end
+    for key in pairs(simple) do if draft[key] then gate(draft[key],orange,key=='scBay' and 'СТОЯНКА SC' or key,key=='scBay') end end
   elseif t and d then
     if d.pit and not d.pit.preview then return end
     if show and t.level=='smallgrid' and #t.route>=3 then
@@ -296,13 +296,39 @@ function E.draw(t,d,car,show,edit)
       stripe(t.route,t.width,true)
       if #t.pitLine>1 then stripe(t.pitLine,8,false) end
     end
-    if show and t.gates[d.nextGate] and not d.inPit then gate(t.gates[d.nextGate],cyan,d.nextGate==1 and 'ФИНИШ' or tostring(d.nextGate)) end
-    if d.order or d.inPit then
-      if show and not d.inPit and t.pitIn then gate(t.pitIn,orange,'PIT') end
-      if show and d.inPit and t.pitOut then gate(t.pitOut,green,'ВЫЕЗД') end
+    local c=state and state.control or {}
+    local red=ColorF(1,.17,.13,1)
+    local yellow=ColorF(1,.82,.16,1)
+    local cup=state and state.config and state.config.series=='NASCAR'
+    local restart=state and (state.rollingStart or state.restarting and (state.flag~='SC' or cup))
+    if show and not d.inPit then
+      if t.gates[d.nextGate] then
+        local line=d.nextGate==1
+        local hold=line and (d.noPass or state and state.restarting)
+        gate(t.gates[d.nextGate],hold and yellow or cyan,hold and 'ЛИНИЯ РЕСТАРТА' or line and 'ФИНИШ' or tostring(d.nextGate))
+      end
+      if t.restart and restart and not c.zone then gate(t.restart,yellow,cup and 'ЗОНА РЕСТАРТА' or 'РЕСТАРТ') end
+    end
+    local sanction=d.sanction
+    if d.order or d.inPit or sanction or c.pits then
+      if show and not d.inPit and t.pitIn then
+        local closed=c.pits=='closed' or state and state.flag=='red'
+        local title=closed and 'ПИТ ЗАКРЫТ' or c.pits=='lead' and 'ПИТ • КРУГ ЛИДЕРА' or 'ПИТ • '..t.limit..' км/ч'
+        gate(t.pitIn,closed and red or orange,title)
+      end
+      if show and d.inPit and t.pitOut then
+        local wait=c.exitRed or state and state.flag=='red'
+        gate(t.pitOut,wait and red or green,wait and 'СТОП • ВЫЕЗД ЗАКРЫТ' or 'ВЫЕЗД')
+      end
+      if not d.inPit and not (d.order or sanction) then return end
+      if sanction and (sanction.complete or sanction.kind=='drive' and (sanction.attempt or not d.inPit and not d.order)) then return end
       for _,box in ipairs(t.boxes or {}) do
         if box.team==d.team then
-          if show then gate(box,d.waiting and orange or green,d.waiting and 'ЗАНЯТО' or 'T'..d.team,true) end
+          if show then
+            local hold=sanction and (sanction.kind=='hold' or sanction.kind=='stopGo' and sanction.attempt)
+            local title=d.waiting and 'ЗАНЯТО' or hold and 'СТОП • '..sanction.seconds..' с' or 'T'..d.team
+            gate(box,d.waiting and orange or hold and yellow or green,title,true)
+          end
           if car then
             local delta=vec(box.pos)-car:getPosition()
             return {distance=delta:length(),along=delta:dot(vec(box.dir)),side=delta:dot(vec(box.dir):cross(vec3(0,0,1)))}

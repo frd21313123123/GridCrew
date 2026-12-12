@@ -5,59 +5,8 @@ local M = {}
 local min, max, abs, sqrt = math.min, math.max, math.abs, math.sqrt
 local bots, circuit, lastTrack, session = {}, nil, nil, nil
 local function xyz(p) return {p.x,p.y,p.z} end
-local function offset(g,d)
-  return {g.pos[1]+g.dir[1]*d,g.pos[2]+g.dir[2]*d,g.pos[3]}
-end
-local function dist(a,b)
-  return sqrt((a[1]-b[1])^2+(a[2]-b[2])^2+(a[3]-b[3])^2)
-end
-
--- Arc lengths in metres, not point indices. Track recordings have variable
--- sample spacing, especially where the driver stopped or turned sharply.
-local function path(points,loop)
-  local r={loop=loop,len=0,segments={}}
-  for i=1,#points-(loop and 0 or 1) do
-    local a,b=points[i],points[i%#points+1]
-    local length=dist(a,b)
-    if length>0.05 then
-      r.segments[#r.segments+1]={a=a,s=r.len,length=length,
-        x=(b[1]-a[1])/length,y=(b[2]-a[2])/length,z=(b[3]-a[3])/length}
-      r.len=r.len+length
-    end
-  end
-  return r
-end
-
-local function at(r,s)
-  s=r.loop and s%r.len or min(r.len,max(0,s))
-  local lo,hi=1,#r.segments
-  while lo<hi do
-    local m=math.ceil((lo+hi)*0.5)
-    if r.segments[m].s<=s then lo=m else hi=m-1 end
-  end
-  local l=r.segments[lo]
-  local t=s-l.s
-  return {l.a[1]+t*l.x,l.a[2]+t*l.y,l.a[3]+t*l.z},l
-end
-
-local function project(r,p,hint)
-  local best,s,index=math.huge,0,1
-  local n=#r.segments
-  local from,to=1,n
-  if hint and n>24 then from,to=hint-8,hint+15 end
-  for i=from,to do
-    local k=r.loop and (i-1)%n+1 or i
-    local l=r.segments[k]
-    if l then
-      local x,y,z=p[1]-l.a[1],p[2]-l.a[2],p[3]-l.a[3]
-      local t=max(0,min(l.length,x*l.x+y*l.y+z*l.z))
-      local d=(x-t*l.x)^2+(y-t*l.y)^2+(z-t*l.z)^2
-      if d<best then best,s,index=d,l.s+t,k end
-    end
-  end
-  if hint and best>225 then return project(r,p) end
-  return s,index,sqrt(best)
-end
+local geometry=require((... or ''):sub(1,1)=='/' and '/lua/ge/extensions/gridcrew/circuit' or 'shared.circuit')
+local offset,dist,path,at,project=geometry.offset,geometry.dist,geometry.path,geometry.at,geometry.project
 
 local function pitPath(track,box)
   local entry,exit=track.pitIn,track.pitOut
@@ -95,6 +44,15 @@ local function pitPath(track,box)
   if dist(points[#points],exit.pos)<1 then route[#route+1]=offset(exit,5) end
   route[#route+1]=at(circuit,b+20)
   local r=path(route,false)
+  -- A drive-through stays on the marked fast lane. Cutting through a
+  -- box would put the car and the mechanics in an occupied stall.
+  local through={route[1]}
+  for _,point in ipairs(points) do through[#through+1]=point end
+  if dist(points[#points],exit.pos)<1 then through[#through+1]=offset(exit,5) end
+  through[#through+1]=route[#route]
+  r.through=path(through,false)
+  r.through.exit=project(r.through,points[#points])
+  r.box=box
   r.approach=a-join
   r.stop=project(r,box.pos)
   r.exit=project(r,points[#points])
@@ -108,6 +66,12 @@ local function prepare(track)
     for i,g in ipairs(track.gates) do line[i]=g.pos end
   end
   circuit=path(line,true)
+  local signedArea=0
+  for i,p in ipairs(line) do
+    local q=line[i%#line+1]
+    signedArea=signedArea+p[1]*q[2]-q[1]*p[2]
+  end
+  circuit.inside=signedArea>=0 and -1 or 1
   lastTrack=track
   if #circuit.segments<3 or circuit.len<20 then
     return false,'Для соперников запишите замкнутую траекторию или расставьте хотя бы трое ворот'
@@ -300,50 +264,142 @@ local function traffic(b,race,d,p,dir,speed,limit,passing)
   return limit,offset
 end
 
-local flagSpeed={yellow=23,doubleYellow=13,VSC=18,SC=16,red=0}
+local flagSpeed={yellow=23,doubleYellow=13,VSC=21,red=0}
+
+-- Approach a queue progressively instead of imposing one very slow speed
+-- on all AI cars. The third car follows the second, not a moving point on
+-- the far side of the circuit. Keep the chosen file through the Cup line.
+local function safetyPace(race,d,snap)
+  local c,f=snap.control,d.follow
+  local base=snap.config.scSpeed/3.6
+  if not c or not f or d.wave then return base+7 end
+  if c.zone and c.leader==d.id then return 55 end
+  local gap=f.gap
+  local ref=f.ahead and race.drivers[f.ahead]
+  local target=ref and ref.speed or race.scSpeed or base
+  local margin=min(f.max*.63,17)
+  if c.mode=='deploy' and not ref then return base*.87 end
+  if snap.restarting and not ref then
+    if not f.lane or c.leader==d.id then return base end
+    ref=race.drivers[c.leader]
+    if not ref or not ref.road or not d.road then return base end
+    gap=geometry.gap(race.road,d.road,ref.road)
+    target=ref.speed or base
+    margin=2
+  end
+  if not gap or gap< -10 and not f.joined then return base+11 end
+  local cap=max(0,target+(gap-margin)*.6)
+  if margin>5 then
+    cap=min(cap,sqrt(target*target+8*max(0,gap-9)))
+    if gap<5 and gap>=0 then cap=0 end
+    if gap< -8 then cap=max(5,base*.65) end
+  end
+  return min(base+12,cap)
+end
+-- Avoid aiming both lanes at the centreline at once. In particular,
+-- when a standing start or a double-file restart has just released two
+-- adjacent cars, merge only once the other front wing is clear.
+local function sideBySide(race,d,r,s,p)
+  if not d.road or not race.road then return end
+  local base,dir=at(r,s)
+  local lateral=(p[1]-base[1])*dir.y-(p[2]-base[2])*dir.x
+  local side
+  for _,o in pairs(race.drivers) do
+    if o~=d and o.road and o.prev and not o.inPit and abs(o.prev[3]-p[3])<3
+        and abs(geometry.gap(race.road,d.road,o.road))<7 then
+      local bias=(o.prev[1]-p[1])*dir.y-(o.prev[2]-p[2])*dir.x
+      if abs(bias)>.8 and abs(bias)<6.2 then
+        local desired=bias>0 and -1 or 1
+        if side and side~=desired then return lateral end
+        side=desired
+      end
+    end
+  end
+  if side then return side*min(3,max(2.12,lateral*side)) end
+end
+
+-- Leave room for the car in the next stall. Aiming diagonally for the
+-- fast lane makes a stationary neighbour invisible to a straight-line
+-- traffic check. Hold until the neighbouring car clears our front wing.
+local function blockedExit(race,d,r,p)
+  if not r.box or not d.inPit or dist(r.box.pos,p)>9 then return false end
+  local fx,fy=r.box.dir[1],r.box.dir[2]
+  for _,o in pairs(race.drivers) do
+    if o~=d and o.prev and not o.disconnected and o.inPit and abs(o.prev[3]-p[3])<3 then
+      local x,y=o.prev[1]-p[1],o.prev[2]-p[2]
+      local ahead=x*fx+y*fy
+      if ahead>0 and ahead<13.5 and abs(x*fy-y*fx)<3.15 and (o.speed or 0)<2 then return true end
+    end
+  end
+  return false
+end
+
 local function drive(b,car,d,track,race,snap,now)
   local p,speed=xyz(car:getPosition()),car:getVelocity():length()
-  local r=b.branch and b.lane or circuit
+  local r=b.branch and (b.through and b.lane.through or b.lane) or circuit
   local s,index=project(r,p,b.hint)
-  if not b.branch and b.lane and (d.order or d.inPit) then
+  local sanction=d.sanction
+  local separate=sanction and sanction.kind~='hold' and
+    (sanction.attempt or snap.flag=='green' and not d.noPass)
+  local needStop=(d.order or separate or sanction and sanction.kind=='hold')
+  if snap.flag=='SC' and snap.control.pits~='open' then needStop=false end
+  if not b.branch and b.lane and (needStop or d.inPit) then
     local remaining=(b.lane.approach-s)%circuit.len
     if d.inPit or remaining<max(6,speed*0.4) or remaining>circuit.len-4 then
-      b.branch,r=true,b.lane
+      b.through=separate and sanction.kind=='drive' or false
+      b.branch,r=true,b.through and b.lane.through or b.lane
       s,index=project(r,p)
     end
   elseif b.branch and not d.inPit and s>=r.exit then
-    b.branch,r,b.retry=false,circuit,now+15
+    b.branch,b.through,r,b.retry=false,false,circuit,now+15
     s,index=project(r,p)
   end
   b.hint=index
   local limit=flagSpeed[snap.flag] or 55
-  if snap.rollingStart or snap.restarting then limit=min(limit,16) end
-  if d.blueUntil and now<d.blueUntil then limit=min(limit,22) end
+  if snap.flag=='SC' and not b.branch then limit=safetyPace(race,d,snap)
+  elseif snap.rollingStart or snap.restarting then limit=min(limit,16) end
+  if snap.config.series=='F1' and not b.branch and (snap.flag=='VSC' or snap.flag=='SC' and not d.grouped and not snap.restarting) then
+    local pace=snap.config.deltaSpeed/3.6*.95
+    if snap.flag=='VSC' then limit=pace else limit=min(limit,pace) end
+    if d.delta and d.delta<0 then limit=min(limit,max(5,pace+d.delta*4)) end
+  end
+  if now<max(d.blueUntil or 0,d.autoBlue or 0) then limit=min(limit,22) end
   local ahead=max(6,min(27,4+speed*0.53))
   if b.branch then
     limit=min(limit,track.limit/3.6*0.90,13)
     ahead=min(ahead,8)
-    if d.order then
+    if not b.through and (not separate and needStop or separate and sanction.kind=='stopGo' and not sanction.complete) then
       local occupied=race.occupied[d.team] and race.occupied[d.team]~=d.id
       local gap=r.stop-s-(occupied and 9 or 0)
       if gap>=-2 or occupied then
         limit=min(limit,sqrt(4.5*max(0,gap-0.8)))
         if gap<1.15 then limit=0 end
       end
+    elseif not b.through and blockedExit(race,d,r,p) then
+      limit=0
     end
   else
     limit=min(limit,planSpeed(r,s,b.pace))
-    if b.lane and d.order then
+    if b.lane and needStop then
       local remaining=(b.lane.approach-s)%r.len
       limit=min(limit,sqrt(min(12,track.limit/3.6*0.90)^2 + 8*max(0,remaining-8)))
     end
   end
   local aim,dir=at(r,s+ahead)
-  local canPass=not b.branch and track.width>=11 and snap.flag=='green' and not snap.rollingStart
+  local canPass=not b.branch and track.width>=11 and snap.flag=='green' and not snap.rollingStart and not d.noPass
   local targetSpeed,lateral=traffic(b,race,d,p,dir,speed,limit,canPass)
+  if not b.branch and d.follow and d.follow.lane then
+    b.file=d.follow.lane
+  elseif not d.noPass then b.file=nil end
+  if b.file and not b.branch then
+    lateral=(b.file=='inside' and 1 or -1)*circuit.inside*min(2.16,track.width*.19)
+  elseif not b.branch and track.width>=9 then
+    lateral=sideBySide(race,d,r,s,p) or lateral
+  end
   b.lateral=(b.lateral or 0)*0.8+lateral*0.2
   aim[1],aim[2]=aim[1]+dir.y*b.lateral,aim[2]-dir.x*b.lateral
-  if (d.pit and not d.pit.preview) or d.waiting or d.stillSince or now<(snap.startAt or 0) or
+  if (d.pit and not d.pit.preview) or d.waiting or d.stillSince or sanction and sanction.untilAt
+     or now<(snap.startAt or 0) or
      d.status~='active' or snap.phase=='lobby' or snap.phase=='finished' then targetSpeed=0 end
   target(car,aim,targetSpeed)
 end
@@ -363,14 +419,17 @@ function M.update(dt,track,race,snap,now,physics)
       bots[id]=nil
     elseif d and car:isReady() then
       if changed or b.session~=snap.raceId then
-        b.session=snap.raceId
+        b.session,b.through=snap.raceId,false
         b.reading,b.burn,b.deg,b.expectedLap=nil,nil,nil,circuit.len/27
-        b.hint,b.branch,b.retry,b.lateral,b.lane,b.next=nil,nil,nil,nil,nil,0
+        b.hint,b.branch,b.retry,b.lateral,b.lane,b.next,b.file=nil,nil,nil,nil,nil,0,nil
         for _,box in ipairs(track.boxes) do if box.team==d.team then b.lane=pitPath(track,box) break end end
         if snap.phase~='lobby' and snap.phase~='finished' then
           local pos,rot=pose(grid(track,d.grid))
           spawn.safeTeleport(car,pos,rot,nil,nil,false,false,true)
-          d.prev=nil
+          -- The first sample of a session can still describe the pit
+          -- stall occupied at the end of the preceding session.
+          if snap.phase~='race' then race:reset(id,now) end
+          d.prev,d.prevAt=nil,nil
         end
       end
       if now>=(b.next or 0) then

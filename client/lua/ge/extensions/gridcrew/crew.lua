@@ -28,7 +28,11 @@ local limbs={body=1,helmet=1,thigh=2,shin=2,boot=2,arm=2,forearm=1,forearmLeft=1
 local frame, clock, camera, loaded, detailRange = 0, 0, nil, false, 34
 local detailedActors,remaining
 local function materials()
-  if not loaded then loadJsonMaterialsFile(path..'main.materials.json'); loaded=true end
+  if not loaded then
+    loadJsonMaterialsFile(path..'main.materials.json')
+    loadJsonMaterialsFile(path..'pace.materials.json')
+    loaded=true
+  end
 end
 -- Once multiple full-size teams are in view, bound the number of
 -- independently shaded limbs. Twelve Cup crews already total 60 people.
@@ -1795,6 +1799,38 @@ function M.mounted(car,driver,t,status,inspect)
     log('W','gridcrew.rolling',tostring(value))
   end
   return false
+end
+-- The roof board exists only on the dedicated ETK. Use its JBeam
+-- reference frame, including roll on the banking. The lamps share the
+-- server epoch, so a joining spectator sees the current double flash.
+function M.pace(car,state,t)
+  if not car or not car:isReady() or car:getJBeamFilename()~='etkc' then return end
+  local p=car:getPosition()
+  if (p-camera):squaredLength()>380^2 then return end
+  local data=core_vehicle_manager.getVehicleData(car:getID())
+  local body=data and data.vdata
+  local refs=body and body.refNodes and body.refNodes[0]
+  local ref=refs and body.nodes and body.nodes[refs.ref]
+  if not ref or not ref.pos then return end
+  local f=V(car:getDirectionVector())
+  local u=V(car:getDirectionVectorUp())
+  local r=f:cross(u):normalized()
+  local base=V(ref.pos)
+  local roof=p+r*base.x+f*(base.y-.39)+u*(1.337-base.z)
+  local q=quatFromDir(f,u)
+  local board={colour='ffffff'}
+  materials()
+  shape(board,'paceRoof',roof,q)
+  local c=state.control
+  if state.flag~='SC' or not c or (c.mode~='deploy' and c.mode~='collect' and c.mode~='pace') then return end
+  local phase=(t-(state.flagAt or 0))%1.04
+  local pulse=phase%.52
+  if pulse<.13 or pulse>.21 and pulse<.35 then
+    shape(board,phase<.52 and 'paceLeft' or 'paceRight',roof,q)
+  end
+  for _,d in ipairs(state.drivers) do
+    if d.wave then shape(board,'pacePass',roof,q) break end
+  end
 end
 function M.endFrame()
   rolling.finish(frame)

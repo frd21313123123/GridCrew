@@ -5,7 +5,7 @@ local boot=os.time()
 local autoPractice=false
 local clock=MP.CreateTimer()
 local connections,overrides,allowed,seen,configs={},{},{},{},{}
-local host,organizer
+local host,organizer,standby
 local sentAt,checkedAt,lastState=-1,-1,nil
 local function now() return clock:GetCurrent() end
 local function decode(raw)
@@ -111,22 +111,42 @@ local function send(pid,snapshot,includeTrack,err,echo)
   local packet={}
   for k,v in pairs(snapshot) do packet[k]=v end
   packet.host,packet.admin,packet.error=pid==host,isAdmin(pid),err
+  packet.hasHost,packet.standby=host~=nil,standby or nil
+  if not packet.admin then packet.logbook=nil end
   packet.version,packet.boot,packet.pid,packet.echo=service.version,boot,pid,echo
   if includeTrack then packet.track=race.track end
   MP.TriggerClientEventJson(pid,"GridCrewState",packet)
 end
 
 local function reconcileHost(t)
-  if race.flag~="SC" then host=nil return end
-  if host and isAdmin(host) then return end
-  if not host and race.scPending then
-    if isAdmin(organizer) then host=organizer return end
+  if not race.pacePath then host,standby=nil,nil return end
+  -- Keep the same administrator and the same car across sessions. A
+  -- practice can start before the local owner types "admin".
+  -- A temporary parking client may ONLY park a second vehicle. It has
+  -- no steward privileges and can never deploy or drive it on track.
+  if host and isAdmin(host) then standby=nil return end
+  local nextHost,parking
+  if isAdmin(organizer) then nextHost=organizer
+  else
     for pid in pairs(connections) do
-      if isAdmin(pid) then host=pid return end
+      if isAdmin(pid) and (not nextHost or pid<nextHost) then nextHost=pid end
     end
   end
-  race:command("","sc",{failed=true},t,true)
-  host=nil
+  if not nextHost and race.flag~="SC" and (race.phase=="practice" or race.phase=="lobby") then
+    for pid,client in pairs(connections) do
+      if client.hello and (pid==host or not nextHost or nextHost~=host and pid<nextHost) then
+        local cars=MP.GetPlayerVehicles(pid)
+        if cars and next(cars)~=nil then nextHost,parking=pid,true end
+      end
+    end
+  end
+  if host and host~=nextHost then
+    if race.sc then race:remove(race.sc,t)
+    elseif race.flag=="SC" then race:command("","sc",{failed=true},t,true) end
+    if nextHost and race.control.mode=="fault" then race:command("","sc",{retry=true},t,true) end
+  end
+  host,standby=nextHost,parking
+  if not host and race.flag=="SC" then race:command("","sc",{failed=true},t,true) end
 end
 
 local function broadcast(t,includeTrack,periodic)
@@ -146,6 +166,7 @@ end
 
 function GridCrewJoined(pid)
   if not connections[pid] then connect(pid) end
+  reconcileHost(now())
   send(pid,networkSnapshot(now()),true)
 end
 
@@ -184,7 +205,7 @@ function GridCrewConsole(input)
   return "GridCrew: "..MP.GetPlayerName(pid)..(overrides[pid] and " — организатор" or " — участник")
 end
 
-local pilotCommands={join=true,leave=true,order=true,abort=true,report=true,burst=true}
+local pilotCommands={choose=true,join=true,leave=true,order=true,abort=true,report=true,burst=true}
 function GridCrewCommand(pid,raw)
   if type(pid)~="number" or type(raw)~="string" then return end
   if not connections[pid] then
@@ -206,6 +227,7 @@ function GridCrewCommand(pid,raw)
     if name=="hello" then
       if client.hello and t-client.hello<.6 then return end
       client.hello=t
+      reconcileHost(t)
     end
     return send(pid,networkSnapshot(t),name=="hello",nil,echo)
   end
@@ -225,9 +247,29 @@ function GridCrewCommand(pid,raw)
       end
       p.name=MP.GetPlayerName(pid)
     end
+  elseif name=="sc" then
+    if host~=pid or (not p.failed and not p.retry and not vehicle(pid,p.id)) then
+      return reject("Неверная машина безопасности или организатор")
+    end
+    if not isAdmin(pid) then
+      if not standby or p.retry or race.flag=="SC" or (not p.failed and p.step~="ready")
+          or (race.control.mode~="waiting" and race.control.mode~="ready") then
+        return reject("Разрешена только стоянка SC")
+      end
+      if not p.failed then
+        local second=false
+        for vid in pairs(MP.GetPlayerVehicles(pid) or {}) do
+          if key(pid,vid)~=p.id then second=true break end
+        end
+        if not second then return reject("Для стоянки нужна отдельная машина") end
+      end
+      -- Do not forward arbitrary commands with elevated permissions.
+      local ok,err=race:command("","sc",{id=p.id,step="ready",failed=p.failed==true,
+        cycle=p.cycle,trackVersion=p.trackVersion},t,true)
+      if not ok then return reject(err) end
+      return broadcast(t)
+    end
   elseif not isAdmin(pid) then return reject("Нужны права организатора")
-  elseif name=="sc" and (host~=pid or (not p.failed and not vehicle(pid,p.id))) then
-    return reject("Неверная машина безопасности или организатор")
   elseif name=="track" and type(p.level)=="string" and p.level~="" then
     local level=levelName()
     if level and level~=p.level:lower() then return reject("Трасса для другой карты") end
@@ -285,7 +327,8 @@ function GridCrewEdited(accepted,pid,vid,raw)
   end
   if configs[id] and current~=configs[id] then
     if race.phase=="race" then
-      race:command("","flag",{flag="black",target=id},now(),true)
+      race:warn(id,"Изменение конфигурации в гонке",now(),"setup")
+      broadcast(now())
     else race:reset(id,now()) end
   end
   configs[id]=current
@@ -319,6 +362,7 @@ function GridCrewPulse(sender)
   end
   if race.sc then samples[race.sc]=sample(race.sc,t) end
   local oldFlag,oldPhase,serial=race.flag,race.phase,race.serial
+  local mode=race.control and race.control.mode
   race:tick(t,samples)
   local changed=false
   -- Publish the split as soon as the server sees it. A unicast clock
@@ -329,7 +373,7 @@ function GridCrewPulse(sender)
       changed=true; break
     end
   end
-  if changed or race.flag~=oldFlag or race.phase~=oldPhase or race.serial~=serial then
+  if changed or race.flag~=oldFlag or race.phase~=oldPhase or race.serial~=serial or (race.control and race.control.mode~=mode) then
     broadcast(t)
   elseif t-checkedAt>=0.2 then
     broadcast(t,false,true)

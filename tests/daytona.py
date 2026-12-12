@@ -71,11 +71,16 @@ for engine in ('luajit21','lua53'):
             assert not env.d.inPit
     env.reset(True)
     drive(R[-1:]+R[:166]+D['pitLine']+R[28:]+R[:2],27)
-    assert env.d.penalty==5 and env.d.lap==2
+    assert env.d.penalty==0 and env.d.lap==2 and env.d.warnings==1
+    case=env.race.logbook[1]
+    assert case.code=='speed' and case.target=='0-0' and not case.decision
+    env.cmd('penalty',vm.table_from({'caseId':case.id,'kind':'time','seconds':5,'target':'0-0'}))
+    assert env.d.penalty==5 and case.decision=='time'
     env.reset(True)
     # A parallel route through the infield misses the limited section and
     # cannot count a finish or substitute for a missed checkpoint.
     cheat=[[x,y+27,z] for x,y,z in D['pitLine'][9:26]]
     assert not drive(R[-1:]+R[:166]+cheat+R[28:]+R[:2])
-    assert env.d.penalty>0 and env.d.lap<2
-    print(engine,length,'m, 24 gates, sectors, 12 stalls, 6 legal paths, speeding and infield OK')
+    assert env.d.penalty==0 and env.d.warnings>0 and env.d.lap<2
+    assert any(entry.code=='gate' for entry in env.race.logbook.values())
+    print(engine,length,'m, 24 gates, sectors, 12 stalls, 6 legal paths, steward-reviewed speeding and infield OK')

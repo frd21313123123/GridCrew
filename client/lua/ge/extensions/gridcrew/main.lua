@@ -12,6 +12,8 @@ local state,track,engine,level
 local connected,registered,lastPacket,clock,now,helloAt,elapsed
 local soloID,myID,seen,reported=nil,nil,{},{}
 local nextBurstReport=0
+local defaults={daytonaspeedway='@daytona',hirochi_raceway='@demo'}
+local initialCircuit
 local visible,edit,showGates,cinema,heatMap=false,false,true,false,false
 local message,expires,guide,problem,wheelVisual,hinted
 local function tell(s)
@@ -77,6 +79,7 @@ local function laneLimit(car,d)
   if inside then return track.limit end
 end
 local function stop()
+  if level and visible then guihooks.trigger('GridCrewHideSignal') end
   heatMap=false
   if registered and RemoveEventHandler then RemoveEventHandler('GridCrewState','gridcrew_main') end
   registered,rtt,syncAt,mismatch=nil,nil,-10,nil
@@ -101,6 +104,7 @@ local function begin(key,mp)
   state.admin=not connected
   editor.reset()
   if not connected then myID='solo' end
+  initialCircuit=not connected and defaults[key] or nil
 end
 local function incoming(raw)
   if not connected then return end
@@ -270,12 +274,14 @@ function M.ui(a)
   if not level then return end
   elapsed=1
   if op=='show' then return
+  elseif op=='retrySC' then command('sc',{retry=true})
   elseif op=='tab' then edit=p.name=='track'; if not edit and editor.camera then editor.close() end
   elseif op=='settings' then cinema=p.cinema==true; showGates=p.gates==true
   elseif op=='heatMap' then heatMap=p.on==true
-  elseif op=='edit' then tell(editor.action(p,player()))
+  elseif op=='edit' then initialCircuit=nil; tell(editor.action(p,player()))
   elseif op=='profile' then tell(editor.point(myCar(),p))
   elseif op=='load' then
+    initialCircuit=nil
     local t,err=editor.load(p.file)
     if not t then return tell(err) end
     if p.apply then command('track',t) else tell('Открыто в редакторе') end
@@ -286,6 +292,7 @@ function M.ui(a)
   elseif op=='join' then
     local car=player()
     if not own(car) then return tell('Нужна своя машина') end
+    if director.vehicle and director.vehicle()==car then return tell('Выберите гоночную машину') end
     local id=readID()
     if id=='' then return tell('Дождитесь появления машины в BeamMP') end
     if not connected then soloID=car:getID() end
@@ -319,7 +326,7 @@ function M.ui(a)
     preset.lift=state.config.lift
     preset.fullRepair,preset.fullTime=state.config.fullRepair,state.config.fullTime
     command('config',preset)
-  elseif op=='config' or op=='abort' or op=='flag' or op=='session' or op=='penalty' or op=='restart' then
+  elseif op=='config' or op=='control' or op=='choose' or op=='abort' or op=='flag' or op=='session' or op=='penalty' or op=='restart' then
     if op=='session' then
       if p.phase=='race' and track and #track.grid>0 and #track.grid<#state.drivers then return tell('Не хватает стартовых мест') end
       edit=false; editor.close()
@@ -406,6 +413,22 @@ local function tick(dtReal,dtSim)
     end
   elseif not visible and not engine.track and not next(engine.drivers) then return
   else
+    -- Load the matching built-in circuit when the GridCrew app is active.
+    -- No automatic registration, session, or edits to a custom draft.
+    if initialCircuit and visible and not edit and not engine.track and not next(engine.drivers)
+        and clock>.8 and player() and player():isReady() then
+      local file=initialCircuit
+      initialCircuit=nil
+      local t,err=editor.load(file)
+      if t and command('track',t) then
+        if file=='@daytona' then
+          local preset=service.defaults('NASCAR')
+          preset.lift=state.config.lift
+          preset.fullRepair,preset.fullTime=state.config.fullRepair,state.config.fullTime
+          command('config',preset)
+        end
+      elseif err then tell(err) end
+    end
     local samples={solo=sample(myCar()),safety=director.sample()}
     bots.samples(samples)
     engine:tick(now,samples)
@@ -420,9 +443,9 @@ local function tick(dtReal,dtSim)
     if not me and visible then physics.update(car,nil,now,state.config) end
   end
   local leader=state.drivers[1] and carFor(state.drivers[1].id)
-  director.safety(track,leader,state,now,connected,function(p) command('sc',p) end)
+  director.safety(track,leader,state,now,connected,function(p) command('sc',p) end,carFor)
   director.camera(car,me,now,cinema and not edit and own(car),cinema and crew.panelView(me))
-  guide=editor.draw(track,me,car,showGates,edit)
+  guide=editor.draw(track,me,car,showGates,edit,state)
   local alive={}
   for _,d in ipairs(state.drivers) do
     local obj=carFor(d.id)
@@ -458,6 +481,10 @@ local function present(dt)
     end
   end
   crew.beginFrame(dt,headcount,boxes)
+  if state.sc then
+    local paceCar=connected and carFor(state.sc) or not connected and director.vehicle()
+    if paceCar then crew.pace(paceCar,state,now) end
+  end
   wheelVisual=nil
   -- Standings are reordered on every timing split. Draw in fixed stall
   -- order so an overtake cannot reverse the right of way in the pit lane.

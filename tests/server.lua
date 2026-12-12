@@ -57,7 +57,7 @@ local function tick(dt,x)
   events.GridCrewTimer()
 end
 local function g(x) return {pos={x,0,0},dir={1,0,0},width=8} end
-local tr={name="T1",level="test",gates={g(0),g(20)},safety={{1,2,3},{4,5,6}},
+local tr={name="T1",level="test",gates={g(0),g(20)},safety={{0,0,0},{40,0,0},{0,30,0}},
   pitIn=g(1),pitOut=g(29),boxes={g(12)}}
 tr.boxes[1].team=1
 -- The test runner supplies shared modules from the source tree, before packaging.
@@ -96,6 +96,7 @@ assert(cmd(1,'1-0','leave').error)
 local before=sent
 events.GridCrewTimer(1,"malformed")
 assert(sent==before)
+
 tick(5,-3)
 local sentBeforeGate=sent
 tick(.1,.5)
@@ -114,13 +115,15 @@ assert(cmd(2,"","hello").track.name=="T1")
 assert(cmd(2,"","hello").drivers[1].nextGate==2)
 events.onVehicleReset(1,0,"{}")
 tick(0.3,6)
-assert(last[1].drivers[2].penalty==30)
+assert(last[1].drivers[2].penalty==0 and last[0].logbook[1].code=="reset" and not last[1].logbook)
 events.postVehicleEdited(true,1,0,"1-0:{paint}")
 tick(0.3,8)
 assert(last[1].drivers[2].status=="active")
 events.postVehicleEdited(true,1,0,"1-0:{changed}")
 tick(0.3,10)
-assert(last[1].drivers[2].status=="dsq")
+assert(last[1].drivers[2].status=="active" and last[0].logbook[1].code=="setup")
+assert(cmd(1,"","penalty",{target="1-0",kind="black"}).error)
+assert(cmd(0,"","penalty",{target="1-0",kind="black",caseId=last[0].logbook[1].id}).drivers[2].status=="dsq")
 assert(cmd(0,"","flag",{flag="SC"}).host)
 assert(not last[1].host and not last[2].host)
 assert(cmd(0,"","sc",{id="1-0"}).error)
@@ -129,6 +132,7 @@ events.onVehicleDeleted(0,1)
 tick(0.3,12)
 assert(last[0].flag=="VSC")
 events.onConsoleInput("gridcrew admin 2")
+events.onConsoleInput("gridcrew revoke 0")
 assert(last[2].admin)
 cmd(2,"","flag",{flag="SC"})
 assert(last[2].host)
@@ -147,3 +151,24 @@ assert(last[1].error)
 before=sent
 events.GridCrewCmd(1,string.rep("x",8192))
 assert(sent==before)
+
+-- Pre-stage a single car before the console assigns a practice organiser.
+events.onPlayerJoin(0)
+assert(cmd(0,"","session",{phase="practice"}).phase=="practice")
+events.onConsoleInput("gridcrew revoke 0")
+tick(1.3,17)
+local guest=cmd(1,"","hello")
+assert(guest.host and guest.standby and not guest.admin and not guest.logbook)
+assert(cmd(1,"","sc",{id="1-0",step="ready"}).error)
+cars[1][1]="1-1:{b}"
+assert(cmd(1,"","sc",{id="1-1",step="ready"}).sc=="1-1")
+assert(cmd(1,"","sc",{id="1-1",step="track"}).error)
+assert(cmd(1,"","flag",{flag="SC"}).error)
+assert(cmd(1,"","penalty",{target="1-0",kind="time",seconds=5}).error)
+assert(cmd(0,"","sc",{id="0-1",step="ready"}).error)
+events.onConsoleInput("gridcrew admin 1")
+assert(last[1].admin and last[1].host and not last[1].standby and last[1].sc=="1-1")
+assert(cmd(1,"","flag",{flag="SC"}).control.mode=="deploy")
+events.onPlayerDisconnect(1)
+assert(last[0].flag=="VSC" and not last[0].sc)
+print("Single parked standby without administrator rights, promotion and safe host loss OK")

@@ -137,7 +137,7 @@ local function run(dt)
     M.ui({op='config',data={rolling=false}})
     M.ui({op='session',data={phase='race'}})
     stage=81
-  elseif stage==81 and t>62 then
+  elseif stage==81 and t>63.5 then
     M.ui({op='flag',data={flag='SC'}})
     stage=9
   elseif stage==9 and t>74 then
@@ -145,7 +145,7 @@ local function run(dt)
     M.ui({op='flag',data={flag='red'}})
     stage=10
   elseif stage==10 and t>76 then
-    assert(not director.sample() and state.flag=='red')
+    assert(director.sample() and state.flag=='red' and state.control.mode=='inLap')
     M.ui({op='restart',data={}})
     assert(engine.restarting)
     log('I','gcRepair','RESTART '..jsonEncode(engine:snapshot(now)))

@@ -67,12 +67,15 @@ def build(lab=False):
         key='lua/ge/extensions/gridcrew/main.lua'
         body=c[key].decode().rstrip()
         assert body.endswith('return M')
-        harness=next(('tests/'+name+'.inc' for name in ('inspect','widget','road','approach','field','weekend','jacks','oval','repairs','daytona','dent','thermal') if '--'+name in sys.argv),'tests/lab.inc')
+        harness=next(('tests/'+name+'.inc' for name in ('inspect','widget','road','approach','field','weekend','jacks','oval','repairs','daytona','safety','train','dent','thermal') if '--'+name in sys.argv),'tests/lab.inc')
         # A lab sampler must be installed inside shape(), never during
         # preloading. Reject ambiguous replacements before starting a run.
         assert c['lua/ge/extensions/gridcrew/crew.lua'].count(b'local p=pool[name]')==1
         if harness=='tests/dent.inc':
             c['lua/vehicle/extensions/dentProbe.lua']=(ROOT/'tests/dentProbe.inc').read_bytes()
+        if '--penaltyrun' in sys.argv:
+            assert '--train' in sys.argv
+            body=body[:-8]+'M.tryPenalties=true\nreturn M'
         if '--pits-only' in sys.argv:
             assert '--field' in sys.argv
             body=body[:-8]+'M.pitsOnly=true\nreturn M'
@@ -133,14 +136,16 @@ def build(lab=False):
     make(base/'GridCrewServer.zip',server)
     bundle={'Resources/Client/GridCrew.zip':(base/'GridCrew.zip').read_bytes(),
             'RESULTS.md':(ROOT/'tests/RESULTS.md').read_bytes(),
+            'RACE_CONTROL_RU.md':(ROOT/'RACE_CONTROL_RU.md').read_bytes(),
             'README_RU.md':(ROOT/'README_RU.md').read_bytes()}
     bundle.update({'Resources/Server/'+n:b for n,b in server.items()})
     make(base/'GridCrew_BeamMP.zip',bundle)
     shutil.copyfile(ROOT/'README_RU.md',base/'README_RU.md')
+    shutil.copyfile(ROOT/'RACE_CONTROL_RU.md',base/'RACE_CONTROL_RU.md')
     shutil.copyfile(ROOT/'tests/RESULTS.md',base/'RESULTS.md')
     sources={prefix+'/'+name:value for prefix in ['shared','tests','client','server','art_source','launch'] for name,value in entries(prefix)
              if '__pycache__' not in name and not name.endswith('.blend1')}
-    for name in ('build.py','README_RU.md','DAYTONA_RU.md','STATUS_RU.md','GridCrew-Daytona.cmd',
+    for name in ('build.py','README_RU.md','RACE_CONTROL_RU.md','DAYTONA_RU.md','STATUS_RU.md','GridCrew-Daytona.cmd',
                  'GridCrew.local.example.json','Start-GridCrewLocal.ps1'):
         sources[name]=(ROOT/name).read_bytes()
     make(base/'GridCrew_Source.zip',sources)

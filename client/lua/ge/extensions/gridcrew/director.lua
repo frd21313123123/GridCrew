@@ -87,9 +87,20 @@ function M.camera(car,driver,now,enabled,panel)
   end
 end
 
+-- Physical pace car. One non-entered vehicle on the organiser's PC,
+-- kept through sessions. A vehicle ID alone is not proof of ownership.
+local geometry=require((... or ''):sub(1,1)=='/' and '/lua/ge/extensions/gridcrew/circuit' or 'shared.circuit')
+local min,max,sqrt=math.min,math.max,math.sqrt
+local function owned()
+  if not sc or not sc.gameID then return end
+  local car=getObjectByID(sc.gameID)
+  if car and car:getDynDataFieldbyName('gridcrewPace',0)==sc.token and
+      car:getJBeamFilename()=='etkc' then return car end
+end
+
 local function despawn()
-  local car=sc and sc.gameID and getObjectByID(sc.gameID)
-  if car and car:getJBeamFilename()=='etkc' and not (MPVehicleGE and MPVehicleGE.isOwn and sc.mp and not MPVehicleGE.isOwn(sc.gameID)) then
+  local car=owned()
+  if car and (not sc.mp or not MPVehicleGE or MPVehicleGE.isOwn(sc.gameID)) then
     car:delete()
   end
   sc=nil
@@ -100,69 +111,186 @@ function M.clear()
   startId=nil
 end
 function M.sample()
-  local car=sc and sc.gameID and getObjectByID(sc.gameID)
+  local car=owned()
   if car then
     local p=car:getPosition()
     return {pos={p.x,p.y,p.z},speed=car:getVelocity():length()}
   end
 end
+function M.vehicle() return owned() end
 
-local function dispatch(track,leader,mp,now)
-  local points=track.safety
-  local first=1
-  if leader then
-    local p=leader:getPosition()
-    local closest=math.huge
-    for i,pt in ipairs(points) do
-      local dist=v(pt):distance(p)
-      if dist<closest then first=i; closest=dist end
-    end
-    -- Choose a clear stretch ahead. Skip stationary cars at the scene of an incident.
-    local distance=0
-    for _=1,#points do
-      local nextId=first%#points+1
-      distance=distance+v(points[nextId]):distance(v(points[first]))
-      first=nextId
-      if distance>=100 then break end
-    end
-  end
-  local path={}
-  for i=0,#points do
-    local p=points[(first+i-1)%#points+1]
-    path[#path+1]={x=p[1],y=p[2],z=p[3],r=math.max(2,track.width*0.35)}
-  end
-  local pos=v(points[first])
-  local rot=quatFromDir(v(points[first%#points+1])-pos,up)
-  local car=core_vehicles.spawnNewVehicle('etkc',{config='kc6x_340_police_highway_A',
-    pos=pos+up*0.45,rot=rot,autoEnterVehicle=false,vehicleName='gridcrewSafety',cling=true})
-  if not car then return nil end
-  return {gameID=car:getID(),path=path,mp=mp,started=now}
+local function spawnPace(track,s,now,mp)
+  local route=geometry.pace(track)
+  if not route then return end
+  local bay=route.bay
+  local paint=createVehiclePaint({x=1,y=.43,z=.035,w=1},{.13,.28,.8,.15})
+  local car=core_vehicles.spawnNewVehicle('etkc',{config='vehicles/etkc/kc6x_360_A.pc',paint=paint,
+    pos=v(bay.pos)+up*.35,rot=quatFromDir(v(bay.dir),up),licenseText='SAFETY',
+    autoEnterVehicle=false,vehicleName='gridcrewSafety',removeTraffic=false,cling=true})
+  if not car then return end
+  local token=s.trackVersion..'-'..car:getID()..'-'..tostring(now)
+  car.playerUsable=false
+  car:setDynDataFieldbyName('gridcrewPace',0,token)
+  return {gameID=car:getID(),route=route,token=token,mp=mp,started=now,
+    version=s.trackVersion,mode='park',next=now}
 end
-function M.safety(track,leader,s,now,mp,notify)
-  if not track or s.flag~='SC' or (mp and not s.host) then
-    if sc then despawn() end
+
+local function target(car,pos,speed)
+  car:queueLuaCommand(string.format('ai.setSlotTrafficTarget(%.5f,%.5f,%.5f,%.3f)',pos[1],pos[2],pos[3],speed))
+end
+
+-- Limit approach speed in curves, with braking distance before each one.
+local function safeSpeed(r,s,limit)
+  for delta=0,120,8 do
+    if delta*8>limit*limit then break end
+    local a,b,c=geometry.at(r,s+delta-8),geometry.at(r,s+delta),geometry.at(r,s+delta+8)
+    local area=math.abs((b[1]-a[1])*(c[2]-a[2])-(b[2]-a[2])*(c[1]-a[1]))
+    if area>.01 then
+      local radius=geometry.dist(a,b)*geometry.dist(b,c)*geometry.dist(a,c)/(2*area)
+      limit=min(limit,sqrt(max(25,radius*5.2)+delta*8))
+    end
+  end
+  return limit
+end
+
+local function traffic(s,resolve,pos,dir,limit)
+  if not resolve then return limit end
+  for _,d in ipairs(s.drivers) do
+    local other=resolve(d.id)
+    if other and other:getID()~=sc.gameID then
+      local p=other:getPosition()
+      local dx,dy=p.x-pos[1],p.y-pos[2]
+      local ahead=dx*dir.x+dy*dir.y
+      if ahead>0 and ahead<85 and math.abs(p.z-pos[3])<3 and math.abs(dx*dir.y-dy*dir.x)<2.45 then
+        local speed=other:getVelocity():length()
+        if ahead<6 then limit=0 else limit=min(limit,sqrt(speed*speed+8*max(0,ahead-9))) end
+      end
+    end
+  end
+  return limit
+end
+
+local function steer(car,track,s,now,send,resolve)
+  local c,route=s.control,sc.route
+  local sample=M.sample()
+  local p,speed=sample.pos,sample.speed
+  local returning=c.mode=='inLap' or c.mode=='pit'
+  local deployed=s.flag=='SC' and s.sc==sc.id and c.mode~='ready'
+  if sc.mode=='park' and deployed and c.mode=='deploy' then
+    sc.mode,sc.hint,sc.departed='out',nil,now
+    sc.pit,sc.tracked=nil,nil
+  end
+  if sc.mode=='park' then
+    target(car,geometry.offset(route.bay,10),0)
+    -- A red flag may have overtaken the deployment packet. No need to
+    -- drive a whole lap if this car was still at the bay.
+    if c.mode=='pit' or c.mode=='inLap' and s.flag~='SC' then send('home') end
     return
   end
-  if not sc then
-    if not s.scPending then return end
-    if #track.safety>1 then
-      local ok,out=pcall(dispatch,track,leader,mp,now)
-      if ok then sc=out end
-    end
-    if not sc then sc={failed=true}; notify({failed=true}); return end
+  local limit=(s.config.scSpeed or 80)/3.6
+  local pitLimit=min(track.limit/3.6*.92,19)
+  local r=sc.mode=='out' and route.out or sc.mode=='in' and route.into or route.loop
+  local pos,index,lateral=geometry.project(r,p,sc.hint)
+  sc.hint=index
+  if sc.mode=='out' and pos>=r.len-max(4,speed*.3) then
+    sc.mode,r,sc.hint='loop',route.loop,nil
+    pos=geometry.project(r,p)
   end
-  if sc.failed or sc.sent then return end
-  local car=getObjectByID(sc.gameID)
-  if not car or now-sc.started>10 then sc.failed=true; notify({failed=true}); return end
-  if car:isReady() and (not mp or MPVehicleGE.isOwn(sc.gameID)) then
+  if sc.mode=='loop' and not returning and c.mode=='deploy' then send('track') end
+  if sc.mode=='loop' and returning then
+    local remaining=(route.approach-pos)%r.len
+    if remaining<max(10,speed*.55) or remaining>r.len-4 then
+      r,sc.mode,sc.hint=route.into,'in',nil
+      pos=geometry.project(r,p)
+    else
+      limit=min(limit*1.35,sqrt(pitLimit*pitLimit+7*max(0,remaining+route.entry-9)))
+    end
+  end
+  if sc.mode=='out' then
+    if pos<route.exit then limit=min(limit,pitLimit) end
+    if returning then limit=max(10,limit) end
+  elseif sc.mode=='loop' and c.mode=='collect' then
+    limit=limit*.85
+  elseif sc.mode=='in' then
+    local gap=route.stop-pos
+    local line=route.entry-pos
+    limit=min(limit*1.28,sqrt(pitLimit*pitLimit+7*max(0,line-9)),sqrt(4.2*max(0,gap-.65)))
+    if line<=0 and c.mode=='inLap' then send('pit') end
+    if gap<=1.1 then
+      limit=0
+      if speed<.4 and lateral<4 then
+        sc.mode,sc.hint='park',nil
+        if c.mode=='pit' then send('home') end
+      end
+    end
+  end
+  local aim=pos+min(25,max(6,4+speed*.54))
+  local point,dir=geometry.at(r,aim)
+  local cap=traffic(s,resolve,p,dir,safeSpeed(r,pos,limit))
+  target(car,point,cap)
+end
+
+function M.safety(track,leader,s,now,mp,notify,resolve)
+  local c=s.control
+  if sc and (not track or sc.mp~=mp or (mp and not s.host)) then despawn() end
+  if sc and sc.version~=s.trackVersion then
+    local replacement=geometry.pace(track)
+    if sc.mode=='park' and owned() and replacement
+        and geometry.dist(sc.route.bay.pos,replacement.bay.pos)<.5
+        and geometry.dist(sc.route.bay.dir,replacement.bay.dir)<.05 then
+      sc.route,sc.version,sc.last,sc.started=replacement,s.trackVersion,nil,now
+    else despawn() end
+  end
+  if not track or not c or (mp and not s.host) or c.mode=='unavailable' then return end
+  if c.mode=='fault' then if sc then despawn() end return end
+  if not sc then
+    -- Wait for the player car to exist; BeamMP otherwise treats the SC as
+    -- the primary vehicle and the first spawn steals the driver's camera.
+    local primary=be:getPlayerVehicle(0)
+    if not primary or mp and not MPVehicleGE.isOwn(primary:getID()) then return end
+    if mp and not tostring(MPVehicleGE.getServerVehicleID(primary:getID())):find('^%d+%-%d+$') then return end
+    local ok,out=pcall(spawnPace,track,s,now,mp)
+    if ok then sc=out end
+    if not sc then
+      sc={failed=true,version=s.trackVersion,mp=mp}
+      notify({failed=true,cycle=c.cycle,trackVersion=s.trackVersion})
+      return
+    end
+  end
+  if sc.failed or now<(sc.next or 0) then return end
+  sc.next=now+.045
+  local car=owned()
+  local function send(step)
+    if sc.last==step and sc.cycle==c.cycle and now<sc.sent+.8 then return end
+    sc.last,sc.sent,sc.cycle=step,now,c.cycle
+    notify({id=sc.id,step=step,cycle=c.cycle,trackVersion=s.trackVersion,failed=step=='failed' or nil})
+  end
+  if not car or not car:isReady() or (mp and not MPVehicleGE.isOwn(sc.gameID)) then
+    if sc.id or now-sc.started>12 then sc.failed=true send('failed') end
+    return
+  end
+  if car.playerUsable~=false then car.playerUsable=false end
+  if not sc.id then
     local id='safety'
-    if mp then id=MPVehicleGE.getServerVehicleID(sc.gameID) end
-    if mp and not tostring(id):find('^%d+%-%d+$') then return end
-    car:queueLuaCommand("electrics.set_lightbar_signal(1); ai.driveUsingPath("..serialize({
-      script=sc.path,routeSpeed=19.4,routeSpeedMode='limit',avoidCars='on',aggression=0.48,noOfLaps=1000
-    })..")")
-    sc.sent=true
-    notify({id=id})
+    if mp then
+      id=MPVehicleGE.getServerVehicleID(sc.gameID)
+      if not tostring(id):find('^%d+%-%d+$') then
+        if now-sc.started>12 then sc.failed=true send('failed') end
+        return
+      end
+    end
+    sc.id=id
+  end
+  if s.sc~=sc.id then send('ready') end
+  if s.standby then
+    target(car,geometry.offset(sc.route.bay,10),0)
+    return
+  end
+  local ok,err=pcall(steer,car,track,s,now,send,resolve)
+  if not ok then
+    log('E','GridCrew','Safety car: '..tostring(err))
+    sc.failed=true
+    send('failed')
   end
 end
 return M

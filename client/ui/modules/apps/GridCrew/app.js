@@ -18,10 +18,10 @@ angular.module('beamng.apps').directive('gridCrew', function() {
       s.sections=[['race','Заезд'],['pit','Бокс'],['heat','Шины'],['rank','Зачёт'],['track','Трасса'],['control','Судья']]
       s.phases={lobby:'Подготовка',practice:'Практика',qualifying:'Квалификация',race:'Гонка',finished:'Итоги'}
       s.flags={green:'Зелёный',yellow:'Жёлтый',doubleYellow:'Двойной жёлтый',blue:'Синий',red:'Красный',
-        black:'Чёрный',checkered:'Финиш',SC:'Safety Car',VSC:'VSC · 80 км/ч'}
+        black:'Чёрный',white:'Белый',checkered:'Финиш',SC:'Safety Car',VSC:'VSC'}
       s.colours=['#ee483c','#238eff','#ffc12e','#1bb587','#945be8','#f27f25','#23c6dc','#ee5890','#b2cf37','#eeeeee','#555969','#993729']
       s.circuits={gates:'Контрольные ворота',grid:'Стартовая позиция',boxes:'Бокс команды',pitIn:'Въезд в боксы',
-        pitOut:'Выезд из боксов',restart:'Линия рестарта',route:'Маршрут',pitLine:'Пит-лейн',safety:'Путь Safety Car'}
+        pitOut:'Выезд из боксов',scBay:'Стоянка Safety Car',restart:'Линия рестарта',route:'Маршрут',pitLine:'Пит-лейн',safety:'Путь Safety Car'}
       s.selectTab=function(k){s.tab=k; s.send('tab',{name:k})}
       s.fold=function(){s.closed=!s.closed; s.send('tab',{name:s.closed?'':s.tab})}
       s.time=function(t) {
@@ -177,7 +177,7 @@ angular.module('beamng.apps').directive('gridCrew', function() {
       }
       s.edit={kind:'gates',index:1,team:1,width:14,count:12,limit:60}
       s.ed=function(op,k){var p=angular.copy(s.edit); p.op=op; p.kind=k||p.kind; s.send('edit',p)}
-      s.judge={seconds:5,target:''}
+      s.judge={seconds:5,target:'',kind:'warning'}
       s.profile={point:'fuel',x:-0.9,y:-1.3,z:0.6}
       s.readPoint=function(){
         var pt=(s.d.profile||{})[s.profile.point]
@@ -202,6 +202,166 @@ angular.module('beamng.apps').directive('gridCrew', function() {
           suggested=key
           if(!s.me.id && s.freeTeam!==null) s.user.team=s.freeTeam
         }
+      }
+      // BeamNG nests each app in a transformed, clipped rectangle. Keep
+      // the original Angular scope but place the driving signal directly
+      // under the viewport; it takes no pointer or keyboard input.
+      var overlay=element && element[0] && element[0].querySelector('.gc-marshals')
+      if(overlay && typeof document!=='undefined' && document.body){
+        document.body.appendChild(overlay)
+      }
+      var lastSignal,raised,oldSession,lastFrame,wasCounting
+      var swatches={yellow:'#ffce30',doubleYellow:'#ffce30',SC:'#ffce30',VSC:'#ffce30',
+        red:'#ff4145',blue:'#3199ff',green:'#26ec94',black:'#121922',white:'#f7fafc',checkered:'#f7fafc'}
+      s.carName=function(id) {
+        var list=s.a.drivers||[]
+        for(var i=0;i<list.length;i++) if(list[i].id===id) return list[i].name
+        return id||'SC'
+      }
+      s.modeText={waiting:'Ожидание машины',unavailable:'Нужны пит-лейн и маршрут',ready:'У выезда с пит-лейна',
+        deploy:'Выезд на трассу',collect:'Сбор колонны',pace:'Ведёт колонну',inLap:'Заходит в боксы',
+        pit:'На пит-лейне',fault:'Физическая машина недоступна'}
+      s.pitText={open:'Пит-лейн открыт',closed:'Пит-лейн закрыт',lead:'Въезд только на круге лидера'}
+      s.kinds={warning:'Предупреждение',time:'Прибавить или снять время',hold:'Выдержка до работ',
+        drive:'Проезд по пит-лейну',stopGo:'Stop & Go',tail:'В конец колонны',deleteLap:'Удалить лучшее время',
+        drop:'Потеря мест на старте',lap:'Вычесть круги',convert:'Заменить штраф секундами',
+        cancel:'Отменить неотбытый штраф',black:'Дисквалификация',dismiss:'Закрыть без санкций'}
+      s.unit=function(k){
+        if(k==='time'||k==='hold'||k==='stopGo'||k==='convert')return 'с'
+        if(k==='lap')return 'кр.'
+        if(k==='drop')return 'мест'
+      }
+      function selectedDriver(){
+        var a=s.a||{},series=(a.config||{}).series
+        s.judgeDriver=null
+        for(var k=0;k<(a.drivers||[]).length;k++)if(a.drivers[k].id===s.judge.target)s.judgeDriver=a.drivers[k]
+        var racer=s.judgeDriver
+        s.f1late=series==='F1' && racer && (racer.status==='finished'||(a.phase==='race'&&!a.endsAt&&a.config.laps-racer.lap<=3))
+      }
+      s.pickCase=function(item){
+        s.judge.caseId=item.id;s.judge.target=item.target;s.judge.kind='warning';s.judge.reason=''
+        s.judge.confirm=false
+        s.currentCase=item
+        selectedDriver()
+      }
+      s.clearCase=function(){s.currentCase=null;s.judge.caseId=null;s.judge.confirm=false;s.judge.reason=''}
+      s.selectParty=function(){
+        selectedDriver()
+        var x=s.currentCase
+        if(x && x.code==='contact' && (s.judge.target===x.target || s.judge.target===x.other)){
+          s.judge.confirm=false
+        }else s.clearCase()
+      }
+      s.quickRule=function(kind,seconds){
+        s.judge.kind=kind;s.judge.seconds=seconds;s.judge.confirm=false
+      }
+      s.rule=function(){
+        var x=s.judge
+        if(!x.target || !x.kind || (x.kind==='black' && !x.confirm))return
+        var p={kind:x.kind,target:x.target}
+        if(s.unit(x.kind))p.seconds=x.seconds
+        if(x.caseId)p.caseId=x.caseId
+        else if(x.reason && x.reason.trim())p.reason=x.reason.trim()
+        s.send('penalty',p)
+        s.clearCase()
+        x.kind='warning'
+      }
+      function sanction(p,now){
+        if(!p)return ''
+        var time=p.untilAt!=null?' · '+Math.max(0,p.untilAt-now).toFixed(1)+' с':''
+        if(p.kind==='hold')return 'До работ · '+(time?time.slice(3):p.seconds+' с')
+        if(p.complete)return 'Выезжайте без обслуживания'
+        if(p.failed)return 'Проезд не засчитан · повторите заезд'
+        var label=p.kind==='drive'?'Проезд без остановки':'Stop & Go'+(time||' · '+p.seconds+' с')
+        if(p.attempt)return label+(p.kind==='stopGo'&&!time?' · в свой бокс':'')
+        return label+(p.late?' · срок истёк':p.crossings>=p.lines?' · в боксы на этом круге':' · до въезда '+(p.lines-p.crossings)+' пересеч.')
+      }
+      function signals(){
+        var d=s.d,a=s.a,m=s.me,c=a.control||{},f=m.follow||{},now=d.now
+        var series=(a.config||{}).series,kind=s.flag
+        var session=[a.boot,a.trackVersion,a.raceId,d.level].join('/')
+        if(session!==oldSession || now<lastFrame-1){
+          oldSession=session;lastSignal=null;raised=null;wasCounting=false
+          s.clearCase()
+        }
+        lastFrame=now
+        s.control=c
+        s.scTitle=d.mp&&a.hasHost===false&&c.mode!=='unavailable'?'Нужен организатор':s.modeText[c.mode]
+        s.penaltyText=sanction(m.sanction,now)
+        s.scCall=a.flag==='SC'
+        s.vscName=series==='GT'?'FCY':'VSC'
+        s.deltaRule=series==='F1'&&(a.flag==='VSC'||s.scCall)
+        s.reference=(a.config||{}).deltaSpeed||120
+        s.deltaText=s.deltaRule && valid(m.delta)?'Δ '+(m.delta>=0?'+':'')+fixed(m.delta,1)+' с · '+(m.delta<-.1?'замедлитесь':'по графику'):''
+        s.virtualPace=s.deltaRule?'График · '+s.reference+' км/ч':'80 км/ч'
+        s.pitStatus=c.exitRed&&m.inPit?'Выезд закрыт · ждите':s.pitText[c.pits]
+        s.safetyNote=''
+        if(s.scCall){
+          var name=f.ahead?s.carName(f.ahead):'SC'
+          var follow=f.gap>=0?' · '+f.gap+' м':''
+          if(m.wave) s.safetyNote='Разрешён обгон SC · затем в хвост'
+          else if(m.inPit) s.safetyNote=c.exitRed?'Выезд закрыт · пропустите колонну':'После выезда займите место в конце'
+          else if(f.lane) s.safetyNote='Ряд '+f.row+' · '+(f.lane==='inside'?'внутри':'снаружи')+(f.ahead?' · за '+name:'')
+          else if(a.restarting) s.safetyNote=c.twoWide?'Сохраняйте ряд до линии старта':'Не обгоняйте до линии старта'
+          else if(f.i) s.safetyNote=(f.joined?'За ':'Догоните ')+name+follow+(f.joined?' / '+f.max+' м':'')
+          else s.safetyNote=s.scTitle
+          if(s.deltaText)s.safetyNote+=' · '+s.deltaText
+        }
+        // BeamNG serialises an empty Lua table as {} in solo and [] in some MP builds.
+        s.openCases=(Array.isArray(a.logbook)?a.logbook:[]).filter(function(x){return !x.decision})
+        selectedDriver()
+        s.currentCase=null
+        for(var j=0;j<s.openCases.length;j++) if(s.openCases[j].id===s.judge.caseId)s.currentCase=s.openCases[j]
+        if(!s.currentCase && s.judge.caseId)s.clearCase()
+        if(!d.online || (a.phase==='lobby'&&!a.raisedInLobby) || !swatches[kind]){s.cue=null;lastSignal=null;return}
+        var phase='',title='',action='',detail='',badge='',keep=true
+        if(s.prestart){
+          kind='red';phase='start';title=a.rollingStart?'До выезда':'До старта'
+          action='Оставайтесь на месте'
+          wasCounting=true
+        }else if(s.formation){
+          kind='yellow';phase='formation';title='Формировочный круг'
+          action=m.grid===1?'Ведите колонну до сигнала':'Следуйте за лидером без обгонов'
+        }else if(kind==='SC'){
+          badge='SC'
+          phase=m.wave?'wave':c.zone?'zone':a.restarting?'inLap':c.mode==='pace'?'pace':'out'
+          title=m.wave?'Обгон разрешён':c.zone?'Зона рестарта':a.restarting?'SC в боксы':c.mode==='pace'?'За машиной безопасности':'Машина безопасности'
+          action=m.wave?'Обойдите SC по указанию судьи':a.restarting?(c.twoWide?'Два ряда · темп задаёт лидер':'Темп задаёт лидер · без обгонов'):'Снизьте скорость · без обгонов'
+          detail=s.safetyNote
+          if(s.pitStatus && !m.inPit)detail+=(detail?'   ·   ':'')+s.pitStatus
+          if(c.exitRed&&m.inPit)action='Стойте перед линией выезда'
+        }else if(kind==='VSC'){
+          phase=a.vscEnd?'end':'virtual'
+          badge=s.vscName
+          title=a.vscEnd?s.vscName+' завершается':series==='GT'?'Жёлтый на всей трассе':'Виртуальная SC'
+          action=s.deltaRule?'Держите Δ ≥ 0 · без обгонов':'80 км/ч · без обгонов'
+          detail=a.vscEnd?'Ждите зелёного · '+Math.max(0,Math.ceil(a.vscEnd-now))+' с':s.deltaRule?s.deltaText||s.virtualPace:(d.speed||0)+' / 80 км/ч'
+        }else if(kind==='green'){
+          title='Зелёный флаг';action=m.noPass&&series==='NASCAR'?'Держите ряд до линии старта':'Трасса свободна';keep=false
+        }else if(kind==='yellow' || kind==='doubleYellow'){
+          title=m.noPass?'До линии без обгонов':a.restarting?'Рестарт':kind==='yellow'?'Жёлтый флаг':'Двойной жёлтый'
+          action=m.noPass?'Пересеките стартовую линию':a.restarting?'Следуйте за лидером до линии':kind==='yellow'?'Снизьте скорость · без обгонов':'Без обгонов · будьте готовы остановиться'
+        }else if(kind==='red'){
+          title='Красный флаг';action='Сессия остановлена · без обгонов'
+        }else if(kind==='blue'){
+          title='Синий флаг';action='Пропустите более быструю машину'
+        }else if(kind==='white'){
+          title='Белый флаг';action=series==='NASCAR'?'Последний круг':'Медленная машина впереди'
+        }else if(kind==='black'){
+          title='Чёрный флаг';action='Дисквалификация · вернитесь в боксы'
+        }else if(kind==='checkered'){
+          title='Финиш';action=m.status==='finished'?'Замедлитесь после финиша':'Завершите текущий круг';keep=false
+        }
+        var id=[session,a.flagSeq,kind,phase,kind==='blue'?m.blueAt:'',m.noPass&&series!=='NASCAR'?1:0].join(':')
+        if(id!==lastSignal){
+          // Do not announce a stale green on first connection. A new
+          // command with the same colour still has a distinct sequence.
+          raised=!lastSignal && kind==='green' && !wasCounting && (a.flagAt==null || now-a.flagAt>3)?now-4:now
+          lastSignal=id
+        }
+        var age=now-raised
+        s.cue=(keep||age<2.8)?{kind:kind,colour:swatches[kind],title:title,action:action,detail:detail,badge:badge,
+          start:phase==='start',small:age>=2.6 && phase!=='start',ink:kind==='black'?'#f7fafc':swatches[kind]}:null
       }
       s.$on('GridCrewView',function(_,d){
         s.$evalAsync(function(){
@@ -229,8 +389,9 @@ angular.module('beamng.apps').directive('gridCrew', function() {
           // A green race flag is not a release during a rolling formation lap.
           s.formation=!!(d.online && s.a.rollingStart && s.a.phase==='race' && s.flag==='green')
           s.runningLap=(s.me.lap||0)+(s.me.status==='active' && !s.formation?1:0)
-          s.statusText=!d.online?'Ожидание GridCrew':s.formation?'Формировочный круг':s.phases[s.a.phase]+' · '+s.flags[s.flag]
+          s.statusText=!d.online?'Ожидание GridCrew':s.formation?'Формировочный круг':s.phases[s.a.phase]+' · '+(s.flag==='VSC'?(s.a.config.series==='GT'?'FCY · 80 км/ч':s.a.config.series==='F1'?'VSC · Δ':'VSC · 80 км/ч'):s.flags[s.flag])
           s.lamps=s.prestart?Math.max(1,Math.min(5,6-Math.ceil(s.left))):0
+          signals()
           s.live=s.me.pit&&!s.me.pit.preview?s.me.pit:null
           if (d.cinema && s.live && !s.autoFold) {
             s.autoFold=true; s.restoreFold=!!s.closed; s.closed=true
@@ -276,8 +437,9 @@ angular.module('beamng.apps').directive('gridCrew', function() {
           s.selectTab(request && request.thermalTest?'heat':'pit')
         })
       })
-      s.$on('GridCrewFailure',function(_,err){s.$evalAsync(function(){s.error=err})})
-      s.$on('$destroy',function(){if(layout) layout.disconnect();s.send('hide')})
+      s.$on('GridCrewHideSignal',function(){s.$evalAsync(function(){s.cue=null;s.d.online=false})})
+      s.$on('GridCrewFailure',function(_,err){s.$evalAsync(function(){s.error=err;s.cue=null;s.d.online=false})})
+      s.$on('$destroy',function(){if(overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);if(layout) layout.disconnect();s.send('hide')})
       s.send('show')
     }
   }

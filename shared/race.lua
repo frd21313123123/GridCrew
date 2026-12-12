@@ -1,11 +1,14 @@
 -- GridCrew race director. Standard Lua 5.1–5.3, same rules for solo and BeamMP.
 -- All positions are metric arrays, clocks in seconds, sample speeds in m/s.
+local root=(... or ''):match('^(.*[./])race$') or 'shared.'
+local neutral=require(root..'neutral')
+local stewards=require(root..'stewards')
 local M, Engine = {}, {}
 Engine.__index = Engine
 local abs, sqrt, min, max = math.abs, math.sqrt, math.min, math.max
 local scores = {25,18,15,12,10,8,6,4,2,1}
 local flags = {green=true, yellow=true, doubleYellow=true, red=true,
-               SC=true, VSC=true, checkered=true, black=true, blue=true}
+               SC=true, VSC=true, checkered=true, black=true, blue=true, white=true}
 
 local function number(n, low, high)
   return type(n) == "number" and n >= low and n <= high
@@ -62,12 +65,15 @@ function M.validateTrack(raw,draft)
     route=list(raw.route,8192,vec), gates=list(raw.gates,256,line), grid=list(raw.grid,64,line),
     boxes=list(raw.boxes,64,line), pitLine=list(raw.pitLine,2048,vec),
     safety=list(raw.safety,8192,vec), pitIn=line(raw.pitIn),pitOut=line(raw.pitOut),
-    restart=line(raw.restart)}
+    restart=line(raw.restart),scBay=line(raw.scBay)}
   if not t.gates or (not draft and #t.gates<2) then return nil,"Поставьте старт и хотя бы одни контрольные ворота" end
   if not t.grid or not t.route or not t.safety or not t.pitLine or not t.boxes
-    or (raw.restart and not t.restart) or (raw.pitIn and not t.pitIn) or (raw.pitOut and not t.pitOut) then return nil,"Проверьте координаты разметки" end
+    or (raw.scBay and not t.scBay) or (raw.restart and not t.restart) or (raw.pitIn and not t.pitIn) or (raw.pitOut and not t.pitOut) then return nil,"Проверьте координаты разметки" end
   if not draft and (raw.pitIn or raw.pitOut or #t.boxes>0) and not (t.pitIn and t.pitOut) then
     return nil,"Укажите въезд и выезд с пит-лейна"
+  end
+  if not draft and t.scBay and (not t.pitOut or dist2(t.scBay.pos,t.pitOut.pos)>100^2) then
+    return nil,"Разместите стоянку SC в пределах 100 м от выезда с пит-лейна"
   end
   local teams={}
   for i,box in ipairs(t.boxes) do
@@ -195,7 +201,7 @@ end
 
 function M.new(service)
   return setmetatable({service=service,config=service.defaults("GT"),drivers={},occupied={},departing={},
-    phase="lobby",flag="green",raceId=0,serial=0,trackVersion=0},Engine)
+    phase="lobby",flag="green",raceId=0,serial=0,trackVersion=0,logbook={},flagSeq=0},Engine)
 end
 
 local function driver(id,name,team,grid)
@@ -207,14 +213,8 @@ local function notify(d,msg,now)
   d.notice,d.noticeUntil=msg,now+7
 end
 
-local function penalty(self,d,seconds,msg,now)
-  if self.phase=="race" then
-    d.penalty=d.penalty+seconds
-    notify(d,msg.." (+"..seconds.." с)",now)
-  else
-    d.invalid=true
-    notify(d,msg.." — круг аннулирован",now)
-  end
+local function warn(self,d,msg,now,code,delay)
+  stewards.warn(self,d,msg,now,code,delay)
 end
 
 local function release(self,d,msg,now)
@@ -237,26 +237,21 @@ local function finishDriver(self,d,now)
   release(self,d,"Обслуживание прервано финишем",now)
   d.status,d.finishedAt="finished",now
   if self.phase=="race" and d.stops<self.config.mandatory then
-    penalty(self,d,30*(self.config.mandatory-d.stops),"Пропущен обязательный пит-стоп",now)
+    warn(self,d,"Пропущен обязательный пит-стоп",now,"mandatory")
   end
-end
-
-local function finish(self,now)
-  for _,d in pairs(self.drivers) do finishDriver(self,d,now) end
-  self.phase,self.flag,self.endedAt="finished","checkered",now
-  self.sc,self.scPending,self.rollingStart,self.restarting=nil,nil,nil,nil
+  stewards.finish(self,d,now)
 end
 
 local function setFlag(self,flag,now,automatic)
+  local old=self.flag
   self.flag,self.flagAt,self.automatic=flag,now,automatic==true
-  self.sc,self.scPending,self.scStill,self.restarting=nil,nil,nil,nil
-  if flag=="SC" then
-    if not self.track or #self.track.safety<2 then self.flag="VSC"
-    else self.scPending=true end
-  elseif flag=="green" then
+  self.flagSeq=self.flagSeq+1
+  neutral.change(self,old,now)
+  if flag=="green" then
     self.suppressUntil=now+5
   elseif flag=="red" then
     self.redAt=self.redAt or now
+    for _,d in pairs(self.drivers) do stewards.pause(d) end
   end
   if self.flag~="red" and self.redAt then
     local paused=now-self.redAt
@@ -268,6 +263,12 @@ local function setFlag(self,flag,now,automatic)
     end
     self.redAt=nil
   end
+end
+
+local function finish(self,now)
+  for _,d in pairs(self.drivers) do finishDriver(self,d,now) end
+  self.phase,self.endedAt,self.rollingStart="finished",now,nil
+  if self.flag~="checkered" then setFlag(self,"checkered",now) end
 end
 
 local function start(self,phase,now)
@@ -289,6 +290,15 @@ local function start(self,phase,now)
     if useQual and a.best~=b.best then return (a.best or math.huge)<(b.best or math.huge) end
     return a.grid<b.grid
   end)
+  if phase=="race" then
+    for i=#active,1,-1 do
+      if active[i].drop then
+        local d=table.remove(active,i)
+        table.insert(active,min(#active+1,i+d.drop),d)
+      end
+    end
+  end
+  self.logbook,self.raisedInLobby={},nil
   self.phase,self.session,self.raceId=phase,phase,self.raceId+1
   self.startAt=now+(phase=="race" and 5 or 0)
   self.rollingStart=phase=="race" and self.config.rolling or false
@@ -300,6 +310,7 @@ local function start(self,phase,now)
   for i,d in ipairs(active) do
     local fresh=driver(d.id,d.name,d.team,i)
     fresh.order,fresh.fit,fresh.burstMask=d.order,d.fit,d.burstMask
+    if phase~="race" then fresh.drop=d.drop end
     self.drivers[d.id]=fresh
   end
   return true
@@ -329,7 +340,7 @@ local function makePlan(self,d,now,preview)
 end
 
 local function preview(self,d,now)
-  if d.inPit and d.order and not d.pit and ownBox(self,d) then makePlan(self,d,now,true) end
+  if d.inPit and d.order and not d.pit and not stewards.separate(d) and ownBox(self,d) then makePlan(self,d,now,true) end
 end
 
 -- Only the owner can acknowledge a wheel and only after its tightening
@@ -370,7 +381,9 @@ function Engine:command(id,name,p,now,isAdmin)
   p=p or {}
   if type(p)~="table" or type(id)~="string" then return false,"Неверный формат команды" end
   local d=self.drivers[id]
+  if name=="choose" then return neutral.choose(self,d,p.lane) end
   if name=="join" then
+    if id==self.sc then return false,"Машина безопасности не участвует в зачёте" end
     if self.phase=="race" then return false,"Регистрация закрыта до конца гонки" end
     if not number(p.team,1,99) or p.team%1~=0 then return false,"Номер команды от 1 до 99" end
     if d and d.pit then return false,"Сначала завершите обслуживание" end
@@ -447,6 +460,7 @@ function Engine:command(id,name,p,now,isAdmin)
     local t,err=M.validateTrack(p)
     if not t then return false,err end
     self.track,self.trackVersion,self.branch=t,self.trackVersion+1,pitBranch(t)
+    neutral.setup(self)
     return start(self,"lobby",now)
   elseif name=="config" then
     if self.phase=="race" then return false,"Настройки гонки зафиксированы" end
@@ -475,29 +489,38 @@ function Engine:command(id,name,p,now,isAdmin)
       local target=self.drivers[p.target]
       if not target then return false,"Выберите пилота" end
       if p.flag=="black" then
-        target.status="dsq"
-        release(self,target,"Дисквалификация",now)
-      else target.blueUntil=now+15 end
+        local ok,err=stewards.decide(self,target,{kind="black",caseId=p.caseId},now)
+        if ok then release(self,target,"Дисквалификация",now) end
+        return ok,err
+      else target.blueAt,target.blueUntil=now,now+15 end
     elseif p.flag=="checkered" then finish(self,now)
-    else setFlag(self,p.flag,now) end
+    elseif p.flag=="green" and self.flag=="SC" then return neutral.restart(self,now,true)
+    elseif p.flag=="SC" and self.flag=="SC" then return false,"SC уже на трассе"
+    elseif p.flag=="SC" and (self.phase=="lobby" or self.phase=="finished" or self.rollingStart
+        or self.startAt and now<self.startAt) then return false,"Дождитесь старта сессии"
+    else
+      if self.phase=="lobby" then self.raisedInLobby=true end
+      setFlag(self,p.flag,now)
+    end
     return true
   elseif name=="penalty" then
     local target=self.drivers[p.target]
-    if not target or not number(p.seconds,-3600,3600) then return false,"Проверьте пилота и время" end
-    target.penalty=max(0,target.penalty+p.seconds)
-    notify(target,"Решение судьи, "..p.seconds.." с",now)
-    return true
+    local ok,err=stewards.decide(self,target,p,now)
+    if ok and target.status=="dsq" then release(self,target,"Дисквалификация",now) end
+    if ok and not stewards.separate(target) then preview(self,target,now) end
+    return ok,err
+  elseif name=="control" then
+    return neutral.control(self,p,now)
   elseif name=="restart" then
-    if self.phase~="race" then return false,"Рестарт доступен в гонке" end
+    if self.flag=="SC" or self.flag=="VSC" then return neutral.restart(self,now,p.force==true) end
+    if self.phase~="race" or self.flag=="green" then return false,"Рестарт доступен при остановке гонки" end
     setFlag(self,"yellow",now)
     self.restarting=true
     return true
-  elseif name=="sc" and self.flag=="SC" then
-    if p.failed then setFlag(self,"VSC",now)
-    elseif type(p.id)=="string" and p.id~="" and not self.drivers[p.id] then
-      self.sc,self.scPending,self.scStill=p.id,nil,now
-    else return false,"Нужна отдельная машина безопасности" end
-    return true
+  elseif name=="sc" then
+    local ok,err=neutral.report(self,p,now)
+    if ok and p.failed and self.flag=="SC" then setFlag(self,"VSC",now) end
+    return ok,err
   end
   return false,"Неизвестная команда"
 end
@@ -506,6 +529,10 @@ local function loseLap(d)
   d.nextGate,d.lapStart,d.splitAt,d.sector,d.invalid=1,nil,nil,1,nil
   d.sectors,d.cut={},nil
   d.progress,d.lastCrossing=nil,nil
+end
+
+function Engine:warn(id,msg,t,code)
+  warn(self,self.drivers[id],msg,t,code)
 end
 
 function Engine:reset(id,now)
@@ -520,15 +547,20 @@ function Engine:reset(id,now)
     return
   end
   release(self,d,"Пит-стоп прерван сбросом",now)
-  d.inPit,d.speeding=false,nil
+  d.inPit,d.speeding,d.speedSince,d.enteredAt=false,nil,nil,nil
+  d.road,d.roadHint,d.passWatch,d.reference,d.delta=nil,nil,nil,nil,nil
+  stewards.reset(d)
   loseLap(d)
   if self.phase=="race" then
-    penalty(self,d,30,"Запрещённый сброс",now)
+    warn(self,d,"Запрещённый сброс",now,"reset")
   end
 end
 
 function Engine:remove(id,now)
-  if id==self.sc then setFlag(self,"VSC",now) end
+  if id==self.sc then
+    neutral.remove(self)
+    if self.flag=="SC" then setFlag(self,"VSC",now) end
+  end
   local d=self.drivers[id]
   if not d then return end
   release(self,d,"Пилот вышел",now)
@@ -570,7 +602,9 @@ local function pitTick(self,d,p,speed,now)
     end
   end
   if not d.inPit then
-    if d.order and ownBox(self,d) then
+    local separate=d.sanction and d.sanction.kind~="hold" and self.flag=="green" and not d.noPass
+    if separate and d.pit and d.pit.preview then release(self,d,nil,now) end
+    if d.order and not separate and ownBox(self,d) then
       if approaching(self.track.pitIn,d,p,speed) then
         d.lastApproach=now
         if not d.pit then makePlan(self,d,now,true) end
@@ -580,13 +614,24 @@ local function pitTick(self,d,p,speed,now)
     end
     return
   end
-  if not d.speeding and speed*3.6>self.track.limit+2 then
-    d.speeding=true
-    penalty(self,d,5,"Скорость на пит-лейне",now)
-  end
+  -- Safe teleport and first vehicle sync can have a non-physical single
+  -- frame velocity. Require a sustained excess in the timed lane.
+  if speed*3.6>self.track.limit+2 then
+    d.speedSince=d.speedSince or d.enteredAt or now
+    if not d.speeding and now-d.speedSince>=.16 then
+      d.speeding=true
+      warn(self,d,string.format("Пит-лейн · %.0f / %.0f км/ч",speed*3.6,self.track.limit),now,"speed")
+    end
+  else d.speedSince=nil end
+  d.enteredAt=nil
   local box=ownBox(self,d)
+  local stopped=box and speed<0.5 and inBox(box,p)
+  local free=not (self.occupied[d.team] or self.departing[d.team] or self.holding[d.team])
+  if stewards.stop(self,d,now,speed,stopped,free or self.holding[d.team]==d.id) then
+    if d.sanction and d.sanction.untilAt then self.holding[d.team]=d.id end
+    return
+  end
   if not box then return end
-  local stopped=speed<0.5 and inBox(box,p)
   if d.pit and not d.pit.preview then
     -- Jack travel and suspension rebound are vertical. While a service is
     -- active, use lateral displacement from the actual stop, also in BeamMP.
@@ -603,7 +648,7 @@ local function pitTick(self,d,p,speed,now)
     preview(self,d,now)
     -- Show the queue before the second driver would have to enter the
     -- occupied space. Time stopped outside the marks never counts.
-    local blocker=self.occupied[d.team] or self.departing[d.team]
+    local blocker=self.occupied[d.team] or self.departing[d.team] or self.holding[d.team]
     local queued=d.waiting
     d.waiting=blocker and blocker~=d.id and true or nil
     if queued and not d.waiting and d.pit and d.pit.preview then makePlan(self,d,now,true) end
@@ -619,18 +664,19 @@ local function checkpoint(self,d,index,at)
   local gates=self.track.gates
   if index~=d.nextGate then
     if not d.lapStart then return end
-    if not d.cut then penalty(self,d,5,"Пропуск ворот",at) end
+    if not d.cut then warn(self,d,"Пропуск ворот",at,"gate") end
     d.cut,d.invalid=true,true
     if index~=1 then return end
     loseLap(d)
   end
   if index==1 then
     if d.lapStart then
+      stewards.line(self,d,at)
       local elapsed=at-d.lapStart
       d.sectors[d.sector]=at-d.splitAt
       d.lastSectors,d.lastValid=d.sectors,not d.invalid
       d.last=elapsed
-      if not d.invalid then d.best=min(d.best or math.huge,elapsed) end
+      if not d.invalid then stewards.lap(d,elapsed) end
       if not d.invalid or self.phase=="race" then d.lap=d.lap+1 end
       if self.phase=="race" then
         local timeUp=self.endsAt and at>=self.endsAt
@@ -642,7 +688,7 @@ local function checkpoint(self,d,index,at)
         if self.checkeredAt or timeUp
           or (not self.endsAt and d.lap>=self.config.laps) then
           self.checkeredAt=self.checkeredAt or at
-          setFlag(self,"checkered",at)
+          if self.flag~="checkered" then setFlag(self,"checkered",at) end
           finishDriver(self,d,at)
         end
       end
@@ -678,7 +724,7 @@ end
 local function jumpStart(self,d,now)
   if not d.jumped then
     d.jumped=true
-    penalty(self,d,10,"Фальстарт",now)
+    warn(self,d,"Фальстарт",now,"jump")
   end
 end
 
@@ -696,15 +742,23 @@ local function crossing(self,e)
   local d,at=e.driver,e.time
   if d.status~="active" then return end
   if e.kind=="enter" then
-    if not d.inPit then d.inPit=true preview(self,d,at) end
+    if not d.inPit then
+      d.inPit,d.enteredAt=true,at
+      neutral.enter(self,d,at)
+      stewards.enter(self,d,at)
+      if stewards.separate(d) and d.pit and d.pit.preview then release(self,d,nil,at) end
+      preview(self,d,at)
+    end
     return
   elseif e.kind=="exit" then
     if self.flag~="red" and at>=self.startAt and not self.rollingStart then
       if d.inPit or not d.lapStart then passPitGates(self,d,at,true) end
     end
     if d.inPit then
+      neutral.exit(self,d,at)
+      stewards.exit(self,d,at)
       release(self,d,"Выезд до завершения обслуживания",at)
-      d.inPit,d.speeding=false,nil
+      d.inPit,d.speeding,d.enteredAt,d.speedSince=false,nil,nil,nil
     end
     return
   end
@@ -718,7 +772,10 @@ local function crossing(self,e)
     return
   end
   local restartLine=e.kind=="restart" or (e.index==1 and not self.track.restart)
-  if (self.rollingStart or self.restarting) and restartLine and leader(self)==d then
+  if neutral.cross(self,d,e.kind,e.index,at) then
+    setFlag(self,"green",at)
+    neutral.released(self,d,at)
+  elseif (self.rollingStart or self.restarting and self.flag~="SC") and restartLine and leader(self)==d then
     if self.rollingStart then
       if self.endsAt then self.endsAt=self.endsAt+at-self.startAt end
       self.startAt,self.rollingStart=at,false
@@ -769,15 +826,18 @@ local function collectCrossings(self,d,p,now,events)
 end
 
 local function observe(self,d,p,speed,now)
-  -- The VSC pace is enforced by the same director in solo and on the server.
-  -- Give drivers time to brake, then penalise once per continuous offence.
-  if self.flag=="VSC" and not d.inPit and now-self.flagAt>=4 and speed*3.6>82 then
+  -- Give drivers time to brake, then open a review once per continuous
+  -- excess. The same warning policy applies in solo and multiplayer.
+  if self.flag=="VSC" and self.config.series~="F1" and not d.inPit and now-self.flagAt>=4 and speed*3.6>82 then
     d.overPace=d.overPace or now
     if now-d.overPace>=1 and not d.pacePenalty then
-      penalty(self,d,5,"Превышение лимита VSC (80 км/ч)",now)
+      warn(self,d,self.config.series=="GT" and "Превышение 80 км/ч под FCY" or "Превышение 80 км/ч под VSC",now,"vsc")
       d.pacePenalty=true
     end
   else d.overPace,d.pacePenalty=nil,nil end
+  if self.flag=="red" and not d.inPit and now-self.flagAt>=6 and speed>12 then
+    warn(self,d,"Движение под красным флагом",now,"red",20)
+  end
   if d.inPit or self.flag=="red" or (self.phase=="race" and (now<self.startAt or self.rollingStart)) then
     d.offSince,d.stopped,d.braking,d.incidentUntil=nil,nil,nil,nil
     return
@@ -795,16 +855,21 @@ local function observe(self,d,p,speed,now)
     end
     if off then
       d.offSince=d.offSince or now
-      if now-d.offSince>1 and not d.cut then
-        penalty(self,d,5,"Выход за границы трассы",now)
-        d.cut,d.invalid=true,true
+      if now-d.offSince>1 and not d.limitWarned then
+        warn(self,d,"Выход за границы трассы",now,"limits")
+        d.limitWarned=true
       end
-    else d.offSince=nil end
+    else d.offSince,d.limitWarned=nil,nil end
   end
   if speed>4 then d.hasRun=true end
   if not d.hasRun or (d.distance or 0)>self.track.width/2 then
     d.stopped,d.braking=nil,nil
     return
+  end
+  if d.prevAt and d.prev and now-d.prevAt>0 and now-d.prevAt<=.36
+      and d.speed and d.speed<145 and d.speed-speed>max(9,32*(now-d.prevAt))
+      and dist2(p,d.prev)<(3+d.speed*(now-d.prevAt)*1.5)^2 then
+    d.impact=now
   end
   if not d.braking or now-d.braking.time>0.4 or speed>d.braking.speed then
     d.braking={speed=speed,time=now}
@@ -815,13 +880,27 @@ local function observe(self,d,p,speed,now)
 end
 
 local function autoFlags(self,samples,now)
-  if self.flag=="SC" then
-    if self.sc and samples[self.sc] and number(samples[self.sc].speed,1,1000) then self.scStill=now end
-    if (self.scPending and now-self.flagAt>=15) or (self.scStill and now-self.scStill>=10) then
-      setFlag(self,"VSC",now)
+  -- Evaluate only after all fresh samples have arrived. Neither packet
+  -- order nor the pilot who lost more speed identifies a culprit.
+  for _,d in pairs(self.drivers) do
+    if d.impact==now and d.prev and d.status=="active" and not d.inPit then
+      local nearest,range=nil,5.6^2
+      for _,o in pairs(self.drivers) do
+        if d~=o and o.status=="active" and not o.inPit and o.prev and now-o.prevAt<.2 and abs(o.prev[3]-d.prev[3])<1.6 then
+          local gap=dist2(o.prev,d.prev)
+          if gap<range then nearest,range=o,gap end
+        end
+      end
+      if nearest then stewards.contact(self,d,nearest,now) end
     end
+  end
+  local change,driver=neutral.update(self,samples,now)
+  if change then
+    setFlag(self,change,now)
+    if driver then neutral.released(self,driver,now) end
     return
   end
+  if self.flag=="SC" then return end
   if self.restarting or self.rollingStart or now<(self.suppressUntil or 0)
     or (self.flag~="green" and not self.automatic) or self.flag=="VSC" then return end
   local stopped,alert={},false
@@ -857,7 +936,13 @@ function Engine:tick(now,samples)
   if self.phase=="lobby" or self.phase=="finished" or not self.track then return end
   samples=samples or {}
   local events,updates={},{}
+  self.holding={}
   for id,d in pairs(self.drivers) do
+    if d.sanction and d.prevAt and now-d.prevAt>1.5 then
+      stewards.pause(d)
+      stewards.reset(d)
+    end
+    if d.sanction and d.sanction.untilAt and d.status=="active" and d.inPit then self.holding[d.team]=id end
     local s=samples[id]
     local p=s and vec(s.pos)
     if d.status=="active" and p and number(s.speed,0,5000) then
@@ -869,6 +954,8 @@ function Engine:tick(now,samples)
       updates[#updates+1]={driver=d,p=p,speed=s.speed}
     elseif d.prevAt and now-d.prevAt>1.5 then
       d.prev,d.stopped,d.stillSince,d.braking=nil,nil,nil,nil
+      d.road,d.roadHint,d.passWatch,d.speedSince=nil,nil,nil,nil
+      stewards.reset(d)
       if d.pit then release(self,d,"Нет данных о положении машины",now) end
     end
   end
@@ -896,7 +983,7 @@ function Engine:tick(now,samples)
     if d.status=="active" then
       pitTick(self,d,u.p,u.speed,now)
       observe(self,d,u.p,u.speed,now)
-      d.prev,d.prevAt=u.p,now
+      d.prev,d.prevAt,d.speed=u.p,now,u.speed
     end
   end
   if self.phase=="race" then
@@ -935,6 +1022,8 @@ function Engine:snapshot(now)
   local s={now=now,phase=self.phase,session=self.session,flag=self.flag,config=self.config,
     startAt=self.startAt,endsAt=self.endsAt,endedAt=self.endedAt,raceId=self.raceId,
     trackVersion=self.trackVersion,rollingStart=self.rollingStart,restarting=self.restarting,
+    flagAt=self.flagAt,flagSeq=self.flagSeq,raisedInLobby=self.raisedInLobby,automatic=self.automatic,vscEnd=self.vscEnd,
+    control=self.control,logbook=self.logbook,
     sc=self.sc,scPending=self.scPending,redAt=self.redAt,drivers={},teams={}}
   local rows,teams={},{}
   for _,d in pairs(self.drivers) do rows[#rows+1]=d end
@@ -951,7 +1040,12 @@ function Engine:snapshot(now)
     local flag=self.flag
     if d.status=="dsq" then flag="black"
     elseif d.status=="finished" then flag="checkered"
-    elseif d.blueUntil and now<d.blueUntil then flag="blue" end
+    elseif flag=="green" and not self.rollingStart then
+      if d.noPass and self.config.series~="NASCAR" then flag="yellow"
+      elseif (d.blueUntil or 0)>now or (d.autoBlue or 0)>now then flag="blue"
+      elseif self.config.series=="NASCAR" and self.phase=="race" and d.lapStart and not self.endsAt
+        and d.lap==self.config.laps-1 then flag="white" end
+    end
     local elapsed=d.finishedAt and self.startAt and d.finishedAt-self.startAt+d.penalty or nil
     local behind=first.progress and d.progress and
       math.floor((first.progress-d.progress)/#self.track.gates) or first.lap-d.lap
@@ -960,6 +1054,8 @@ function Engine:snapshot(now)
       gap=gap,gapLaps=max(0,behind),penalty=d.penalty,points=points,time=elapsed,
       inPit=d.inPit,fit=d.fit,burstMask=d.burstMask,flag=flag,pit=d.pit,order=d.order,pitResult=d.pitResult,waiting=d.waiting,
       status=d.status,disconnected=d.disconnected,nextGate=d.nextGate,lapStart=d.lapStart,stops=d.stops,invalid=d.invalid,
+      blueAt=d.blueAt,delta=d.delta,follow=d.follow,noPass=d.noPass,wave=d.wave~=nil or nil,drop=d.drop,
+      sanction=d.sanction,warnings=d.warnings,ruling=d.ruling and now-d.ruling.at<=9 and d.ruling or nil,
       notice=d.noticeUntil and now<=d.noticeUntil and d.notice or nil}
     if not teams[d.team] then
       teams[d.team]={team=d.team,drivers=0,lap=0,points=0,bestPosition=i}

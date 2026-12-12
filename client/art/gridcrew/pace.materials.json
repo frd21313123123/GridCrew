@@ -1,0 +1,188 @@
+{
+  "gcPace_graphite": {
+    "class": "Material",
+    "version": 1.5,
+    "name": "gcPace_graphite",
+    "mapTo": "gcPace_graphite",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.018,
+          0.023,
+          0.034,
+          1
+        ],
+        "metallicFactor": 0.42,
+        "roughnessFactor": 0.27
+      },
+      {},
+      {},
+      {}
+    ]
+  },
+  "gcPace_rubber": {
+    "class": "Material",
+    "version": 1.5,
+    "name": "gcPace_rubber",
+    "mapTo": "gcPace_rubber",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.009,
+          0.011,
+          0.014,
+          1
+        ],
+        "metallicFactor": 0.02,
+        "roughnessFactor": 0.76
+      },
+      {},
+      {},
+      {}
+    ]
+  },
+  "gcPace_shell": {
+    "class": "Material",
+    "version": 1.5,
+    "name": "gcPace_shell",
+    "mapTo": "gcPace_shell",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.117,
+          0.16,
+          0.194,
+          1
+        ],
+        "metallicFactor": 0.74,
+        "roughnessFactor": 0.23
+      },
+      {},
+      {},
+      {}
+    ]
+  },
+  "gcPace_lens": {
+    "class": "Material",
+    "version": 1.5,
+    "name": "gcPace_lens",
+    "mapTo": "gcPace_lens",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.86,
+          0.194,
+          0.015,
+          1
+        ],
+        "metallicFactor": 0.16,
+        "roughnessFactor": 0.19
+      },
+      {},
+      {},
+      {}
+    ]
+  },
+  "gcPace_white": {
+    "class": "Material",
+    "version": 1.5,
+    "name": "gcPace_white",
+    "mapTo": "gcPace_white",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.92,
+          0.97,
+          1,
+          1
+        ],
+        "metallicFactor": 0.02,
+        "roughnessFactor": 0.48,
+        "emissiveFactor": [
+          0.13,
+          0.14,
+          0.15,
+          1
+        ]
+      },
+      {},
+      {},
+      {}
+    ]
+  },
+  "gcPace_gold": {
+    "class": "Material",
+    "version": 1.5,
+    "name": "gcPace_gold",
+    "mapTo": "gcPace_gold",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.99,
+          0.48,
+          0.015,
+          1
+        ],
+        "metallicFactor": 0.07,
+        "roughnessFactor": 0.23
+      },
+      {},
+      {},
+      {}
+    ]
+  },
+  "gcPace_amber": {
+    "class": "Material",
+    "version": 1.5,
+    "name": "gcPace_amber",
+    "mapTo": "gcPace_amber",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          1,
+          0.46,
+          0.017,
+          1
+        ],
+        "metallicFactor": 0.04,
+        "roughnessFactor": 0.22,
+        "emissiveFactor": [
+          11,
+          3.8,
+          0.11,
+          1
+        ]
+      },
+      {},
+      {},
+      {}
+    ]
+  },
+  "gcPace_pass": {
+    "class": "Material",
+    "version": 1.5,
+    "name": "gcPace_pass",
+    "mapTo": "gcPace_pass",
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.016,
+          0.68,
+          0.165,
+          1
+        ],
+        "metallicFactor": 0.04,
+        "roughnessFactor": 0.22,
+        "emissiveFactor": [
+          0.08,
+          7,
+          1.56,
+          1
+        ]
+      },
+      {},
+      {},
+      {}
+    ]
+  }
+}

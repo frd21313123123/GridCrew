@@ -1,5 +1,5 @@
 -- Pure Lua. Times are seconds on the race clock, never local frame counters.
-local M = {version='0.6.1'}
+local M = {version='0.7.0'}
 local spec = {
   F1     = {22, 3.2, 0, false, false},
   GT     = { 7, 24,  3, true, true},
@@ -15,6 +15,7 @@ function M.defaults(series)
   return {series=series, crew=s[1], tireTime=s[2], fuelRate=math.max(1,s[3]), refuel=s[4],
     rolling=s[5], parallel=true, wear=true, lift=false, fullRepair=false, repairTime=12, fullTime=60,
     blankets=series=='F1', trackHeat=8, wearRate=1,
+    scSpeed=series=='F1' and 100 or series=='NASCAR' and 88 or 80,deltaSpeed=120,
     practice=10, qualifying=10, laps=5, minutes=0, mandatory=0}
 end
 function M.config(prev,patch)
@@ -30,7 +31,7 @@ function M.config(prev,patch)
   for _,k in ipairs({'refuel','parallel','wear','lift','fullRepair','rolling','blankets'}) do t[k]=value(k) end
   t.wearRate=math.floor(bounded(value('wearRate'),.25,4,1)*4+.5)/4
   for k,limits in pairs({crew={s=='NASCAR' and 5 or s=='F1' and 14 or 3,22},
-      laps={1,999},minutes={0,1440},practice={1,240},qualifying={1,240},mandatory={0,30},trackHeat={-15,40},
+      scSpeed={40,150},deltaSpeed={60,200},laps={1,999},minutes={0,1440},practice={1,240},qualifying={1,240},mandatory={0,30},trackHeat={-15,40},
       tireTime={s=='F1' and 2 or s=='GT' and 8 or 5,120},fuelRate={0.1,25},repairTime={3,180},fullTime={10,600}}) do
     local v=bounded(value(k),limits[1],limits[2],t[k])
     t[k]=(k=='fuelRate' or k=='tireTime') and v or math.floor(v)

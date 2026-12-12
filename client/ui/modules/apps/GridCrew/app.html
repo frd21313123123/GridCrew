@@ -144,7 +144,107 @@
 .gc-app .gc-shell.gc-narrow .corner small{font-size:10px}
 .gc-app .gc-shell.gc-narrow .corner .shoe{display:none}
 .gc-app .gc-temp .heat-head button.heat-switch.active{border-color:#ff8456}
+.gc-marshals,.gc-marshals *{box-sizing:border-box;pointer-events:none!important;user-select:none}
+.gc-marshals{font:600 clamp(14px,1.08vw,21px)/1.26 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums;color:#f6fafc;text-align:left;letter-spacing:normal}
+.gc-race-signal,.gc-notice{display:flex;position:fixed;left:50%;align-items:center;justify-content:center;transform:translate(-50%,-50%);z-index:3005;max-width:95vw;width:max-content;background:linear-gradient(103deg,#080e15ed,#0d1822f7 65%,#0b121bea);border:1px solid #ffffff27;box-shadow:0 6px 21px #0005,0 1px 5px #0006}
+.gc-race-signal{top:50%;border:0;border-left:5px solid;border-radius:4px;padding:.82em 1.65em .87em 1em;gap:1em;transition:top .28s cubic-bezier(.27,.75,.32,1),padding .22s;animation:gc-unfurl .19s ease-out}
+.gc-race-signal:after{content:"";position:absolute;inset:0;border-radius:inherit;border:1px solid #ffffff1a}
+.gc-signal-icon{position:relative;flex-shrink:0;width:5.7em;height:4.7em;filter:drop-shadow(0 3px 4px #0006)}
+.gc-signal-icon svg{display:block;width:100%;height:100%;overflow:visible}
+.gc-cloth-front{transform-origin:10% 85%;animation:gc-wave 1.55s ease-in-out infinite alternate}
+.gc-cloth-rear{display:none}
+.gc-race-signal.dual .gc-cloth-rear{display:block}
+.gc-race-signal.dual .gc-cloth-front{transform:translate(-4px,16px) scale(.8);animation:none}
+.gc-signal-icon b{position:absolute;bottom:0;right:4%;font:900 italic 1.22em/1 "Segoe UI",sans-serif;letter-spacing:-.03em;color:#151c23;background:#ffce30;padding:.13em .35em .16em;border:2px solid #111b22;border-radius:3px}
+.gc-signal-copy{display:grid;min-width:0;gap:.22em;align-items:center}
+.gc-signal-copy strong{font:900 italic 1.59em/1.12 "Segoe UI",sans-serif;letter-spacing:.01em;text-transform:uppercase;overflow-wrap:anywhere}
+.gc-signal-copy span{font-size:1.04em;color:#fff}
+.gc-signal-copy small{color:#c1d6e5;font-size:.95em;overflow-wrap:anywhere}
+.gc-race-signal.compact{top:8%;padding:.46em 1em .5em .6em;border-left-width:4px;gap:.55em;font-size:.95em}
+.gc-race-signal.compact .gc-signal-icon{width:2.9em;height:2.3em}
+.gc-race-signal.compact .gc-signal-icon b{right:0;font-size:.75em;border-width:1px}
+.gc-race-signal.compact .gc-cloth-front{animation:none}
+.gc-race-signal.compact .gc-signal-copy{grid-template-columns:auto auto;column-gap:.7em}
+.gc-race-signal.compact .gc-signal-copy strong{font-size:1.04em}
+.gc-race-signal.compact .gc-signal-copy span{font-size:.96em}
+.gc-race-signal.compact .gc-signal-copy small{grid-column:1/-1}
+.gc-start-lights{display:flex;gap:.4em}
+.gc-start-lights i{display:block;background:#263444;border:2px solid #080d13;border-radius:100%;width:1.7em;height:1.7em}
+.gc-start-lights .on{background:#ff4037;box-shadow:0 0 .75em #ff281296}
+.gc-notice{top:17%;gap:.25em .8em;flex-wrap:wrap;font-size:.91em;padding:.6em 1em;border-radius:4px;line-height:1.3}
+.gc-notice strong{color:#ffb767;letter-spacing:.06em;font-size:.87em;text-transform:uppercase}
+.gc-notice.clear strong{color:#38e7a4}
+.gc-notice span{overflow-wrap:anywhere}
+@keyframes gc-wave{from{transform:rotate(-3deg) skewY(-2deg)}to{transform:rotate(3deg) skewY(2deg)}}
+@keyframes gc-unfurl{from{opacity:0;transform:translate(-50%,-43%) scale(.97)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@media (max-width:650px){
+ .gc-race-signal{gap:.65em;padding:.8em 1em}
+ .gc-race-signal.compact .gc-signal-copy{grid-template-columns:1fr}
+ .gc-signal-copy strong{font-size:1.23em}
+ .gc-signal-icon{width:4em;height:3.3em}
+ .gc-signal-copy span,.gc-signal-copy small{font-size:.91em}
+ .gc-race-signal.compact{top:9%}
+ .gc-notice{top:24%}
+ .gc-race-signal.lights{flex-direction:column;text-align:center}
+}
+@media (prefers-reduced-motion:reduce){.gc-race-signal,.gc-cloth-front{animation:none;transition:none}}
+.gc-app .white{background:white}
+.gc-app .gc-pace{background:#192d3e;color:#bcd6e7;line-height:1.36;overflow-wrap:anywhere;padding:7px 12px;font-size:13px}
+.gc-app .gc-pace strong{color:#ffcf47}
+.gc-app .gc-pace b{color:#f3f6fa;font-weight:600}
+.gc-app .gc-pace .tiles{margin-top:5px}
+.gc-app .gc-pace .tiles button{padding:5px 7px}
+.gc-app .gc-sc-card{background:#192b39;padding:10px;border-radius:5px;margin:9px 0}
+.gc-app .gc-sc-card .row{justify-content:space-between;font-size:13px}
+.gc-app .gc-sc-card .tag{color:#afc5d5}
+.gc-app .gc-sc-card .tiles{margin-top:8px}
+.gc-app .gc-case{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 7px;text-align:left;width:100%;margin-bottom:5px;line-height:1.22}
+.gc-app .gc-case span{white-space:normal;overflow-wrap:anywhere;grid-column:1/-1}
+.gc-app .gc-case small,.gc-app .gc-sc-card small{color:#bbcedf}
+.gc-app .gc-rulings{max-height:142px;overflow:auto}
+.gc-app .gc-review select{width:100%;display:block}
+.gc-app .gc-review input[type=number]{max-width:72px}
+.gc-app .gc-review input[type=text]{min-width:0;width:100%}
+.gc-app .gc-review small{overflow-wrap:anywhere}
+.gc-app .gc-review .row{margin-top:6px;flex-wrap:wrap}
+.gc-app .gc-review button{flex-grow:1}
+.gc-app .gc-review button:focus-visible,.gc-app button:focus-visible,.gc-app select:focus-visible{outline:2px solid #ff996c;outline-offset:-2px}
 </style>
+<!-- Moved into the driving viewport by the directive, outside app clipping. -->
+<div class="gc-marshals" aria-live="polite" aria-atomic="true">
+  <div class="gc-race-signal" ng-if="cue" ng-class="{compact:cue.small,dual:cue.kind==='doubleYellow',lights:cue.start}" ng-style="{'border-color':cue.ink}">
+    <div class="gc-signal-icon" ng-if="!cue.start" ng-style="{color:cue.colour}">
+      <svg viewBox="0 0 94 78" role="presentation" focusable="false">
+        <defs>
+          <linearGradient id="gc-cloth" x1="0%" x2="100%">
+            <stop offset="0" stop-color="#000" stop-opacity=".16"/><stop offset=".23" stop-color="#fff" stop-opacity=".24"/>
+            <stop offset=".52" stop-color="#000" stop-opacity=".18"/><stop offset=".83" stop-color="#fff" stop-opacity=".08"/>
+            <stop offset="1" stop-color="#000" stop-opacity=".18"/>
+          </linearGradient>
+          <g id="gc-silk">
+            <path d="M8 73 L19 7" fill="none" stroke="#e0e8ed" stroke-width="3.6" stroke-linecap="round"/>
+            <path d="M19 10 C46 -5 60 28 87 12 L79 53 C50 68 38 35 12 50 Z" fill="currentColor" stroke="#fff" stroke-opacity=".63" stroke-width="1.1"/>
+            <path ng-attr-opacity="{{cue.kind==='checkered'?1:0}}" fill="#0b1016" d="M19 10Q25 6 31 7L29 17Q23 16 17.3 20Z M41 9Q47 11 52 13L50 23Q44 21 39 19Z M63 16Q70 18 75 17L73 27Q68 28 61 26Z M29 17Q33 17 39 19L37 29Q31 27 27 27Z M50 23L61 26 59 36 48 33Z M73 27Q79 26 85 22L83 32Q76 36 71 37Z M15.6 30 Q21 26 27 27L25 37 Q19 36 13.8 40Z M37 29L48 33 46 43 35 39Z M59 36Q66 38 71 37L69 47Q64 48 57 46Z M25 37Q30 37 35 39L33 49Q28 47 23 47Z M46 43L57 46 55 56 44 53Z M69 47 Q75 46 81 42L79 53 Q73 56 67 57Z"/>
+            <path d="M19 10 C46 -5 60 28 87 12 L79 53 C50 68 38 35 12 50 Z" fill="url(#gc-cloth)"/>
+          </g>
+        </defs>
+        <use xlink:href="#gc-silk" class="gc-cloth-rear" transform="translate(24,-1) scale(.8)"/>
+        <use xlink:href="#gc-silk" class="gc-cloth-front"/>
+      </svg>
+      <b ng-if="cue.badge">{{cue.badge}}</b>
+    </div>
+    <div ng-if="cue.start" class="gc-start-lights"><i ng-repeat="n in [1,2,3,4,5]" ng-class="{on:n<=lamps}"></i></div>
+    <div class="gc-signal-copy">
+      <strong ng-style="{color:cue.ink}">{{cue.title}}</strong>
+      <span>{{cue.action}}</span>
+      <small ng-if="cue.detail">{{cue.detail}}</small>
+    </div>
+  </div>
+  <div ng-if="d.online && (me.ruling || penaltyText)" class="gc-notice" ng-class="{clear:me.ruling.kind==='done'}">
+    <strong ng-if="me.ruling">{{me.ruling.kind==='review'?'На рассмотрении':me.ruling.kind==='penalty'?'Решение судьи':me.ruling.kind==='done'?'Готово':'Пит-лейн'}}</strong>
+    <span ng-if="me.ruling">{{me.ruling.text}}</span><span ng-if="penaltyText && (!me.ruling || me.sanction.at!==me.ruling.at || me.sanction.untilAt)">{{penaltyText}}</span>
+  </div>
+</div>
 <div class="gc-shell" ng-class="{'gc-narrow':narrow}">
 <header><div class="logo">GRID<span>CREW</span></div><div class="tag">{{d.mp?'BeamMP':'Соло'}} · {{a.config.series}}</div><button ng-click="fold()" title="Свернуть или открыть">{{closed?'＋':'−'}}</button></header>
 <div class="status">
@@ -162,7 +262,16 @@
   <div><small>Время</small>{{time(lapTime)}}</div>
   <div><small>Лучший</small>{{time(me.best)}}</div>
 </div>
-<div class="msg" ng-if="error || d.message || me.notice || formation || a.restarting">{{error || d.message || me.notice || (a.restarting?'Рестарт на линии':me.grid===1?'Ведите колонну до зелёного сигнала':'Следуйте за лидером до зелёного сигнала')}}</div>
+<div class="msg" ng-if="error || d.message || me.notice || formation || (a.restarting&&!scCall)">{{error || d.message || me.notice || (a.restarting?'Рестарт на линии':me.grid===1?'Ведите колонну до зелёного сигнала':'Следуйте за лидером до зелёного сигнала')}}</div>
+<div class="gc-pace" ng-if="d.online && (scCall || penaltyText || a.flag==='VSC')">
+  <div ng-if="scCall"><strong>SC</strong> · {{scTitle}} <span ng-if="pitStatus">· {{pitStatus}}</span></div>
+  <div ng-if="safetyNote">{{safetyNote}}</div><div ng-if="penaltyText"><b>{{penaltyText}}</b></div>
+  <div ng-if="a.flag==='VSC'"><strong>{{vscName}}</strong> · {{virtualPace}} · {{a.vscEnd?'Ждите зелёного':deltaText || 'Обгоны запрещены'}}</div>
+  <div ng-if="scCall && me.id && a.config.series==='NASCAR' && !control.zone && !me.inPit" class="tiles">
+    <button ng-class="{active:me.follow.choice==='inside'}" ng-click="send('choose',{lane:'inside'})">Внутренний ряд</button>
+    <button ng-class="{active:me.follow.choice==='outside'}" ng-click="send('choose',{lane:'outside'})">Внешний ряд</button>
+  </div>
+</div>
 <div class="burst" role="alert" ng-if="v.burstMask && d.online && me.id">
   <b>Разрыв шин · {{burstCorners(v.burstMask)}}</b>
   <button class="sp" ng-if="!live" ng-click="burstOrder()" title="Отметить только лопнувшие шины. Подтвердите заказ в боксе">Выбрать в боксе</button>
@@ -170,9 +279,9 @@
 <div class="pitbar" ng-class="{block:live || me.waiting}" ng-if="me.inPit || live || me.order || (d.online && v.limiter)">
   <div ng-if="live">{{work}} · {{(live.finish-d.now>0?live.finish-d.now:0)|number:1}} с <button class="danger" ng-click="send('abort',{pitId:live.id})">Прервать</button><div class="bar"><div ng-style="{width:100*(d.now-live.start)/(live.finish-live.start)+'%'}"></div></div></div>
   <span ng-if="!live && me.waiting">Бокс занят · ждите напарника</span>
-  <span ng-if="!live && !me.waiting && me.order"><span ng-if="me.pit.preview && !me.inPit">Бригада выходит · </span>T{{me.team}} · {{d.guide.distance|number:1}} м <span ng-if="d.guide.distance<30">· {{d.guide.along>0?'вперёд':'назад'}} {{(d.guide.along>0?d.guide.along:-d.guide.along)|number:1}} м · {{d.guide.side>0?'вправо':'влево'}} {{(d.guide.side>0?d.guide.side:-d.guide.side)|number:1}} м</span></span>
+  <span ng-if="!live && !me.waiting && d.guide && (me.order || me.sanction)"><span ng-if="me.pit.preview && !me.inPit">Бригада выходит · </span>T{{me.team}} · {{d.guide.distance|number:1}} м <span ng-if="d.guide.distance<30">· {{d.guide.along>0?'вперёд':'назад'}} {{(d.guide.along>0?d.guide.along:-d.guide.along)|number:1}} м · {{d.guide.side>0?'вправо':'влево'}} {{(d.guide.side>0?d.guide.side:-d.guide.side)|number:1}} м</span></span>
   <div class="governor" ng-class="{warn:d.speed>v.limiter}" ng-if="v.limiter && d.online">
-    <span ng-if="!live && !me.waiting && !me.order">{{me.pitResult.ok?'Выпуск разрешён':'Пит-лейн'}} ·</span>
+    <span ng-if="!live && !me.waiting && !me.order">{{control.exitRed || a.flag==='red'?'Выезд закрыт':me.pitResult.ok?'Выпуск разрешён':'Пит-лейн'}} ·</span>
     <b>Пит-лимитер</b><strong class="sp">{{d.speed||0}} / {{v.limiter}} км/ч</strong>
   </div>
   <span ng-if="me.inPit && !v.limiter && !live">Пит-лейн · лимит {{d.limit}} км/ч</span>
@@ -372,18 +481,76 @@
   <div class="tiles"><button class="primary" ng-click="ed('add')">Добавить</button><button ng-click="ed('replace')">Перенести</button><button ng-click="ed('insert')">Вставить</button><button ng-click="ed('delete')">Убрать</button></div>
   <div class="tiles"><button ng-click="ed('reverse')">Развернуть</button><button ng-click="ed('sector')">Сектор ±</button><button ng-click="ed('resize')">Ширина</button></div>
   <div class="row"><button ng-click="ed('grid')">Создать решётку</button><input type="number" ng-model="edit.count" min="1" max="12"></div>
-  <small>Въезд {{e.pitIn?'✓':'–'}} · Выезд {{e.pitOut?'✓':'–'}} · Рестарт {{e.restart?'✓':'–'}}</small>
+  <small>Въезд {{e.pitIn?'✓':'–'}} · Выезд {{e.pitOut?'✓':'–'}} · Рестарт {{e.restart?'✓':'–'}} · SC {{e.scBay?'✓':'Авто'}}</small>
 </section>
 <section ng-show="tab==='control'">
   <p ng-if="!a.admin">Доступ для организатора. В консоли сервера назначьте организатора командой gridcrew admin ID.</p>
   <div ng-if="a.admin">
     <h4>Управление сессией</h4>
-    <div class="pair"><button ng-repeat="(key,title) in flags" ng-click="send('flag',{flag:key,target:judge.target})" ng-disabled="(key==='black'||key==='blue')&&!judge.target"><i class="signal" ng-class="key"></i> {{title}}</button></div>
-    <div class="tiles"><button ng-click="send('restart')" ng-disabled="a.phase!=='race'">Рестарт</button><button class="danger" ng-click="send('session',{phase:'finished'})">Завершить</button></div>
-    <div class="row"><select class="grow" ng-model="judge.target" ng-options="r.id as r.name for r in a.drivers"><option value="">Пилот</option></select><input type="number" ng-model="judge.seconds"><button ng-click="send('penalty',judge)" ng-disabled="!judge.target">Штраф, с</button></div>
+    <div class="gc-sc-card">
+      <div class="row"><b>Safety Car</b><span>{{scTitle}}</span></div>
+      <div class="row" ng-if="scCall"><span>{{pitStatus}}</span><span>{{control.formed?'Колонна собрана':control.joined?'Лидер в колонне':'Ждём лидера'}}</span></div>
+      <div class="tiles">
+        <button ng-if="!scCall" ng-click="send('flag',{flag:'SC'})" class="primary" ng-disabled="!d.online || a.phase==='lobby'||a.phase==='finished'||prestart||formation||control.mode==='pit'||control.mode==='inLap'">Выпустить SC</button>
+        <button ng-if="control.mode==='fault' && (!d.mp || a.host)" ng-click="send('retrySC')">Вернуть на стоянку</button>
+        <button ng-if="scCall && !control.request" ng-click="send('restart')" class="primary" ng-disabled="a.restarting">{{a.restarting?'SC в боксы':'Отозвать SC'}}</button>
+        <button ng-if="scCall && !a.restarting && (control.request||a.automatic)" ng-click="send('control',{action:'stay'})">{{control.request?'Отменить отзыв':'Оставить SC на трассе'}}</button>
+        <button ng-if="scCall && control.request" ng-click="send('restart',{force:true})" class="danger">Не ждать колонну</button>
+        <button ng-if="!scCall" ng-click="send('flag',{flag:'VSC'})" ng-disabled="a.flag==='VSC'">{{vscName}} · {{a.config.series==='F1'?'Δ':'80'}}</button>
+        <button ng-if="a.flag==='VSC'" ng-click="send('restart')" ng-disabled="a.vscEnd">Завершить {{vscName}}</button>
+      </div>
+      <small ng-if="control.request">SC вернётся в боксы после сбора колонны</small>
+      <div ng-if="scCall" class="tiles">
+        <button ng-repeat="p in ['auto','open','lead','closed']" ng-click="send('control',{action:'pits',value:p})" ng-class="{active:(control.pitOverride||'auto')===p}">{{p==='auto'?'Питы · авто':p==='open'?'Открыть':p==='lead'?'Круг лидера':'Закрыть'}}</button>
+      </div>
+    </div>
+    <div class="pair">
+      <button ng-repeat="key in ['green','yellow','doubleYellow','red','white','checkered']" ng-click="send('flag',{flag:key})" ng-disabled="key==='green' && (scCall||a.flag==='VSC')"><i class="signal" ng-class="key"></i> {{flags[key]}}</button>
+    </div>
+    <div class="tiles"><button ng-click="send('restart')" ng-disabled="a.phase!=='race'||scCall||a.flag==='VSC'||a.flag==='green'||a.restarting">Рестарт на линии</button><button class="danger" ng-click="send('session',{phase:'finished'})">Завершить</button></div>
+    <h4>Судейство · {{openCases.length}} на рассмотрении</h4>
+    <div class="gc-rulings" ng-if="openCases.length">
+      <button class="gc-case" ng-repeat="x in openCases track by x.id" ng-class="{active:x.id===judge.caseId}" ng-click="pickCase(x)">
+        <b>{{carName(x.target)}}</b><small>Кр. {{x.lap}} · {{time(x.elapsed==null?x.at-a.startAt:x.elapsed).split('.')[0]}}</small><span>{{x.text}}</span>
+      </button>
+    </div>
+    <div class="gc-review">
+      <div class="row" ng-if="currentCase"><span>№{{currentCase.id}} · {{currentCase.text}}</span><button ng-click="clearCase()">Снять выбор</button></div>
+      <div class="row"><select class="grow" ng-model="judge.target" ng-change="selectParty()" ng-options="r.id as r.name for r in a.drivers" aria-label="Пилот для решения"><option value="">Выберите пилота</option></select>
+        <button ng-click="send('flag',{flag:'blue',target:judge.target})" ng-disabled="!judge.target"><i class="signal blue"></i> Синий</button></div>
+      <div class="tiles" ng-if="scCall"><button ng-click="send('control',{action:'wave',target:judge.target})" ng-disabled="!judge.target||a.restarting">{{judgeDriver.wave?'Отозвать пропуск':'Пропустить мимо SC'}}</button>
+        <button ng-click="send('control',{action:'lead',target:judge.target})" ng-disabled="!judge.target||a.restarting">Во главу</button></div>
+      <small ng-if="currentCase.code==='contact'">Виновник не определён. Выберите одного из двух пилотов или закройте эпизод.</small>
+      <div class="row" ng-if="judge.target && !currentCase">
+        <input class="grow" type="text" maxlength="48" ng-model="judge.reason" aria-label="Причина решения" placeholder="Причина решения (необязательно)">
+      </div>
+      <div ng-if="judge.target && a.config.series==='F1'">
+        <small ng-if="f1late">Последние три круга или финиш. Можно назначить эквивалент по времени.</small>
+        <div class="tiles">
+          <button ng-click="quickRule(judgeDriver.status==='finished'?'time':'hold',5)">5 с</button>
+          <button ng-click="quickRule(judgeDriver.status==='finished'?'time':'hold',10)">10 с</button>
+          <button ng-if="f1late" ng-click="quickRule(judgeDriver.sanction?'convert':'time',20)">DT · 20 с</button>
+          <button ng-if="f1late" ng-click="quickRule(judgeDriver.sanction?'convert':'time',30)">S&amp;G · 30 с</button>
+        </div>
+      </div>
+      <small ng-if="judgeDriver.sanction">{{kinds[judgeDriver.sanction.kind]}} · {{judgeDriver.sanction.late?'срок истёк':'не отбыто'}}</small>
+      <div class="row">
+        <select ng-model="judge.kind" ng-options="key as title for (key,title) in kinds" ng-change="judge.confirm=false" aria-label="Вид решения"></select>
+        <label ng-if="unit(judge.kind)"><input type="number" step="any" ng-model="judge.seconds" aria-label="Величина штрафа">{{unit(judge.kind)}}</label>
+        <label ng-if="judge.kind==='black'"><input ng-model="judge.confirm" type="checkbox">Подтвердить чёрный флаг</label>
+        <button ng-class="{danger:judge.kind==='black',primary:judge.kind!=='black'}" ng-click="rule()" ng-disabled="!judge.target || (judge.kind==='dismiss'&&!currentCase) || (judge.kind==='black'&&!judge.confirm) || (unit(judge.kind)&&!judge.seconds)">Применить решение</button>
+      </div>
+      <small ng-if="!currentCase">Система фиксирует эпизоды. Решения принимает организатор.</small>
+      <div ng-if="a.logbook.length" class="gc-rulings">
+        <button ng-click="expand.history=!expand.history">{{expand.history?'Скрыть':'Журнал решений'}}</button>
+        <div ng-if="expand.history" ng-repeat="x in a.logbook track by x.id"><small ng-if="x.decision && !x.code">{{carName(x.target)}} · {{x.text}}</small></div>
+      </div>
+    </div>
     <h4>Регламент · {{cfg.series}}</h4>
     <div class="tiles"><button ng-repeat="k in ['F1','GT','NASCAR']" ng-class="{active:cfg.series===k}" ng-click="send('preset',{series:k})" ng-disabled="a.phase==='race'">{{k}}</button></div>
     <div class="pair">
+      <label>Темп SC, км/ч<input type="number" min="40" max="150" ng-model="cfg.scSpeed"></label>
+      <label ng-if="cfg.series==='F1'">Темп по Δ, км/ч<input type="number" min="60" max="200" ng-model="cfg.deltaSpeed"></label>
       <label>Практика, мин<input type="number" min="1" ng-model="cfg.practice"></label><label>Квалиф., мин<input type="number" min="1" ng-model="cfg.qualifying"></label>
       <label>Круги<input type="number" min="1" ng-model="cfg.laps"></label><label>Гонка, мин<input type="number" min="0" ng-model="cfg.minutes"></label>
       <label>Пит-стопы<input type="number" min="0" ng-model="cfg.mandatory"></label><label>Бригада<input type="number" min="3" max="22" ng-model="cfg.crew"></label>

@@ -1,0 +1,251 @@
+-- Directional flags, SC lifecycle and steward-only calls on a 640 m track.
+local Race=require('race')
+local Service=require('service')
+local Neutral=require('neutral')
+local function g(x,y,dx)
+  return {pos={x,y,0},dir={dx or 1,0,0},width=12}
+end
+local road={{-100,0,0},{120,0,0},{120,100,0},{-100,100,0}}
+local track={route=road,safety=road,pitIn=g(-83,-15),pitOut=g(64,-15),scBay=g(52,-19),restart=g(-35,0),
+  pitLine={{-94,0,0},{-83,-15,0},{65,-15,0},{97,0,0}},
+  gates={g(0,0),g(100,0),g(0,100,-1)},width=15}
+local r,d,f,t
+local function car(x,speed,y)
+  return {pos={x,y or 0,0},speed=speed or 15}
+end
+local function admin(k,p)
+  return assert(r:command('',k,p or {},t,true))
+end
+local function flag(color,who)
+  admin('flag',{flag=color,target=who})
+end
+local function tick(dt,a,b,pace)
+  t=t+dt
+  r:tick(t,{a=a,b=b,safety=pace})
+end
+local function start(series)
+  r,t=Race.new(Service),0
+  admin('track',track)
+  admin('config',{series=series or 'GT',rolling=false,laps=8})
+  assert(r:command('a','join',{team=1,name='Lead'},t))
+  assert(r:command('b','join',{team=2,name='Next'},t))
+  assert(r.control.mode=='waiting')
+  assert(not r:command('b','sc',{id='safety'},t,false))
+  assert(not r:command('','sc',{id='a'},t,true))
+  admin('sc',{id='safety',step='ready'})
+  assert(not r:command('safety','join',{team=3},t))
+  for _,phase in ipairs({'practice','qualifying','race'}) do
+    admin('session',{phase=phase})
+    assert(r.sc=='safety' and r.control.mode=='ready')
+  end
+  t=6
+  d,f=r.drivers.a,r.drivers.b
+  tick(.1,car(-75),car(-90),car(52,0,-19))
+end
+local function deploy()
+  flag('SC')
+  assert(r.sc=='safety' and not r.scPending and r.control.mode=='deploy')
+  assert(not r:command('','sc',{id='safety',step='track',cycle=r.control.cycle-1},t,true))
+  admin('sc',{id='safety',step='track',cycle=r.control.cycle})
+  assert(r.control.mode=='collect')
+  tick(.2,car(-69),car(-87),car(-53))
+  assert(r.control.mode=='pace' and r.control.formed)
+  assert(d.follow.i==1 and f.follow.i==2 and f.follow.ahead=='a' and f.follow.gap==18)
+end
+local function recall()
+  admin('restart')
+  assert(r.flag=='SC' and r.restarting and r.control.mode=='inLap')
+  tick(.7,car(-57),car(-75),car(-40))
+  admin('sc',{id='safety',step='pit'})
+  assert(r.control.mode=='pit' and r.flag=='SC')
+end
+
+for _,series in ipairs({'F1','GT'}) do
+  start(series)
+  deploy()
+  assert(d.follow.max==(series=='F1' and 50 or 25))
+  recall()
+  tick(1,car(-33),car(-56))
+  assert(r.flag=='SC','F1/GT cannot release at oval restart gate')
+  tick(1,car(-12),car(-32))
+  tick(1,car(6),car(-14))
+  assert(r.flag=='green' and not r.restarting and not d.noPass and f.noPass)
+  local s=r:snapshot(t)
+  assert(s.drivers[1].flag=='green' and s.drivers[2].flag=='yellow')
+  tick(1,car(24),car(6))
+  assert(not f.noPass and f.lapStart)
+  admin('sc',{id='safety',step='home'})
+  assert(r.sc=='safety' and r.control.mode=='ready')
+  flag('SC')
+  assert(r.control.mode=='deploy' and r.control.cycle==2)
+  r:remove('safety',t)
+  assert(r.flag=='VSC' and not r.sc)
+  admin('restart')
+  local wait=series=='F1' and 12 or 5
+  tick(wait-.1)
+  assert(r.flag=='VSC')
+  tick(.2)
+  assert(r.flag=='green')
+end
+start('NASCAR')
+flag('SC')
+assert(r.control.pits=='closed')
+assert(r:command('a','choose',{lane='outside'},t))
+assert(r:command('b','choose',{lane='inside'},t))
+assert(not r:command('b','choose',{lane='fast'},t))
+admin('sc',{id='safety',step='track'})
+tick(.2,car(-69),car(-87),car(-53))
+assert(r.control.pits=='lead')
+recall()
+assert(d.follow.lane=='outside' and f.follow.lane=='inside' and d.follow.row==f.follow.row)
+tick(1,car(-32,16),car(-33,16))
+assert(r.flag=='SC' and r.control.zone)
+tick(.2,car(-27,20),car(-29,19))
+assert(r.flag=='green','leader may accelerate in the restart zone')
+assert(d.noPass and f.noPass)
+for _,pilot in ipairs(r:snapshot(t).drivers) do assert(pilot.flag=='green','Cup signal must be green') end
+tick(.9,car(1,25),car(2,26))
+assert(not d.noPass and not f.noPass)
+start('NASCAR')
+deploy()
+recall()
+tick(1,car(-32,16),car(-34,16))
+tick(1,car(-15,16),car(-16,16))
+tick(1,car(1,16),car(2,16))
+assert(r.flag=='green' and not d.noPass and not f.noPass,'line fallback must clear both lanes')
+start('F1')
+deploy()
+admin('control',{target='b',action='wave'})
+assert(f.wave)
+tick(.3,car(-63),car(-75,25),car(-47))
+tick(.7,car(-52),car(-28,33),car(-36))
+assert(not f.wave and not f.warnings)
+admin('penalty',{target='a',kind='tail'})
+tick(.5,car(-44),car(-18),car(-27))
+assert(f.follow.i==1 and d.follow.i==2)
+admin('control',{action='lead',target='a'})
+tick(.5,car(-34),car(-7),car(-19))
+assert(d.follow.i==1)
+start('GT')
+flag('SC')
+admin('restart')
+assert(r.control.request and not r.restarting)
+admin('sc',{id='safety',step='track'})
+tick(.2,car(-70),car(-89),car(31))
+assert(r.flag=='SC' and not r.restarting)
+tick(.6,car(-55),car(-74),car(-38))
+assert(r.restarting and r.control.mode=='inLap')
+flag('red')
+assert(r.flag=='red' and r.control.mode=='inLap')
+admin('sc',{id='safety',step='pit'})
+admin('sc',{id='safety',step='home'})
+assert(r.control.mode=='ready')
+start('GT')
+flag('blue','b')
+assert(r:snapshot(t).drivers[2].flag=='blue' and r:snapshot(t).drivers[1].flag=='green')
+flag('red')
+assert(r:snapshot(t).drivers[2].flag=='red','red always takes precedence')
+flag('green')
+flag('doubleYellow')
+local seq=r.flagSeq
+flag('doubleYellow')
+assert(r.flagSeq==seq+1)
+tick(.2,car(-68),car(-82))
+tick(.6,car(-60),car(-54,32))
+tick(.5,car(-52),car(-38,32))
+assert(f.warnings==1 and r.logbook[1].code=='pass' and f.penalty==0)
+-- With identical telemetry except for the stationary car, passing it is legal.
+start('GT')
+flag('yellow')
+tick(.2,car(-68),car(-82))
+tick(.6,car(-68,0),car(-54,32))
+tick(.5,car(-68,0),car(-38,32))
+assert(not f.warnings and not d.warnings)
+start('F1')
+flag('SC')
+admin('sc',{failed=true})
+assert(r.flag=='VSC' and r.control.mode=='fault')
+admin('sc',{retry=true})
+admin('sc',{step='ready',id='safety'})
+assert(r.control.mode=='ready' and r.flag=='VSC')
+assert(not Race.validateTrack({scBay=g(-600,2),pitIn=track.pitIn,pitOut=track.pitOut,gates=track.gates}))
+admin('session',{phase='finished'})
+admin('track',{route=road,gates=track.gates})
+admin('session',{phase='practice'})
+flag('SC')
+assert(r.flag=='VSC' and r.control.mode=='unavailable')
+start('F1')
+flag('VSC')
+tick(4.1,car(-65,45),car(-86,28))
+tick(1,car(-20,45),car(-58,28))
+assert(d.delta<0 and f.delta>0)
+tick(.6,car(7,45),car(-41,28))
+assert(d.warnings==1 and d.penalty==0 and r.logbook[1].code=='delta')
+tick(1,car(52,45),car(-13,28))
+tick(.7,car(82,45),car(7,28))
+assert(not f.warnings)
+flag('green')
+assert(not d.delta and not f.delta)
+flag('SC')
+flag('red')
+assert(r.control.mode=='inLap')
+admin('sc',{step='home',id='safety'})
+assert(r.control.mode=='ready')
+start('NASCAR')
+deploy()
+recall()
+tick(.2,car(-51,30),car(-73))
+tick(.6,car(-36,30),car(-55))
+assert(d.warnings==1 and r.logbook[1].code=='earlyPace' and d.penalty==0)
+start('GT')
+d.lap,d.progress,f.lap,f.progress=1,5,0,2
+for i=1,14 do tick(.5,car(-90+i*4,9),car(-82+i*4,8)) end
+assert(r.logbook[1].code=='blue' and f.penalty==0 and f.warnings==1)
+-- A blocked course escalates from a double yellow. Only an automatic
+-- dispatch may come back without a separate recall. "Stay" transfers
+-- control to the organiser even after the hazard has cleared.
+for _,keep in ipairs({true,false}) do
+  start('GT')
+  for i=1,20 do tick(.5,car(-71,0),car(-80,0),car(52,0,-19)) end
+  assert(r.flag=='SC' and r.automatic and r.control.mode=='deploy')
+  admin('sc',{step='track',id='safety'})
+  if keep then admin('control',{action='stay'}) end
+  for i=1,20 do
+    local x=-71+2*i
+    tick(.5,car(x,4),car(x-9,4),car(x+15,4))
+  end
+  assert(r.control.mode==(keep and 'pace' or 'inLap'))
+  if keep then admin('restart') end
+  assert(r.restarting and r.flag=='SC')
+end
+-- If network velocity sticks above zero, stationary coordinates still
+-- have to trip the physical-car timeout. An early red without an ID
+-- should leave the next administrator free to re-stage the vehicle.
+start('GT')
+deploy()
+for i=1,11 do tick(1,car(-69),car(-87),car(-53,20)) end
+assert(r.flag=='VSC' and r.control.mode=='fault' and not r.sc)
+admin('sc',{retry=true})
+flag('SC')
+assert(r.scPending)
+flag('red')
+assert(r.control.mode=='waiting' and not r.scPending)
+-- A large impulse near another car is one review, with no attributed fault.
+start('GT')
+tick(.1,car(-72,38),car(-78,40))
+tick(.1,car(-70,9),car(-74,8))
+assert(#r.logbook==1 and r.logbook[1].code=='contact' and d.penalty==0 and f.penalty==0)
+local case=r.logbook[1]
+local other=r.drivers[case.other]
+assert(other.ruling.kind=='review' and d.ruling.kind=='review')
+admin('penalty',{target=other.id,caseId=case.id,kind='time',seconds=5})
+assert(other.penalty==5 and r.drivers[case.target].penalty==0 and case.decision=='time')
+assert(not r:command('','penalty',{target=case.target,caseId=case.id,kind='black'},t,true))
+assert(not r:command('','penalty',{target='a',kind='black',reason=string.rep('x',151)},t,true))
+admin('penalty',{target='a',kind='warning',reason='Опасный выпуск'})
+assert(d.status=='active' and d.ruling.text:find('Опасный выпуск'))
+start('GT')
+tick(.1,car(-72,38),car(-80,40))
+tick(.1,car(-70,9),car(-76,38))
+assert(#r.logbook==0,'no inferred contact with a distant rival')
+print('Persistent SC, single/dual files, timing lines, release, wave-by, VSC recovery, flags and pass review OK')

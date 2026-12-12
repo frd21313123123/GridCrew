@@ -53,8 +53,13 @@ MP={
  GetPlayerIdentifiers=function(i) return {beammp=tostring(31000+i)} end,
  IsPlayerGuest=function() return false end,GetPlayers=function() return {} end,
  GetPlayerName=function(i) return 'Пилот '..i end,
- GetPlayerVehicles=function(i) return {[0]=i..'-0:{"jbm":"etkc"}'} end,
+ GetPlayerVehicles=function(i)
+   local list={[0]=i..'-0:{"jbm":"etkc"}'}
+   if i==0 then list[1]='0-1:{"jbm":"etkc"}' end
+   return list
+ end,
  GetPositionRaw=function(i,vid)
+   if i==0 and vid==1 then return {tim=time,pos=demo.scBay.pos,vel={0,0,0}},"" end
    assert(vid==0)
    return {tim=time,pos=demo.boxes[i+1].pos,vel={0,0,0}},""
  end,
@@ -143,7 +148,51 @@ package.loaded[base..'crew']={beginFrame=function() rendered={};waiting={};rims=
     end
     rendered[d.id]={d.pit.id,idx,d.pit.start,d.pit.finish,d.pit.fuelEnd,d.pit.wheels,d.pit.stopXY,d.pit.order.trimFront,d.pit.order.trimRear}
   end}
-package.loaded[base..'director']={grid=noop,camera=noop,safety=noop,clear=noop}
+-- Real director, simulated world. All peers see the same server vehicle
+-- with different local IDs. Only the host can create it and send AI inputs.
+local vec={}
+vec.__index=vec
+function vec3(x,y,z) return setmetatable({x=x,y=y,z=z},vec) end
+function vec.__add(a,b) return vec3(a.x+b.x,a.y+b.y,a.z+b.z) end
+function vec.__mul(a,n) return vec3(a.x*n,a.y*n,a.z*n) end
+function quatFromDir(f) return f end
+function createVehiclePaint() return {} end
+local paceId=9000+pid
+local bay=demo.scBay.pos
+local aiCar=object(paceId)
+function aiCar:getPosition()return vec3(bay[1],bay[2],bay[3])end
+function aiCar:isReady()return true end
+function aiCar:setDynDataFieldbyName(k,i,s)self[k]=s end
+function aiCar:getDynDataFieldbyName(k,i)return self[k]end
+function aiCar:queueLuaCommand(s)
+  assert(pid==0)
+  local v=tonumber(s:match('([%d%.]+)%)$'))
+  assert(v)
+  requestedSpeed=v
+end
+function aiCar:delete()deleted=true end
+core_vehicles={spawnNewVehicle=function(model,opt)
+  assert(pid==0 and model=='etkc' and not opt.autoEnterVehicle)
+  assert(math.abs(opt.pos.x-bay[1])<.001 and math.abs(opt.pos.y-bay[2])<.001)
+  spawned=(spawned or 0)+1
+  return aiCar
+end}
+function getObjectByID(id) return id==paceId and aiCar or object(id) end
+local isOwn,byID,serverID=MPVehicleGE.isOwn,MPVehicleGE.getVehicleByServerID,MPVehicleGE.getServerVehicleID
+MPVehicleGE.isOwn=function(id)return pid==0 and id==paceId or isOwn(id)end
+MPVehicleGE.getVehicleByServerID=function(key)
+  if key=='0-1' then return {gameVehicleID=paceId} end
+  return byID(key)
+end
+MPVehicleGE.getServerVehicleID=function(id)
+  if id==paceId then return '0-1' end
+  return serverID(id)
+end
+package.loaded[base..'crew'].pace=function(car,state,now)
+  assert(car:getID()==paceId and state.sc=='0-1')
+  lastMode=state.control.mode
+end
+package.loaded[base..'director']=require('ge/extensions/gridcrew/director')
 package.loaded[base..'bots']={clear=noop}
 package.loaded[base..'editor']={reset=noop,draw=noop,info=noop,profile=noop,close=noop,
   load=function() return demo end}
@@ -202,6 +251,10 @@ tick(67)
 connect(12)
 deliver()
 tick(6)
+assert clients[0][1].spawned==1 and clients[0][1].requestedSpeed==0
+assert all(g.lastMode=='ready' and g.view.state.sc=='0-1' and g.view.state.control.mode=='ready'
+           for _,g in clients.values()), 'standby must reach late joiners'
+assert all(not g.spawned for i,(_,g) in clients.items() if i!=0)
 frames=[plain(g.rendered) for vm,g in clients.values()]
 assert len(frames[0])==12 and all(f==frames[0] for f in frames),[len(f) for f in frames]
 for _,g in clients.values():
@@ -288,9 +341,25 @@ tick(7)
 assert own.limiter is None and clients[5][1].limiter==demo['limit']
 tick(15)
 assert own.limiter==demo['limit']
+ui(1,'flag',flag='SC')
+tick(4)
+assert all(g.view.state.flag=='green' for _,g in clients.values())
 ui(0,'flag',flag='SC')
 tick(4)
 assert clients[0][1].view.state.host
+assert clients[0][1].requestedSpeed>0 and clients[0][1].spawned==1
+assert all(g.view.state.control.mode=='deploy' and g.lastMode=='deploy' and g.view.state.sc=='0-1'
+           for _,g in clients.values())
+assert all(not g.requestedSpeed for i,(_,g) in clients.items() if i!=0)
+ui(1,'penalty',kind='time',seconds=30,target='0-0')
+tick(3)
+assert all(x['penalty']==0 for x in standings()[0])
+ui(0,'penalty',kind='time',seconds=5,target='1-0')
+tick(3)
+assert all(next(x for x in row if x['id']=='1-0')['penalty']==5 for row in standings())
+assert clients[0][1].view.state.logbook[1].decision=='time'
+assert not any(g.view.state.logbook for i,(_,g) in clients.items() if i!=0)
+print('OK: one parked SC, host AI, late observers, roles, private steward log and synchronised penalty')
 del clients[0]
 sv.events.onPlayerDisconnect(0)
 deliver()

@@ -108,5 +108,28 @@ assert(not d.inPit and d.penalty==0 and teleports==1)
 assert(race:command('self','session',{phase='finished'},now,true))
 tick()
 assert(car.limit==0)
+-- A separate drive-through stays on the straight pit lane even with a
+-- new order for mechanical work. It must not steer into the T3 box.
+assert(race:command('self','session',{phase='practice'},now,true))
+tick()
+d=race.drivers['bot-1']
+assert(race:command('self','penalty',{target=d.id,kind='drive'},now,true))
+assert(race:command(d.id,'order',{tires=true},now,false))
+tick(-8,0,8)
+tick(2,0,15)
+tick(20,0,18)
+tick(40,0,15)
+tick(55,0,12)
+tick(67,0,10)
+tick(80,4,10)
+tick(96,8,10)
+tick(102,8,9)
+assert(d.inPit and d.sanction.attempt and not d.pit)
+for x=110,170,5 do
+  tick(x,8,8)
+  assert(car.limit>0 and math.abs(car.aim[2]-8)<.01 and not d.pit)
+end
+tick(182,8,9)
+assert(not d.inPit and not d.sanction and d.order and d.stops==0)
 bots.clear(race)
 assert(not next(objects) and not bots.get('bot-1'))

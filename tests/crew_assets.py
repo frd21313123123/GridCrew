@@ -8,6 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ART = ROOT / 'client/art/gridcrew'
 MATERIALS = json.loads((ART / 'main.materials.json').read_text())
+MATERIALS.update(json.loads((ART / 'pace.materials.json').read_text()))
 NS = '{http://www.collada.org/2005/11/COLLADASchema}'
 
 
@@ -110,6 +111,7 @@ if __name__ == '__main__':
                     tex=(ART / Path(stage[slot]).name).read_bytes()
                     assert tex[:8] == b'\x89PNG\r\n\x1a\n' and struct.unpack_from('>2I',tex,16)==(512,512)
     assert {'airfoot', 'airjack', 'airtank', 'airplug'} <= {p.stem for p in files}
+    assert {'paceRoof','paceLeft','paceRight','pacePass'} <= {p.stem for p in files}
     triangle_count = sum(map(check_shape, files))
     assert triangle_count > 220000
     samples = sorted((ART / 'sfx').glob('*.ogg'))
